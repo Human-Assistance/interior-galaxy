@@ -20,7 +20,8 @@ if (process.env.NODE_ENV === 'production' && jwtSecret.length < 32) {
 if (!jwtSecret) console.warn('WARNING: Set JWT_SECRET in backend/.env before using admin login.');
 
 app.use(helmet());
-app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:5500').split(',').map(s => s.trim()) }));
+const allowedOrigins=[...new Set([...(process.env.CORS_ORIGIN||'http://localhost:5500').split(',').map(s=>s.trim()),'https://human-assistance.github.io'])];
+app.use(cors({ origin: (origin,callback) => !origin || allowedOrigins.includes(origin) ? callback(null,true) : callback(new Error('Origin not allowed by CORS')) }));
 app.use(express.json({ limit: '8mb' }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
@@ -31,7 +32,7 @@ const customerAuth = (req,res,next) => { const token=req.headers.authorization?.
 const auth = (req, res, next) => {
   const token = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Authentication required' });
-  try { req.admin = jwt.verify(token, jwtSecret); next(); }
+  try { const payload=jwt.verify(token,jwtSecret); if(payload.role==='customer')throw new Error('Customer token cannot access admin'); req.admin=payload; next(); }
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
