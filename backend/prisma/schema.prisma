@@ -85,3 +85,19 @@ model Catalogue {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+
+model Bill {
+  id                String   @id @default(cuid())
+  invoiceNumber     String   @unique
+  customerName      String
+  customerPhone     String   @default("")
+  items             Json
+  subtotalPaise     Int
+  discountPaise     Int      @default(0)
+  gstRateBasisPoints Int     @default(0)
+  gstPaise          Int      @default(0)
+  totalPaise        Int
+  notes             String   @default("")
+  createdAt         DateTime @default(now())
+}
