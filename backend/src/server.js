@@ -10,6 +10,7 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 const app = express();
+app.set('trust proxy', 1); // Render runs behind a trusted reverse proxy
 const port = Number(process.env.PORT || 4000);
 const jwtSecret = process.env.JWT_SECRET || '';
 if (process.env.NODE_ENV === 'production' && jwtSecret.length < 32) {
