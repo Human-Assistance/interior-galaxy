@@ -2,3 +2,5 @@
 .drive-link{color:var(--gold);font-weight:bold}.upload-form{border-color:#6c5734;border-radius:8px}.upload-form button{margin-top:8px}
 
 .product-search{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:18px;margin:18px 0;background:#151719;border:1px solid rgba(212,180,119,.22);border-radius:6px}.product-search label{flex:1;min-width:220px;margin:0}.product-search button{height:44px}.product-code{color:#e4c78f;letter-spacing:1px;white-space:nowrap}.table-wrap td{vertical-align:top;max-width:280px;overflow-wrap:anywhere}.table-wrap th{white-space:nowrap}
+
+.bill-items{margin:18px 0}.bill-items table{min-width:480px}.bill-items td{font-size:13px}
