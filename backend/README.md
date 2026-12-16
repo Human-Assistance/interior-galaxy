@@ -16,7 +16,7 @@
 Open `../admin/index.html` through a local static server. If the API is hosted elsewhere, set the browser local storage key `ig_api_url` to the API base URL before opening the dashboard. Configure `CORS_ORIGIN` to the exact admin website origin.
 
 ## Admin dashboard
-Open the admin page and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The dashboard supports overview counts, order status changes, enquiry status changes and project creation. Product creation/editing endpoints are available for a future product form.
+Open the admin page and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The dashboard supports product photo uploads, product removal, enquiry status changes and project creation. Product photos are stored as image data URLs in the database; use compressed images under 5 MB.
 
 ## API overview
 - `GET /api/health`
@@ -30,7 +30,7 @@ Open the admin page and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The da
 - Authenticated: projects under `/api/admin/projects`
 - Authenticated: Razorpay order/signature endpoints under `/api/payments/razorpay`
 
-Money values are stored as integer paise. Do not accept a client-calculated total as authoritative when implementing cart checkout: calculate totals on the server from product IDs and current prices, validate stock, and create the order before payment. The Razorpay endpoints are a starter integration; connect them to persisted orders and webhook reconciliation before accepting real payments.
+The public catalogue reads active products from `GET /api/products`. Customers enquire through WhatsApp or visit the store; there is no cart, checkout, buy-now button or payment gateway.
 
 ## Production checklist
 - Use HTTPS and a managed PostgreSQL database.
@@ -38,6 +38,6 @@ Money values are stored as integer paise. Do not accept a client-calculated tota
 - Restrict CORS to the deployed admin/site origins.
 - Add email verification/password reset, audit logs, backups, monitoring and a payment webhook before production.
 - Add CSRF protections if authentication is ever moved from bearer tokens to cookies.
-- Build and test the storefront cart/checkout and product management form before launch.
+- Configure the WhatsApp number and store address/map link in the storefront before launch.
 
 This is a starter implementation, not a production-audited commerce system.
