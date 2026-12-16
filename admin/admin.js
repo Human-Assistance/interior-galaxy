@@ -3,7 +3,7 @@ let token=localStorage.getItem('ig_admin_token')||'';
 let currentTab='products';
 const $=id=>document.getElementById(id);
 function notice(message){$('notice').textContent=message;setTimeout(()=>$('notice').textContent='',4000)}
-async function request(path,options={}){const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});if(res.status===401){logout();throw new Error('Session expired. Please sign in again.')}if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'Request failed')}return res.status===204?null:res.json()}
+async function request(path,options={}){const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});if(!res.ok){const data=await res.json().catch(()=>({}));if(res.status===401&&path!=='/api/auth/login'){logout();throw new Error(data.error||'Session expired. Please sign in again.')}throw new Error(data.error||(res.status===401?'Invalid email or password':'Request failed'))}return res.status===204?null:res.json()}
 function logout(){token='';localStorage.removeItem('ig_admin_token');$('dashboard').hidden=true;$('loginPanel').hidden=false}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const f=new FormData(e.currentTarget);try{const d=await request('/api/auth/login',{method:'POST',body:JSON.stringify({email:f.get('email'),password:f.get('password')})});token=d.token;localStorage.setItem('ig_admin_token',token);await showDashboard()}catch(err){$('loginError').textContent=err.message}});
 $('logout').addEventListener('click',logout);
