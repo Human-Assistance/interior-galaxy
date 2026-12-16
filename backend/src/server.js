@@ -96,7 +96,8 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
   const catalogues = await prisma.catalogue.findMany({ where:{ active:true }, orderBy:{ category:'asc' } });
   res.json({ catalogues });
 }));
-\n// Admin-only operations
+ 
+// Admin-only operations
 app.use('/api/admin', auth);
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   const [products,enquiries,projects,newEnquiries] = await Promise.all([
@@ -130,7 +131,8 @@ app.patch('/api/admin/catalogues/:id', asyncRoute(async (req,res) => {
 app.delete('/api/admin/catalogues/:id', asyncRoute(async (req,res) => {
   await prisma.catalogue.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
 }));
-\napp.get('/api/admin/enquiries', asyncRoute(async (_req,res) => res.json({enquiries:await prisma.enquiry.findMany({orderBy:{createdAt:'desc'}})})));
+ 
+app.get('/api/admin/enquiries', asyncRoute(async (_req,res) => res.json({enquiries:await prisma.enquiry.findMany({orderBy:{createdAt:'desc'}})})));
 app.patch('/api/admin/enquiries/:id/status', asyncRoute(async (req,res) => {
   const status=z.enum(['NEW','CONTACTED','QUOTED','CONVERTED','CLOSED']).safeParse(req.body.status);
   if(!status.success) return res.status(400).json({error:'Invalid enquiry status'});
