@@ -120,4 +120,27 @@ app.use((err,_req,res,_next) => {
   if (err?.code === 'P2025') return res.status(404).json({error:'Record not found'});
   res.status(500).json({error:'Server error'});
 });
-app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`));
+async function bootstrapAdmin() {
+  const existing = await prisma.admin.count();
+  if (existing > 0) {
+    console.log('Admin bootstrap skipped: an admin account already exists.');
+    return;
+  }
+  const name = process.env.ADMIN_NAME?.trim();
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!name || !email || !password || password.length < 12) {
+    console.warn('Admin bootstrap skipped: set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters).');
+    return;
+  }
+  const passwordHash = await bcrypt.hash(password, 12);
+  await prisma.admin.create({ data: { name, email, passwordHash } });
+  console.log('Initial admin account created:', email);
+}
+
+bootstrapAdmin()
+  .then(() => app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`)))
+  .catch(error => {
+    console.error('Backend startup failed:', error);
+    process.exit(1);
+  });
