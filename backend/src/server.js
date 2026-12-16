@@ -81,11 +81,17 @@ app.post('/api/enquiries', asyncRoute(async (req,res) => {
 
 // Public completed-project showcase
 app.get('/api/projects', asyncRoute(async (_req,res) => {
-  const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,status:true,createdAt:true } });
+  const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,status:true,imageUrl:true,createdAt:true } });
   res.json({ projects });
 }));
 
-// Admin-only operations
+
+// Public catalogue directory (each item opens its Google Drive catalogue)
+app.get('/api/catalogues', asyncRoute(async (_req,res) => {
+  const catalogues = await prisma.catalogue.findMany({ where:{ active:true }, orderBy:{ category:'asc' } });
+  res.json({ catalogues });
+}));
+\n// Admin-only operations
 app.use('/api/admin', auth);
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   const [products,enquiries,projects,newEnquiries] = await Promise.all([
@@ -106,7 +112,20 @@ app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
 app.delete('/api/admin/products/:id', asyncRoute(async (req,res) => {
   await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
 }));
-app.get('/api/admin/enquiries', asyncRoute(async (_req,res) => res.json({enquiries:await prisma.enquiry.findMany({orderBy:{createdAt:'desc'}})})));
+
+app.get('/api/admin/catalogues', asyncRoute(async (_req,res) => res.json({catalogues:await prisma.catalogue.findMany({orderBy:{createdAt:'desc'}})})));
+app.post('/api/admin/catalogues', asyncRoute(async (req,res) => {
+  const p=catalogueSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid catalogue details',details:p.error.flatten()});
+  const catalogue=await prisma.catalogue.create({data:p.data}); res.status(201).json({catalogue});
+}));
+app.patch('/api/admin/catalogues/:id', asyncRoute(async (req,res) => {
+  const p=catalogueSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid catalogue details'});
+  const catalogue=await prisma.catalogue.update({where:{id:idSchema.parse(req.params.id)},data:p.data}); res.json({catalogue});
+}));
+app.delete('/api/admin/catalogues/:id', asyncRoute(async (req,res) => {
+  await prisma.catalogue.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
+}));
+\napp.get('/api/admin/enquiries', asyncRoute(async (_req,res) => res.json({enquiries:await prisma.enquiry.findMany({orderBy:{createdAt:'desc'}})})));
 app.patch('/api/admin/enquiries/:id/status', asyncRoute(async (req,res) => {
   const status=z.enum(['NEW','CONTACTED','QUOTED','CONVERTED','CLOSED']).safeParse(req.body.status);
   if(!status.success) return res.status(400).json({error:'Invalid enquiry status'});
