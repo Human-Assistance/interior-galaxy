@@ -47,7 +47,12 @@ const projectSchema = z.object({
   title:z.string().trim().min(2).max(160), clientName:z.string().max(120).optional(),
   description:z.string().max(5000).optional(), service:z.string().max(100).optional(),
   status:z.enum(['LEAD','PLANNING','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED']).optional(),
-  budgetPaise:z.number().int().nonnegative().optional()
+  budgetPaise:z.number().int().nonnegative().optional(), imageUrl:z.string().url().max(2000).optional().or(z.literal(''))
+});
+const catalogueSchema = z.object({
+  title:z.string().trim().min(2).max(160), category:z.string().trim().min(2).max(80),
+  description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>/drive\.google\.com|docs\.google\.com/i.test(v),'Use a Google Drive share link'),
+  coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api' }));
@@ -140,6 +145,7 @@ app.patch('/api/admin/projects/:id', asyncRoute(async (req,res) => {
   const p=projectSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid project'});
   const project=await prisma.project.update({where:{id:idSchema.parse(req.params.id)},data:p.data}); res.json({project});
 }));
+app.delete('/api/admin/projects/:id', asyncRoute(async (req,res) => { await prisma.project.delete({where:{id:idSchema.parse(req.params.id)}}); res.status(204).end(); }));
 
 app.use((err,_req,res,_next) => {
   console.error(err);
