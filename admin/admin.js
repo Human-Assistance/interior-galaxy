@@ -1,4 +1,4 @@
-const API=(localStorage.getItem('ig_api_url')||'http://localhost:4000').replace(/\/$/,'');
+const API=(localStorage.getItem('ig_api_url')||'https://interior-galaxy-api.onrender.com').replace(/\/$/,'');
 let token=localStorage.getItem('ig_admin_token')||'';
 let currentTab='products';
 const $=id=>document.getElementById(id);
