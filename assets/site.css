@@ -14,3 +14,23 @@
 .item-card h3{font-size:19px}
 .product-actions button{font-weight:700;color:#f0c979}
 @media(max-width:600px){.item-card{max-width:100%}.brand img{width:52px;height:52px}.navlinks{background:rgba(8,8,8,.98)}}
+
+/* Editorial catalogue and Coming Soon styling */
+.coming-soon-section{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 15%,rgba(201,164,92,.2),transparent 42%),linear-gradient(125deg,#17130e,#211b12 55%,#101010);border-bottom:1px solid rgba(201,164,92,.35)}
+.coming-soon-section:after{content:"";position:absolute;right:-65px;top:-95px;width:270px;height:270px;border:1px solid rgba(201,164,92,.25);border-radius:50%;box-shadow:0 0 0 24px rgba(201,164,92,.035),0 0 0 50px rgba(201,164,92,.025);pointer-events:none}
+.coming-soon-section .section-head{position:relative;z-index:1}
+.coming-soon-section .section-head h2{font-size:clamp(38px,5vw,56px);color:#f5e6c8}
+.coming-soon-section .eyebrow{letter-spacing:4px}
+.coming-soon-section .item-card{background:rgba(10,10,10,.72);border-color:rgba(201,164,92,.38);box-shadow:0 14px 38px #0005}
+.coming-soon-section .tag{background:#e2bd78}
+.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.catalogue-card{position:relative;min-height:245px;overflow:hidden;border:1px solid rgba(201,164,92,.35);background:linear-gradient(145deg,#282117,#111);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;box-shadow:0 12px 30px #0004}
+.catalogue-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(201,164,92,.25),transparent 45%);pointer-events:none}
+.catalogue-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.catalogue-card>*{position:relative;z-index:1}
+.catalogue-card .catalogue-kicker{font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.catalogue-card h3{font:25px Georgia;margin:8px 0}
+.catalogue-card p{font-size:12px;color:#d0c6b6;margin:0 0 16px}
+.catalogue-card a{display:inline-block;width:max-content;border:1px solid var(--gold);padding:9px 13px;color:#f4d69c;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.catalogue-card a:hover{background:var(--gold);color:#17130c}
+@media(max-width:520px){.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.catalogue-card{min-height:210px;padding:14px}.catalogue-card h3{font-size:20px}}
