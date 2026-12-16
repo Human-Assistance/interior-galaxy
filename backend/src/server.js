@@ -81,11 +81,11 @@ app.post('/api/enquiries', asyncRoute(async (req,res) => {
 // Admin-only operations
 app.use('/api/admin', auth);
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
-  const [products,orders,enquiries,projects,newEnquiries,pendingOrders] = await Promise.all([
-    prisma.product.count(),prisma.order.count(),prisma.enquiry.count(),prisma.project.count(),
-    prisma.enquiry.count({ where:{ status:'NEW' } }),prisma.order.count({ where:{ status:'PENDING' } })
+  const [products,enquiries,projects,newEnquiries] = await Promise.all([
+    prisma.product.count(),prisma.enquiry.count(),prisma.project.count(),
+    prisma.enquiry.count({ where:{ status:'NEW' } })
   ]);
-  res.json({ products,orders,enquiries,projects,newEnquiries,pendingOrders });
+  res.json({ products,enquiries,projects,newEnquiries });
 }));
 app.get('/api/admin/products', asyncRoute(async (_req,res) => res.json({ products:await prisma.product.findMany({ orderBy:{ createdAt:'desc' } }) })));
 app.post('/api/admin/products', asyncRoute(async (req,res) => {
@@ -98,12 +98,6 @@ app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
 }));
 app.delete('/api/admin/products/:id', asyncRoute(async (req,res) => {
   await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
-}));
-app.get('/api/admin/orders', asyncRoute(async (_req,res) => res.json({orders:await prisma.order.findMany({include:{items:{include:{product:true}}},orderBy:{createdAt:'desc'}})})));
-app.patch('/api/admin/orders/:id/status', asyncRoute(async (req,res) => {
-  const status=z.enum(['PENDING','PAID','PROCESSING','SHIPPED','COMPLETED','CANCELLED','REFUNDED']).safeParse(req.body.status);
-  if(!status.success) return res.status(400).json({error:'Invalid order status'});
-  const order=await prisma.order.update({where:{id:idSchema.parse(req.params.id)},data:{status:status.data}}); res.json({order});
 }));
 app.get('/api/admin/enquiries', asyncRoute(async (_req,res) => res.json({enquiries:await prisma.enquiry.findMany({orderBy:{createdAt:'desc'}})})));
 app.patch('/api/admin/enquiries/:id/status', asyncRoute(async (req,res) => {
