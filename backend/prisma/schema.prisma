@@ -35,6 +35,7 @@ model Admin {
 
 model Product {
   id          String   @id @default(cuid())
+  productCode String   @unique
   name        String
   description String   @default("")
   category    String   @default("General")
