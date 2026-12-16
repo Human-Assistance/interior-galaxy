@@ -101,3 +101,35 @@ model Bill {
   notes             String   @default("")
   createdAt         DateTime @default(now())
 }
+
+model Customer {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  phone        String      @default("")
+  address      String      @default("")
+  city         String      @default("")
+  pincode      String      @default("")
+  passwordHash String
+  quotations   Quotation[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Quotation {
+  id             String   @id @default(cuid())
+  quotationNumber String  @unique
+  customerId     String
+  customer       Customer @relation(fields:[customerId],references:[id],onDelete:Cascade)
+  items          Json
+  projectType    String   @default("Product Enquiry")
+  requirements   String   @default("")
+  dimensions     String   @default("")
+  budget         String   @default("")
+  timeline       String   @default("")
+  attachmentUrl  String   @default("")
+  status         String   @default("RECEIVED")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@index([customerId,createdAt])
+}
