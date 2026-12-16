@@ -19,7 +19,7 @@ This first commit is the customer-facing website starter. The enquiry form curre
 ## Next implementation phases
 1. Configure business contact details, address, social links and project portfolio.
 2. Add a secure API, database and authenticated admin dashboard.
-3. Add product catalogue, cart, orders and a payment gateway (for India, configure Razorpay using server-side secrets).
+3. Configure the deployed API URL, WhatsApp business number and store address/map link.
 4. Add enquiry intake, quotations, client records and project tracking.
 5. Deploy with HTTPS and configure backups, privacy policy and terms.
 
