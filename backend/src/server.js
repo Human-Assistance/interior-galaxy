@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -26,6 +27,7 @@ app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, stan
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const idSchema = z.string().min(1);
+const customerAuth = (req,res,next) => { const token=req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):null; if(!token)return res.status(401).json({error:'Please sign in to continue'}); try { const payload=jwt.verify(token,jwtSecret); if(payload.role!=='customer')throw new Error('Invalid role'); req.customer=payload; next(); } catch { return res.status(401).json({error:'Your session expired. Please sign in again.'}); } };
 const auth = (req, res, next) => {
   const token = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Authentication required' });
@@ -72,6 +74,19 @@ app.get('/api/auth/me', auth, asyncRoute(async (req,res) => {
   res.json({ admin });
 }));
 
+
+const customerRegisterSchema=z.object({name:z.string().trim().min(2).max(120),email:z.string().email().max(180),phone:z.string().trim().min(7).max(30),address:z.string().max(300).optional(),city:z.string().max(100).optional(),pincode:z.string().max(12).optional(),password:z.string().min(8).max(200)});
+const customerLoginSchema=z.object({email:z.string().email(),password:z.string().min(1).max(200)});
+const customerToken=customer=>jwt.sign({sub:customer.id,email:customer.email,role:'customer'},jwtSecret,{expiresIn:'30d'});
+const customerSafe=customer=>({id:customer.id,name:customer.name,email:customer.email,phone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode});
+app.post('/api/customer/register',asyncRoute(async(req,res)=>{const p=customerRegisterSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please complete the required details'});const email=p.data.email.toLowerCase();if(await prisma.customer.findUnique({where:{email}}))return res.status(409).json({error:'An account with this email already exists. Please sign in.'});const passwordHash=await bcrypt.hash(p.data.password,12);const customer=await prisma.customer.create({data:{...p.data,email,passwordHash}});res.status(201).json({token:customerToken(customer),customer:customerSafe(customer)});}));
+app.post('/api/customer/login',asyncRoute(async(req,res)=>{const p=customerLoginSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Enter a valid email and password'});const customer=await prisma.customer.findUnique({where:{email:p.data.email.toLowerCase()}});if(!customer||!(await bcrypt.compare(p.data.password,customer.passwordHash)))return res.status(401).json({error:'Email or password is incorrect'});res.json({token:customerToken(customer),customer:customerSafe(customer)});}));
+app.get('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const customer=await prisma.customer.findUnique({where:{id:req.customer.sub}});if(!customer)return res.status(401).json({error:'Account not found'});res.json({customer:customerSafe(customer)});}));
+app.patch('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const p=customerRegisterSchema.omit({password:true,email:true}).partial().safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please check your profile details'});const customer=await prisma.customer.update({where:{id:req.customer.sub},data:p.data});res.json({customer:customerSafe(customer)});}));
+const quoteSchema=z.object({items:z.array(z.object({productCode:z.string().max(40).optional(),name:z.string().trim().min(1).max(160),category:z.string().max(80).optional(),quantity:z.number().int().min(1).max(10000).default(1)})).min(1).max(50),projectType:z.string().max(100).optional(),requirements:z.string().max(5000).optional(),dimensions:z.string().max(500).optional(),budget:z.string().max(100).optional(),timeline:z.string().max(100).optional(),attachmentUrl:z.string().url().max(2000).optional().or(z.literal(''))});
+app.post('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{const p=quoteSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please review your quotation details'});const quotation=await prisma.quotation.create({data:{quotationNumber:'IG-Q-'+randomUUID().slice(0,8).toUpperCase(),customerId:req.customer.sub,...p.data}});res.status(201).json({quotation});}));
+app.get('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{const quotations=await prisma.quotation.findMany({where:{customerId:req.customer.sub},orderBy:{createdAt:'desc'}});res.json({quotations});}));
+
 // Public product catalogue
 app.get('/api/products', asyncRoute(async (_req,res) => {
   const products = await prisma.product.findMany({ where:{ active:true }, orderBy:{ createdAt:'desc' } });
@@ -99,6 +114,8 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
  
 // Admin-only operations
 app.use('/api/admin', auth);
+app.get('/api/admin/quotations', asyncRoute(async (_req,res) => res.json({quotations:await prisma.quotation.findMany({include:{customer:{select:{name:true,email:true,phone:true}},},orderBy:{createdAt:'desc'}})})));
+app.patch('/api/admin/quotations/:id/status', asyncRoute(async (req,res) => { const status=z.enum(['RECEIVED','REVIEWING','QUOTED','ACCEPTED','DECLINED']).safeParse(req.body.status); if(!status.success)return res.status(400).json({error:'Invalid quotation status'}); const quotation=await prisma.quotation.update({where:{id:idSchema.parse(req.params.id)},data:{status:status.data}});res.json({quotation});}));
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   const [products,enquiries,projects,newEnquiries] = await Promise.all([
     prisma.product.count(),prisma.enquiry.count(),prisma.project.count(),
