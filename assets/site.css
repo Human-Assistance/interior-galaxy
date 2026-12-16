@@ -60,3 +60,55 @@
 @keyframes ig-title-shimmer{to{background-position:220% center}}
 @keyframes ig-badge-pulse{0%,100%{box-shadow:0 0 8px rgba(201,164,92,.08)}50%{box-shadow:0 0 24px rgba(201,164,92,.3)}}
 @media(prefers-reduced-motion:reduce){.coming-soon-section:before,.coming-soon-section:after,.coming-soon-section .section-head h2,.coming-soon-section .section-head:after{animation:none}}
+
+/* Contemporary Interior Galaxy visual refresh */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--black:#090a0b;--panel:#141619;--gold:#d4b477;--cream:#f5f2ec;--muted:#b7b4ad;--line:rgba(212,180,119,.22)}
+body{font-family:'DM Sans',Arial,sans-serif;background:#090a0b;color:#f5f2ec;letter-spacing:.01em}
+.site-header{background:rgba(8,9,10,.92);backdrop-filter:blur(22px) saturate(165%);border-bottom:1px solid var(--line)}
+.nav{min-height:88px}
+.brand strong,.hero h1,.page-hero h1,.section h2,.section-head h2,.service-card h3,.item-card h3,.project-card h3,.catalogue-card h3{font-family:'Manrope','DM Sans',sans-serif}
+.brand strong{font-size:19px;letter-spacing:2.1px;font-weight:800}
+.brand small{font-size:8px;letter-spacing:1.25px;color:#e5d0a8}
+.navlinks{gap:clamp(12px,1.6vw,23px);font-size:11px;letter-spacing:.8px}
+.navlinks a{transition:color .2s ease,opacity .2s ease}
+.hero{min-height:640px;background-image:linear-gradient(90deg,rgba(7,8,9,.94) 0%,rgba(7,8,9,.7) 46%,rgba(7,8,9,.18) 100%),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=90');background-position:center}
+.hero-inner{padding:120px 0}
+.hero h1,.page-hero h1{font-weight:600;letter-spacing:-.055em;line-height:1.02}
+.hero h1{font-size:clamp(52px,7.5vw,92px)}
+.hero h1 em{color:#e2c48b}
+.hero p,.page-hero p{font-size:16px;line-height:1.85;color:#dedbd4;max-width:570px}
+.eyebrow{font-size:10px;letter-spacing:3.2px;color:#dfc18a}
+.btn{border-radius:2px;padding:14px 23px;transition:transform .25s ease,background .25s ease,border-color .25s ease;letter-spacing:1.2px}
+.btn.primary{background:linear-gradient(135deg,#e4cb99,#b58d4c);border-color:#d8b879;color:#17130d}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.section{padding:96px 0}
+.section-head{margin-bottom:42px}
+.section h2,.section-head h2{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.045em;font-weight:600}
+.grid{gap:22px}
+.item-card,.service-card,.project-card{background:linear-gradient(145deg,#171a1d,#101214);border:1px solid rgba(255,255,255,.075);border-radius:4px;overflow:hidden;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.item-card:hover,.service-card:hover,.project-card:hover{transform:translateY(-6px);border-color:rgba(212,180,119,.5);box-shadow:0 22px 48px rgba(0,0,0,.28)}
+.item-card img,.project-card img{transition:transform .65s cubic-bezier(.2,.7,.2,1);filter:saturate(.88)}
+.item-card:hover img{transform:scale(1.045)}
+.item-info{padding:19px}
+.item-card h3,.service-card h3,.project-card h3{font-size:19px;letter-spacing:-.025em;font-weight:650}
+.item-card p,.service-card p,.project-card p{line-height:1.75;color:#b9b6af}
+.product-actions button{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:1.3px;border-bottom:1px solid rgba(212,180,119,.65);padding:0 0 5px}
+.product-modal{background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
+.product-modal-panel{background:#111416;border:1px solid rgba(212,180,119,.42);border-radius:5px;box-shadow:0 28px 90px #0009}
+.product-modal-copy{padding:clamp(24px,4vw,42px)}
+.product-modal-copy h2{font:600 clamp(28px,4vw,40px)/1.1 'Manrope',sans-serif;letter-spacing:-.04em}
+.product-modal-close{border-radius:2px;background:#171a1d;border-color:var(--gold);font:11px 'DM Sans',sans-serif;letter-spacing:.6px}
+.page-hero{padding:105px 0;background-image:linear-gradient(90deg,rgba(7,8,9,.92),rgba(7,8,9,.55)),url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85')}
+.service-card{padding:30px;min-height:250px}
+.service-card .num{font-family:'Manrope',sans-serif;font-size:28px;color:#e0c18a}
+.split{gap:64px}
+.split img{border-radius:4px;box-shadow:22px 22px 0 rgba(212,180,119,.08)}
+.contact-form input,.contact-form textarea,.contact-form select{border-radius:3px;background:#121518;border-color:rgba(255,255,255,.12);padding:16px}
+.contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{outline:1px solid #d4b477;border-color:#d4b477}
+.site-footer{background:#070809;border-top-color:var(--line)}
+.coming-soon-section{background:radial-gradient(ellipse at 82% 12%,rgba(212,180,119,.2),transparent 38%),linear-gradient(125deg,#0b0d0f,#1c1913 56%,#090a0b)}
+.catalogue-card{border-radius:4px;transition:transform .3s ease,border-color .3s ease}
+.catalogue-card:hover{transform:translateY(-5px);border-color:#d4b477}
+@media(max-width:850px){.nav{min-height:78px}.navlinks{background:rgba(8,9,10,.98);padding:22px 5%}.hero{min-height:540px}.hero-inner{padding:90px 0}.section{padding:74px 0}}
+@media(max-width:520px){.hero{min-height:500px}.hero-inner{padding:78px 0}.hero h1{font-size:clamp(48px,13vw,68px)}.section{padding:62px 0}.brand strong{font-size:15px}.brand small{font-size:7px}.product-modal-panel{border-radius:3px}}
