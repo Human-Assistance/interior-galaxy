@@ -79,6 +79,12 @@ app.post('/api/enquiries', asyncRoute(async (req,res) => {
   res.status(201).json({ enquiry:{ id:enquiry.id, status:enquiry.status } });
 }));
 
+// Public completed-project showcase
+app.get('/api/projects', asyncRoute(async (_req,res) => {
+  const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,status:true,createdAt:true } });
+  res.json({ projects });
+}));
+
 // Admin-only operations
 app.use('/api/admin', auth);
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
