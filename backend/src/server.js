@@ -5,10 +5,8 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import Razorpay from 'razorpay';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
-import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const prisma = new PrismaClient();
 const app = express();
@@ -21,7 +19,7 @@ if (!jwtSecret) console.warn('WARNING: Set JWT_SECRET in backend/.env before usi
 
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:5500').split(',').map(s => s.trim()) }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '8mb' }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 
@@ -37,7 +35,7 @@ const loginSchema = z.object({ email: z.string().email(), password: z.string().m
 const productSchema = z.object({
   name:z.string().trim().min(2).max(120), description:z.string().max(4000).optional(),
   category:z.string().max(80).optional(), pricePaise:z.number().int().nonnegative(),
-  imageUrl:z.string().url().optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
+  imageUrl:z.string().max(7_000_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('http://')||v.startsWith('https://'),'Image must be a data URL or HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
   active:z.boolean().optional()
 });
 const enquirySchema = z.object({
@@ -121,24 +119,6 @@ app.post('/api/admin/projects', asyncRoute(async (req,res) => {
 app.patch('/api/admin/projects/:id', asyncRoute(async (req,res) => {
   const p=projectSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid project'});
   const project=await prisma.project.update({where:{id:idSchema.parse(req.params.id)},data:p.data}); res.json({project});
-}));
-
-// Razorpay order creation and signature verification. Checkout UI is a separate integration step.
-app.post('/api/payments/razorpay/order', auth, asyncRoute(async (req,res) => {
-  if(!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return res.status(503).json({error:'Payment gateway is not configured'});
-  const amount=z.number().int().positive().safeParse(req.body.amountPaise);
-  if(!amount.success || amount.data < 100) return res.status(400).json({error:'Invalid payment amount'});
-  const razorpay=new Razorpay({key_id:process.env.RAZORPAY_KEY_ID,key_secret:process.env.RAZORPAY_KEY_SECRET});
-  const order=await razorpay.orders.create({amount:amount.data,currency:'INR',receipt:'ig_'+Date.now()});
-  res.status(201).json({order,keyId:process.env.RAZORPAY_KEY_ID});
-}));
-app.post('/api/payments/razorpay/verify', auth, asyncRoute(async (req,res) => {
-  const { razorpay_order_id,razorpay_payment_id,razorpay_signature }=req.body || {};
-  if(!process.env.RAZORPAY_KEY_SECRET || ![razorpay_order_id,razorpay_payment_id,razorpay_signature].every(v=>typeof v==='string')) return res.status(400).json({error:'Invalid payment verification data'});
-  const expected=createHmac('sha256',process.env.RAZORPAY_KEY_SECRET).update(razorpay_order_id+'|'+razorpay_payment_id).digest('hex');
-  const a=Buffer.from(expected); const b=Buffer.from(razorpay_signature);
-  if(a.length!==b.length || !timingSafeEqual(a,b)) return res.status(400).json({error:'Payment signature verification failed'});
-  res.json({verified:true,razorpay_order_id,razorpay_payment_id});
 }));
 
 app.use((err,_req,res,_next) => {
