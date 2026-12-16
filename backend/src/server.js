@@ -106,10 +106,10 @@ app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   ]);
   res.json({ products,enquiries,projects,newEnquiries });
 }));
-app.get('/api/admin/products', asyncRoute(async (_req,res) => res.json({ products:await prisma.product.findMany({ orderBy:{ createdAt:'desc' } }) })));
+app.get('/api/admin/products', asyncRoute(async (req,res) => { const search=String(req.query.search||'').trim(); const where=search?{OR:[{productCode:{contains:search,mode:'insensitive'}},{name:{contains:search,mode:'insensitive'}},{category:{contains:search,mode:'insensitive'}}]}:{}; const products=await prisma.product.findMany({where,orderBy:{createdAt:'desc'}}); res.json({products}); }));
 app.post('/api/admin/products', asyncRoute(async (req,res) => {
   const p=productSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product',details:p.error.flatten()});
-  const product=await prisma.product.create({data:p.data}); res.status(201).json({product});
+  const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`; const productCode='IG-'+String(sequence.value).padStart(6,'0'); const product=await prisma.product.create({data:{...p.data,productCode}}); res.status(201).json({product});
 }));
 app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
   const p=productSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product'});
