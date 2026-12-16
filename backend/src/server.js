@@ -119,6 +119,37 @@ app.delete('/api/admin/products/:id', asyncRoute(async (req,res) => {
   await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
 }));
 
+
+const billSchema=z.object({
+  customerName:z.string().trim().min(2).max(160),
+  customerPhone:z.string().max(30).optional(),
+  items:z.array(z.object({productCode:z.string().min(1),quantity:z.number().int().min(1).max(10000)})).min(1).max(100),
+  discountPaise:z.number().int().nonnegative().optional(),
+  gstRateBasisPoints:z.number().int().min(0).max(2800).optional(),
+  notes:z.string().max(2000).optional()
+});
+app.get('/api/admin/bills', asyncRoute(async (_req,res) => res.json({bills:await prisma.bill.findMany({orderBy:{createdAt:'desc'},take:100})})));
+app.post('/api/admin/bills', asyncRoute(async (req,res) => {
+  const parsed=billSchema.safeParse(req.body);
+  if(!parsed.success) return res.status(400).json({error:'Check customer and bill details',details:parsed.error.flatten()});
+  const input=parsed.data;
+  const codes=[...new Set(input.items.map(i=>i.productCode))];
+  const products=await prisma.product.findMany({where:{productCode:{in:codes}}});
+  const byCode=new Map(products.map(p=>[p.productCode,p]));
+  if(codes.some(code=>!byCode.has(code))) return res.status(400).json({error:'One or more product codes were not found'});
+  const items=input.items.map(i=>{const p=byCode.get(i.productCode);return {productCode:p.productCode,name:p.name,category:p.category,quantity:i.quantity,unitPricePaise:p.pricePaise,lineTotalPaise:p.pricePaise*i.quantity};});
+  const subtotalPaise=items.reduce((sum,i)=>sum+i.lineTotalPaise,0);
+  const discountPaise=Math.min(input.discountPaise||0,subtotalPaise);
+  const taxable=subtotalPaise-discountPaise;
+  const gstRateBasisPoints=input.gstRateBasisPoints||0;
+  const gstPaise=Math.round(taxable*gstRateBasisPoints/10000);
+  const totalPaise=taxable+gstPaise;
+  const [seq]=await prisma.$queryRaw`SELECT nextval('invoice_number_seq')::bigint AS value`;
+  const invoiceNumber='IG-INV-'+String(seq.value).padStart(6,'0');
+  const bill=await prisma.bill.create({data:{invoiceNumber,customerName:input.customerName,customerPhone:input.customerPhone||'',items,subtotalPaise,discountPaise,gstRateBasisPoints,gstPaise,totalPaise,notes:input.notes||''}});
+  res.status(201).json({bill});
+}));
+
 app.get('/api/admin/catalogues', asyncRoute(async (_req,res) => res.json({catalogues:await prisma.catalogue.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/catalogues', asyncRoute(async (req,res) => {
   const p=catalogueSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid catalogue details',details:p.error.flatten()});
