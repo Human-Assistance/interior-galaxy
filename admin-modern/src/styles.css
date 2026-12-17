@@ -165,3 +165,5 @@ img{background:#202324}
 :root[data-theme="light"] .admin-theme-switch button{color:#514d46}
 :root[data-theme="light"] .admin-theme-switch button.active{background:#936b35;color:#fff}
 @media(max-width:850px){.top-actions{flex-wrap:wrap}.admin-theme-switch{order:-1}}
+
+.log-diagnosis{display:grid;gap:4px;margin:10px 0;padding:11px 13px;border:1px solid rgba(200,164,106,.25);border-left:3px solid var(--gold);background:rgba(200,164,106,.06);border-radius:5px}.log-diagnosis b{font-size:11px;color:var(--gold)}.log-diagnosis span{font-size:12px;line-height:1.5;color:var(--muted)}
