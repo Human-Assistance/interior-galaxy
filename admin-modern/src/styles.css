@@ -167,3 +167,34 @@ img{background:#202324}
 @media(max-width:850px){.top-actions{flex-wrap:wrap}.admin-theme-switch{order:-1}}
 
 .log-diagnosis{display:grid;gap:4px;margin:10px 0;padding:11px 13px;border:1px solid rgba(200,164,106,.25);border-left:3px solid var(--gold);background:rgba(200,164,106,.06);border-radius:5px}.log-diagnosis b{font-size:11px;color:var(--gold)}.log-diagnosis span{font-size:12px;line-height:1.5;color:var(--muted)}
+
+
+/* Editorial luxury studio dashboard */
+.overview-page{display:grid;gap:28px}
+.studio-dashboard{position:relative;overflow:hidden;padding:clamp(20px,3.4vw,42px);border:1px solid rgba(196,163,111,.25);border-radius:5px;background:#f2eee7;color:#24231f;box-shadow:0 22px 65px rgba(0,0,0,.16)}
+.studio-dashboard:before{content:"";position:absolute;right:-110px;top:-190px;width:490px;height:490px;border:1px solid rgba(155,119,68,.18);border-radius:50%;box-shadow:0 0 0 35px rgba(155,119,68,.035),0 0 0 80px rgba(155,119,68,.025);pointer-events:none}
+.studio-intro{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:245px;padding:clamp(10px,2vw,22px) 0 34px;border-bottom:1px solid rgba(67,57,43,.16)}
+.studio-kicker{display:block;color:#987447;font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.studio-intro h2{margin:14px 0 12px;color:#25231f;font:500 clamp(34px,5vw,58px)/1.04 'Playfair Display',Georgia,serif;letter-spacing:-.035em}
+.studio-intro h2 em{color:#a17b4c;font-weight:400}
+.studio-intro p{max-width:540px;margin:0;color:#716b61;font-size:13px;line-height:1.8}
+.studio-intro-mark{display:grid;justify-items:center;gap:12px;min-width:170px;color:#a17b4c}
+.studio-intro-mark span{display:grid;place-items:center;width:126px;height:126px;border:1px solid #b99b70;border-radius:50%;font:500 46px 'Playfair Display',Georgia,serif;box-shadow:inset 0 0 0 8px #f2eee7,inset 0 0 0 9px rgba(161,123,76,.45)}
+.studio-intro-mark small{font-size:8px;letter-spacing:.2em}
+.studio-module-heading{position:relative;z-index:1;display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 16px}
+.studio-module-heading h3{margin:6px 0 0;color:#292720;font:500 25px 'Playfair Display',Georgia,serif}
+.studio-module-count{color:#938a7d;font-size:9px;letter-spacing:.15em}
+.dashboard-tool-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dashboard-tool{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:24px;min-height:174px;padding:19px;text-align:left;background:#fbfaf7;border:1px solid #e2dbcf;border-radius:3px;color:#292720;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.dashboard-tool:hover,.dashboard-tool:focus-visible{transform:translateY(-4px);background:#fff;border-color:#b99b70;box-shadow:0 16px 32px rgba(57,45,28,.1);outline:none}
+.studio-card-top{display:flex;align-items:center;justify-content:space-between}
+.studio-card-top>small{color:#aaa092;font:italic 15px Georgia,serif}
+.dashboard-tool-icon{display:grid;place-items:center;width:39px;height:39px;border:1px solid #d9cbb7;border-radius:50%;background:#f3eee6;color:#9c784b;font-size:18px}
+.studio-card-copy{display:grid;gap:6px}
+.studio-card-copy b{color:#292720;font:500 17px 'Playfair Display',Georgia,serif}
+.studio-card-copy small{color:#827a6e;font-size:10px;line-height:1.5}
+.studio-card-link{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #eee8df;color:#9a794e;font-size:8px;font-weight:800;letter-spacing:.14em}
+.studio-card-link i{font-style:normal;font-size:16px}
+:root[data-theme="dark"] .studio-dashboard{background:#f2eee7;color:#24231f}
+@media(max-width:1000px){.dashboard-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.studio-intro{min-height:0}.studio-intro-mark{min-width:90px}.studio-intro-mark span{width:76px;height:76px;font-size:29px}.studio-intro-mark small{font-size:6px;text-align:center}.studio-intro h2{font-size:34px}.studio-intro p{font-size:12px}.dashboard-tool-grid{grid-template-columns:1fr}.dashboard-tool{min-height:145px}.studio-module-heading{align-items:flex-start;flex-direction:column}}
