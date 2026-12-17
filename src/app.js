@@ -13,6 +13,7 @@ try{
     throw fallbackError;
   }
 }
+const {useState,useEffect}=React;
 const h=React.createElement,BASE='/interior-galaxy',API=(localStorage.getItem('ig_api_url')||'https://interior-galaxy-api.onrender.com').replace(/\/$/,''),WA='918134954756',MAP='https://maps.app.goo.gl/gK3WqVaYD9stvmNo6?g_st=aw';
 const url=p=>BASE+(p.startsWith('/')?p:'/'+p),wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t),money=n=>n>0?'₹'+(Number(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2}):'Ask for price';
 async function api(path,options={},token=''){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Something went wrong. Please try again.');return d}
