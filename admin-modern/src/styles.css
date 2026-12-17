@@ -268,3 +268,24 @@ tr:hover td{background:rgba(185,145,90,.045)}
 :root[data-theme="light"] .insight-heading h3,:root[data-theme="light"] .pipeline-total strong,:root[data-theme="light"] .pipeline-row>b,:root[data-theme="light"] .project-metrics strong,:root[data-theme="light"] .enquiry-summary strong,:root[data-theme="light"] .recent-project-list b{color:#292720}
 @media(max-width:850px){.insights-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.insight-panel{padding:16px}.project-metrics,.enquiry-summary{gap:6px}.project-metrics>div,.enquiry-summary>div{padding:9px}.pipeline-row{grid-template-columns:82px minmax(25px,1fr) 20px}}
+
+
+/* Revenue analytics and project stage visualisation */
+.revenue-panel{overflow:hidden}
+.revenue-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 12px}
+.revenue-summary>div{display:grid;gap:7px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:5px}
+.revenue-summary small{color:var(--muted);font-size:10px}
+.revenue-summary strong{overflow:hidden;color:var(--white);font:500 clamp(16px,2vw,23px) 'Playfair Display',Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
+.sales-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;min-height:190px;padding:16px 10px 0;border-top:1px solid var(--line)}
+.sales-chart-column{display:grid;grid-template-rows:1fr auto;gap:10px;min-width:0;height:170px;text-align:center}
+.sales-bar-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;padding-top:22px}
+.sales-bar-wrap>i{display:block;width:min(42px,68%);min-height:3px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#d4b27c,#9b7443);transition:height .35s ease}
+.sales-value{position:absolute;top:0;left:50%;max-width:100%;overflow:hidden;transform:translateX(-50%);color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.sales-chart-column>small{color:var(--muted);font-size:10px}
+.project-status-list{display:grid;gap:9px;margin:2px 0 12px}
+.project-status-list>div{display:grid;grid-template-columns:92px minmax(25px,1fr) 20px;align-items:center;gap:9px;color:var(--muted);font-size:10px}
+.project-status-list b{text-align:right;color:var(--white);font-size:10px}
+:root[data-theme="light"] .revenue-summary strong,:root[data-theme="light"] .project-status-list b{color:#292720}
+:root[data-theme="light"] .revenue-summary>div{background:#fbfaf7;border-color:#e5dccd}
+@media(max-width:650px){.revenue-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-chart{gap:5px;padding-inline:2px}.sales-value{font-size:8px}.project-status-list>div{grid-template-columns:78px minmax(20px,1fr) 18px}}
+@media(prefers-reduced-motion:reduce){.sales-bar-wrap>i{transition:none}}
