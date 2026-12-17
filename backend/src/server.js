@@ -77,6 +77,7 @@ app.get('/api/auth/me', auth, asyncRoute(async (req,res) => {
   if (!admin) return res.status(401).json({ error:'Admin account no longer exists' });
   res.json({ admin });
 }));
+app.post('/api/auth/change-password', auth, asyncRoute(async(req,res)=>{const p=z.object({currentPassword:z.string().min(1).max(200),newPassword:z.string().min(8).max(200)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'New password must contain at least 8 characters'});const admin=await prisma.admin.findUnique({where:{id:req.admin.sub}});if(!admin||!(await bcrypt.compare(p.data.currentPassword,admin.passwordHash)))return res.status(400).json({error:'Current password is incorrect'});const passwordHash=await bcrypt.hash(p.data.newPassword,12);await prisma.admin.update({where:{id:admin.id},data:{passwordHash}});res.json({ok:true});}));
 
 
 const customerRegisterSchema=z.object({name:z.string().trim().min(2).max(120),email:z.string().email().max(180),phone:z.string().trim().min(7).max(30),address:z.string().max(300).optional(),city:z.string().max(100).optional(),pincode:z.string().max(12).optional(),password:z.string().min(8).max(200)});
