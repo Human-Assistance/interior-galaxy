@@ -138,7 +138,7 @@ app.use('/api/admin', auth);
 app.get('/api/admin/quotations', asyncRoute(async (_req,res) => res.json({quotations:await prisma.quotation.findMany({include:{customer:{select:{name:true,email:true,phone:true}},},orderBy:{createdAt:'desc'}})})));
 app.patch('/api/admin/quotations/:id/status', asyncRoute(async (req,res) => { const status=z.enum(['RECEIVED','REVIEWING','QUOTED','ACCEPTED','DECLINED']).safeParse(req.body.status); if(!status.success)return res.status(400).json({error:'Invalid quotation status'}); const quotation=await prisma.quotation.update({where:{id:idSchema.parse(req.params.id)},data:{status:status.data}});res.json({quotation});}));
 const quotationReplySchema=z.object({
-  items:z.array(z.object({description:z.string().trim().min(2).max(240),quantity:z.number().int().min(1).max(10000),unitPricePaise:z.number().int().nonnegative()})).min(1).max(30).optional(),
+  items:z.array(z.object({description:z.string().trim().min(2).max(240),quantity:z.number().int().min(1).max(10000),unitPricePaise:z.number().int().nonnegative(),negotiable:z.boolean().optional(),imageUrls:z.array(z.string().max(900000).refine(v=>v.startsWith('data:image/')||v.startsWith('https://'),'Use uploaded images or HTTPS image URLs')).max(3).optional()})).min(1).max(30).optional(),
   description:z.string().trim().min(2).max(240).optional(),quantity:z.number().int().min(1).max(10000).optional(),unitPricePaise:z.number().int().nonnegative().optional(),
   discountPaise:z.number().int().nonnegative().optional(),gstRateBasisPoints:z.number().int().min(0).max(2800).optional(),validity:z.string().max(120).optional(),
   terms:z.string().max(3000).optional(),message:z.string().max(3000).optional(),
@@ -148,7 +148,7 @@ app.patch('/api/admin/quotations/:id/reply',asyncRoute(async(req,res)=>{
   const p=quotationReplySchema.safeParse(req.body);
   if(!p.success)return res.status(400).json({error:'Please check the quotation line items and reply details'});
   const x=p.data, lines=x.items||[{description:x.description,quantity:x.quantity,unitPricePaise:x.unitPricePaise}];
-  const items=lines.map(i=>({...i,lineTotalPaise:i.unitPricePaise*i.quantity}));
+  const items=lines.map(i=>({...i,unitPricePaise:i.negotiable?0:i.unitPricePaise,lineTotalPaise:(i.negotiable?0:i.unitPricePaise)*i.quantity}));
   const subtotalPaise=items.reduce((sum,i)=>sum+i.lineTotalPaise,0), discountPaise=Math.min(x.discountPaise||0,subtotalPaise);
   const taxable=subtotalPaise-discountPaise, gstRateBasisPoints=x.gstRateBasisPoints||0, gstPaise=Math.round(taxable*gstRateBasisPoints/10000);
   const adminReply={items,subtotalPaise,discountPaise,gstRateBasisPoints,gstPaise,totalPaise:taxable+gstPaise,validity:x.validity||'7 days',terms:x.terms||'',message:x.message||'',imageUrl:x.imageUrl||'',preparedAt:new Date().toISOString()};
