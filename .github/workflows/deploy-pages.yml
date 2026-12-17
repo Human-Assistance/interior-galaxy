@@ -32,6 +32,7 @@ jobs:
           node --check src/server.js
           cd ..
           node --input-type=module --check < src/app.js
+          grep -q 'const {useState,useEffect}=React;' src/app.js
       - name: Preserve existing static website
         run: |
           mkdir -p dist
