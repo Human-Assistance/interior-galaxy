@@ -1,27 +1,39 @@
-# INTERIOR GALAXY
+# Interior Galaxy
 
-**Dream made into reality**
+**Dream made into reality** · Architecture · Interior · Landscape · Exterior
 
-A responsive starter website for an architecture and interior-design studio, using the brand palette of black, warm gold and white.
+## Production architecture
+- Customer website: React 18 (src/app.js) with responsive styles in assets/react-site.css.
+- Admin dashboard: Angular standalone application (admin-modern/src).
+- API: Express + Prisma (backend/src/server.js).
+- Database: Neon PostgreSQL.
+- Hosting: GitHub Pages for the website/admin; Render for the API.
 
-## Services
-- Architecture
-- Interior Design
-- Landscape Design
-- Exterior Design
+## Main URLs
+- Website: https://human-assistance.github.io/interior-galaxy/
+- Admin: https://human-assistance.github.io/interior-galaxy/admin/
+- Angular admin direct: https://human-assistance.github.io/interior-galaxy/admin-modern/
+- API health: https://interior-galaxy-api.onrender.com/api/health
 
-## Run locally
-Open `index.html` in a browser. No build step is required.
+## Local development
+Customer website can be served as static files. For the Angular admin:
+```bash
+npm install
+npm run build:admin
+```
+For the API:
+```bash
+cd backend
+npm install
+npm run dev
+```
+Configure DATABASE_URL, JWT_SECRET (at least 32 characters in production), CORS_ORIGIN, and initial admin environment variables in the Render service. Never commit secrets.
 
-## Current scope
-This first commit is the customer-facing website starter. The enquiry form currently opens the visitor's email client (it does not store submissions). Product checkout, payment processing, customer accounts, project management, database storage and admin authentication are not yet connected.
+## Admin capabilities
+Product management, product code lookup, Coming Soon selection, deleted-product restore, enquiries, quotations, billing, past projects, Google Drive catalogues and a Postman-style API Workbench.
 
-## Next implementation phases
-1. Configure business contact details, address, social links and project portfolio.
-2. Add a secure API, database and authenticated admin dashboard.
-3. Configure the deployed API URL, WhatsApp business number and store address/map link.
-4. Add enquiry intake, quotations, client records and project tracking.
-5. Deploy with HTTPS and configure backups, privacy policy and terms.
+## Deployment
+GitHub Actions builds the Angular admin and publishes the existing React/static site together to GitHub Pages on pushes to main. Render deploys the API from backend/.
 
-## Security
-Never put payment keys, database credentials or other secrets in browser code or commit them to this repository. Use environment variables on the server.
+## Notes
+The API Workbench is an in-admin HTTP client for testing API endpoints; it is not the official Postman desktop application. The classic admin has been retained temporarily as a rollback while remaining features are migrated.
