@@ -117,6 +117,22 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
 app.use('/api/admin', auth);
 app.get('/api/admin/quotations', asyncRoute(async (_req,res) => res.json({quotations:await prisma.quotation.findMany({include:{customer:{select:{name:true,email:true,phone:true}},},orderBy:{createdAt:'desc'}})})));
 app.patch('/api/admin/quotations/:id/status', asyncRoute(async (req,res) => { const status=z.enum(['RECEIVED','REVIEWING','QUOTED','ACCEPTED','DECLINED']).safeParse(req.body.status); if(!status.success)return res.status(400).json({error:'Invalid quotation status'}); const quotation=await prisma.quotation.update({where:{id:idSchema.parse(req.params.id)},data:{status:status.data}});res.json({quotation});}));
+const quotationReplySchema=z.object({
+  description:z.string().trim().min(2).max(240), quantity:z.number().int().min(1).max(10000),
+  unitPricePaise:z.number().int().nonnegative(), discountPaise:z.number().int().nonnegative().optional(),
+  gstRateBasisPoints:z.number().int().min(0).max(2800).optional(), validity:z.string().max(120).optional(),
+  terms:z.string().max(3000).optional(), message:z.string().max(3000).optional(),
+  imageUrl:z.string().max(7_000_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('https://'),'Use an image upload or HTTPS image URL').optional().or(z.literal(''))
+});
+app.patch('/api/admin/quotations/:id/reply',asyncRoute(async(req,res)=>{
+  const p=quotationReplySchema.safeParse(req.body);
+  if(!p.success)return res.status(400).json({error:'Please check the quotation amount and reply details'});
+  const x=p.data, subtotalPaise=x.unitPricePaise*x.quantity, discountPaise=Math.min(x.discountPaise||0,subtotalPaise);
+  const taxable=subtotalPaise-discountPaise, gstRateBasisPoints=x.gstRateBasisPoints||0, gstPaise=Math.round(taxable*gstRateBasisPoints/10000);
+  const adminReply={items:[{description:x.description,quantity:x.quantity,unitPricePaise:x.unitPricePaise,lineTotalPaise:subtotalPaise}],subtotalPaise,discountPaise,gstRateBasisPoints,gstPaise,totalPaise:taxable+gstPaise,validity:x.validity||'7 days',terms:x.terms||'',message:x.message||'',imageUrl:x.imageUrl||'',preparedAt:new Date().toISOString()};
+  const quotation=await prisma.quotation.update({where:{id:idSchema.parse(req.params.id)},data:{adminReply,status:'QUOTED'}});
+  res.json({quotation});
+}));
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   const [products,enquiries,projects,newEnquiries] = await Promise.all([
     prisma.product.count(),prisma.enquiry.count(),prisma.project.count(),
