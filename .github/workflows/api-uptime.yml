@@ -1,0 +1,45 @@
+name: Interior Galaxy API uptime monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check API liveness and database readiness
+        env:
+          API_BASE_URL: https://interior-galaxy-api.onrender.com
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.API_BASE_URL.replace(/\/$/, '');
+          async function check(path, validate) {
+            let response;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                response = await fetch(base + path, { signal: AbortSignal.timeout(60000), headers: { accept: 'application/json' } });
+                if (response.ok) break;
+                throw new Error('HTTP ' + response.status);
+              } catch (error) {
+                if (attempt === 3) throw error;
+                console.log(path + ' attempt ' + attempt + ' failed: ' + error.message + '; retrying');
+                await new Promise(resolve => setTimeout(resolve, 5000));
+              }
+            }
+            const data = await response.json();
+            validate(data);
+            console.log('PASS ' + path + ': ' + JSON.stringify(data));
+          }
+          await check('/api/health', data => {
+            if (data.ok !== true || data.service !== 'interior-galaxy-api') throw new Error('Invalid liveness response');
+          });
+          await check('/api/ready', data => {
+            if (data.ok !== true || data.ready !== true || data.database !== 'connected') throw new Error('Database readiness check failed');
+          });
+          await check('/api/products', data => {
+            if (!Array.isArray(data.products)) throw new Error('Products response is not an array');
+          });
+          NODE
