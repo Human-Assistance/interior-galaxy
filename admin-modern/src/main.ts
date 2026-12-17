@@ -12,7 +12,7 @@ type Product = {id:string;productCode:string;name:string;category:string;descrip
  <aside class="sidebar"><a class="brand" href="../"><span class="brand-mark">IG</span><span><b>INTERIOR GALAXY</b><small>MANAGEMENT STUDIO</small></span></a>
  <div class="side-label">WORKSPACE</div>
  <button *ngFor="let t of tabs" [class.active]="tab===t.id" (click)="selectTab(t.id)"><span>{{t.icon}}</span>{{t.label}}</button>
- <div class="side-bottom"><span class="online-dot"></span> Connected workspace <a href="../admin/" target="_blank">Open classic admin ↗</a></div></aside>
+ <div class="side-bottom"><span class="online-dot"></span> Connected workspace <a href="../admin-classic/" target="_blank">Open classic admin ↗</a></div></aside>
  <main class="main">
   <header class="topbar"><div><small>INTERIOR GALAXY / ADMIN</small><h1>{{title}}</h1></div><div class="top-actions"><span class="admin-pill">ADMIN WORKSPACE</span><button class="logout" (click)="logout()">Sign out</button></div></header>
   <section *ngIf="!token" class="login-wrap"><div class="login-card"><span class="eyebrow">PRIVATE WORKSPACE</span><h2>Welcome back</h2><p>Sign in to manage your business.</p><form (ngSubmit)="login()"><label>Email<input type="email" [(ngModel)]="email" name="email" required autocomplete="username"></label><label>Password<input type="password" [(ngModel)]="password" name="password" required autocomplete="current-password"></label><button class="primary" [disabled]="busy"> {{busy?'Signing in…':'Sign in securely'}} </button></form><p class="error">{{error}}</p></div></section>
