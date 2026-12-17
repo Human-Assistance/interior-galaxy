@@ -23,7 +23,7 @@ app.use(helmet());
 const allowedOrigins=[...new Set([...(process.env.CORS_ORIGIN||'http://localhost:5500').split(',').map(s=>s.trim()),'https://human-assistance.github.io'])];
 app.use(cors({ origin: (origin,callback) => !origin || allowedOrigins.includes(origin) ? callback(null,true) : callback(new Error('Origin not allowed by CORS')) }));
 app.use(express.json({ limit: '8mb' }));
-app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
+app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: req => req.path === '/health' || req.path === '/ready' }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
