@@ -37,6 +37,8 @@ const auth = (req, res, next) => {
 };
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
 const productSchema = z.object({
+  productCode:z.string().trim().min(3).max(40).regex(/^[A-Za-z0-9_-]+$/,'Use letters, numbers, hyphens or underscores').optional().or(z.literal('')),
+  isComingSoon:z.boolean().optional(),
   name:z.string().trim().min(2).max(120), description:z.string().max(4000).optional(),
   category:z.string().max(80).optional(), pricePaise:z.number().int().nonnegative(),
   imageUrl:z.string().max(7_000_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('http://')||v.startsWith('https://'),'Image must be a data URL or HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
@@ -87,12 +89,14 @@ app.patch('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const p=cu
 const quoteSchema=z.object({items:z.array(z.object({productCode:z.string().max(40).optional(),name:z.string().trim().min(1).max(160),category:z.string().max(80).optional(),quantity:z.number().int().min(1).max(10000).default(1)})).min(1).max(50),projectType:z.string().max(100).optional(),requirements:z.string().max(5000).optional(),dimensions:z.string().max(500).optional(),budget:z.string().max(100).optional(),timeline:z.string().max(100).optional(),attachmentUrl:z.string().url().max(2000).optional().or(z.literal(''))});
 app.post('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{const p=quoteSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please review your quotation details'});const quotation=await prisma.quotation.create({data:{quotationNumber:'IG-Q-'+randomUUID().slice(0,8).toUpperCase(),customerId:req.customer.sub,...p.data}});res.status(201).json({quotation});}));
 app.get('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{const quotations=await prisma.quotation.findMany({where:{customerId:req.customer.sub},orderBy:{createdAt:'desc'}});res.json({quotations});}));
+app.delete('/api/customer/quotations/:id',customerAuth,asyncRoute(async(req,res)=>{const id=idSchema.parse(req.params.id);const result=await prisma.quotation.deleteMany({where:{id,customerId:req.customer.sub}});if(!result.count)return res.status(404).json({error:'Quotation not found in your account'});res.status(204).end();}));
 
 // Public product catalogue
 app.get('/api/products', asyncRoute(async (_req,res) => {
   const products = await prisma.product.findMany({ where:{ active:true }, orderBy:{ createdAt:'desc' } });
   res.json({ products });
 }));
+app.get('/api/products/coming-soon',asyncRoute(async(_req,res)=>{const products=await prisma.product.findMany({where:{active:true,isComingSoon:true},orderBy:{updatedAt:'desc'},take:6});res.json({products});}));
 app.post('/api/enquiries', asyncRoute(async (req,res) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Please check the enquiry details', details:parsed.error.flatten() });
@@ -142,10 +146,12 @@ app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   ]);
   res.json({ products,enquiries,projects,newEnquiries });
 }));
-app.get('/api/admin/products', asyncRoute(async (req,res) => { const search=String(req.query.search||'').trim(); const where=search?{OR:[{productCode:{contains:search,mode:'insensitive'}},{name:{contains:search,mode:'insensitive'}},{category:{contains:search,mode:'insensitive'}}]}:{}; const products=await prisma.product.findMany({where,orderBy:{createdAt:'desc'}}); res.json({products}); }));
+app.get('/api/admin/products', asyncRoute(async (req,res) => { const search=String(req.query.search||'').trim(),deleted=req.query.deleted==='1'; const where={active:!deleted,...(search?{OR:[{productCode:{contains:search,mode:'insensitive'}},{name:{contains:search,mode:'insensitive'}},{category:{contains:search,mode:'insensitive'}}]}:{})}; const products=await prisma.product.findMany({where,orderBy:{createdAt:'desc'}}); res.json({products}); }));
 app.post('/api/admin/products', asyncRoute(async (req,res) => {
   const p=productSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product',details:p.error.flatten()});
-  const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`; const productCode='IG-'+String(sequence.value).padStart(6,'0'); const product=await prisma.product.create({data:{...p.data,productCode}}); res.status(201).json({product});
+  let productCode=p.data.productCode?.trim(); if(!productCode){const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`;productCode='IG-'+String(sequence.value).padStart(6,'0');}
+  if(await prisma.product.findUnique({where:{productCode}}))return res.status(409).json({error:'That product code is already in use. Enter a unique code.'});
+  const {productCode:customCode,...data}=p.data;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
 }));
 app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
   const p=productSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product'});
