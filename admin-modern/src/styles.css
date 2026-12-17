@@ -26,3 +26,6 @@ a.code:hover{text-decoration:underline}
 .danger-link{padding:7px 9px;border-radius:6px}.danger-link:hover{background:#462a25}
 textarea{resize:vertical}
 @media(max-width:650px){.sidebar{position:relative;height:auto;overflow:visible}.topbar{position:static}.sidebar>button{flex:1 1 auto;justify-content:center}.api-editor{font-size:11px}}
+
+/* Invoice identity settings */
+.invoice-settings{border:1px solid rgba(179,138,69,.35);background:linear-gradient(135deg,rgba(179,138,69,.09),rgba(255,255,255,.02));margin-bottom:20px}.invoice-settings h3{color:#b38a45}.invoice-settings input{text-transform:uppercase;letter-spacing:.08em}
