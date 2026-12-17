@@ -61,7 +61,8 @@ const catalogueSchema = z.object({
   coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
-app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api' }));
+app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
+app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
 app.post('/api/auth/login', asyncRoute(async (req,res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Enter a valid email and password' });
@@ -319,9 +320,12 @@ async function bootstrapAdmin() {
   console.log('Initial admin account created:', email);
 }
 
+let server;
+let shuttingDown=false;
+async function shutdown(signal){ if(shuttingDown)return; shuttingDown=true; console.log(`${signal} received; closing Interior Galaxy API gracefully.`); const force=setTimeout(()=>process.exit(1),10000); force.unref(); if(server) await new Promise(resolve=>server.close(resolve)); await prisma.$disconnect().catch(error=>console.error('Database disconnect failed:',error)); clearTimeout(force); process.exit(0); }
+process.on('SIGTERM',()=>shutdown('SIGTERM'));
+process.on('SIGINT',()=>shutdown('SIGINT'));
+process.on('unhandledRejection',reason=>{ console.error('Unhandled promise rejection:',reason); prisma.systemLog.create({data:{id:randomUUID(),level:'ERROR',source:'BACKEND_PROCESS',message:'Unhandled promise rejection',details:String(reason?.stack||reason||'').slice(0,5000)}}).catch(()=>{}); });
 bootstrapAdmin()
-  .then(() => app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`)))
-  .catch(error => {
-    console.error('Backend startup failed:', error);
-    process.exit(1);
-  });
+  .then(() => { server=app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`)); })
+  .catch(error => { console.error('Backend startup failed:', error); process.exit(1); });
