@@ -225,7 +225,9 @@ app.post('/api/admin/bills', asyncRoute(async (req,res) => {
      const p=byCode.get(code);
      const changed=await tx.product.updateMany({where:{id:p.id,active:true,stock:{gte:qty}},data:{stock:{decrement:qty}}});
      if(changed.count!==1){const e=new Error('Stock changed while this invoice was being created. Refresh inventory and try again.');e.code='INSUFFICIENT_STOCK';throw e;}
-     items.push({productCode:p.productCode,name:p.name,category:p.category,imageUrl:p.imageUrl||'',quantity:qty,unitPricePaise:p.pricePaise,lineTotalPaise:p.pricePaise*qty,stockBefore:p.stock,stockAfter:p.stock-qty});
+     const after=await tx.product.findUnique({where:{id:p.id},select:{stock:true}});
+     const stockAfter=after.stock,stockBefore=stockAfter+qty;
+     items.push({productCode:p.productCode,name:p.name,category:p.category,imageUrl:p.imageUrl||'',quantity:qty,unitPricePaise:p.pricePaise,lineTotalPaise:p.pricePaise*qty,stockBefore,stockAfter});
     }
     const subtotalPaise=items.reduce((sum,i)=>sum+i.lineTotalPaise,0);
     const discountPaise=Math.min(input.discountPaise||0,subtotalPaise);
