@@ -4,7 +4,8 @@
   "version": "2.0.0",
   "scripts": {
     "build:admin": "ng build --configuration production",
-    "check:admin": "ng build --configuration production"
+    "check:admin": "ng build --configuration production",
+    "build:site": "mkdir -p dist/src && esbuild src/app.js --bundle --format=esm --target=es2020 --outfile=dist/src/app.js"
   },
   "dependencies": {
     "@angular/animations": "^20.3.0",
@@ -18,11 +19,14 @@
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1",
     "zone.js": "~0.15.1",
-    "@angular/build": "^20.3.0"
+    "@angular/build": "^20.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@angular/cli": "^20.3.0",
     "@angular/compiler-cli": "^20.3.0",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "esbuild": "^0.25.0"
   }
 }
