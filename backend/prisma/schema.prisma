@@ -117,6 +117,30 @@ model Customer {
   updatedAt    DateTime    @updatedAt
 }
 
+model ServiceGalleryItem {
+  id            String   @id
+  service       String
+  title         String
+  imageDataUrl  String   @db.Text
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([service, active])
+}
+
+model QuotationMessage {
+  id          String   @id
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  senderRole  String
+  body        String   @default("")
+  fileName    String   @default("")
+  fileDataUrl String   @default("") @db.Text
+  mimeType    String   @default("")
+  createdAt   DateTime @default(now())
+  @@index([quotationId, createdAt])
+}
+
 model Quotation {
   id             String   @id @default(cuid())
   quotationNumber String  @unique
@@ -129,7 +153,7 @@ model Quotation {
   budget         String   @default("")
   timeline       String   @default("")
   attachmentUrl  String   @default("")
-  adminReply     Json?
+  messages       QuotationMessage[]\n  adminReply     Json?
   status         String   @default("RECEIVED")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
