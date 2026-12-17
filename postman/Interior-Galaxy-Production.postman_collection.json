@@ -1,0 +1,76 @@
+{
+  "info": {
+    "_postman_id": "9f22f9f1-57f1-4d91-a7d7-1d0c5e9b0c11",
+    "name": "Interior Galaxy Production API",
+    "description": "Smoke checks for the Interior Galaxy Render API. Uses only read-only endpoints; no customer or admin credentials required.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://interior-galaxy-api.onrender.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Liveness",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API process is alive',()=>pm.response.to.have.status(200));",
+              "pm.test('Health payload is valid',()=>{const d=pm.response.json();pm.expect(d.ok).to.eql(true);pm.expect(d.service).to.eql('interior-galaxy-api');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Readiness and database",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/ready"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API and database are ready',()=>pm.response.to.have.status(200));",
+              "pm.test('Database connectivity is confirmed',()=>{const d=pm.response.json();pm.expect(d.ready).to.eql(true);pm.expect(d.database).to.eql('connected');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public products endpoint",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Public catalogue endpoint responds',()=>pm.response.to.have.status(200));",
+              "pm.test('Products payload is an array',()=>pm.expect(pm.response.json().products).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
