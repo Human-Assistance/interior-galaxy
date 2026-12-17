@@ -184,7 +184,7 @@ app.get('/api/admin/diagnostics',asyncRoute(async(_req,res)=>{
   checks.push({name:'Projects service',status:'PASS',detail:projects+' project records available.'});
   checks.push({name:'Catalogue service',status:'PASS',detail:catalogues+' catalogue records available.'});
   checks.push({name:'Enquiry service',status:'PASS',detail:enquiries+' customer enquiries recorded.'});
-   checks.push({name:'Website error monitoring',status:unreviewedErrors===0?'PASS':'FAIL',detail:unreviewedErrors+' unreviewed browser errors reported in the last 7 days.'});
+   checks.push({name:'Website error monitoring',status:unreviewedErrors===0?'PASS':'WARN',detail:unreviewedErrors+' unreviewed browser errors reported in the last 7 days. Review and resolve these reports; warnings do not mean the API or database is offline.'});
   res.json({ok:true,checkedAt:new Date().toISOString(),checks});
  }catch(error){
   checks.push({name:'Database-backed services',status:'FAIL',detail:'Database query failed. Check Neon connectivity and backend logs.'});
