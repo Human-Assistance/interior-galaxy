@@ -1,35 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="theme-color" content="#101010"/>
-<meta name="description" content="Interior Galaxy — Dream made into reality."/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="Interior Galaxy — Dream made into reality.">
 <title>Interior Galaxy | Dream made into reality</title>
-<link rel="icon" href="/interior-galaxy/logo.jpeg"/>
-
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#292116 0%,#171717 48%,#090909 100%);color:#f7f2e8;display:grid;place-items:center;padding:24px}
+main{width:min(720px,100%);text-align:center;padding:clamp(28px,7vw,72px) 20px}
+.brand{font-family:Georgia,serif;font-size:clamp(26px,5vw,42px);letter-spacing:5px;margin:0;color:#f7f2e8}
+.gold{color:#d3b16e;letter-spacing:3px;font-size:11px;margin:14px 0 0}
+h1{font:400 clamp(34px,6vw,58px)/1.12 Georgia,serif;margin:52px 0 14px}
+p{color:#c9c3b8;line-height:1.8;margin:0 auto;max-width:520px}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:36px}
+a{display:inline-flex;justify-content:center;align-items:center;min-width:220px;padding:17px 24px;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.5px}
+.whatsapp{background:#d3b16e;color:#17130d}.call{border:1px solid #d3b16e;color:#f3dfb7}
+a:focus-visible{outline:3px solid white;outline-offset:4px}
+footer{margin-top:64px;color:#8f887d;font-size:11px;letter-spacing:1px}
+@media(max-width:480px){.actions{flex-direction:column}.actions a{width:100%}h1{margin-top:42px}}
+</style>
 </head>
 <body>
-<div id="root">
-  <header style="background:#111;color:#f7f2e8;padding:22px 5%;border-bottom:1px solid #b89450">
-    <strong style="letter-spacing:3px">INTERIOR GALAXY</strong>
-    <div style="color:#c9a65d;font-size:11px;letter-spacing:1.5px;margin-top:6px">ARCHITECTURE · INTERIOR · LANDSCAPE · EXTERIOR</div>
-  </header>
-  <main style="min-height:65vh;background:#151515;color:#f7f2e8;padding:12vh 8%;font-family:Arial,sans-serif">
-    <div style="max-width:760px">
-      <p style="color:#c9a65d;letter-spacing:3px;font-size:12px">DREAM MADE INTO REALITY</p>
-      <h1 style="font-family:Georgia,serif;font-size:clamp(38px,7vw,72px);font-weight:400;line-height:1.08;margin:18px 0">Spaces designed around the way you live.</h1>
-      <p style="color:#c9c3b8;line-height:1.8;max-width:560px">Architecture, interior design, landscape and exterior solutions — thoughtfully brought together for your space.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:32px">
-        <a style="background:#c9a65d;color:#171717;padding:15px 22px;text-decoration:none;font-weight:bold" href="https://wa.me/918134954756?text=Hello%20Interior%20Galaxy%2C%20I%20would%20like%20to%20discuss%20a%20project.">ENQUIRE ON WHATSAPP</a>
-        <a style="border:1px solid #c9a65d;color:#e7d4a7;padding:15px 22px;text-decoration:none" href="tel:+918134954756">CALL +91 81349 54756</a>
-      </div>
-      <p style="color:#aaa;margin-top:40px;font-size:13px">If the full website does not load, you can still reach our team using the contact links above.</p>
-      <nav style="display:flex;gap:18px;flex-wrap:wrap;margin-top:24px"><a style="color:#e7d4a7" href="/interior-galaxy/services.html">Services</a><a style="color:#e7d4a7" href="/interior-galaxy/products.html">Products</a><a style="color:#e7d4a7" href="/interior-galaxy/projects.html">Projects</a><a style="color:#e7d4a7" href="/interior-galaxy/about.html">About</a><a style="color:#e7d4a7" href="/interior-galaxy/contact.html">Contact</a></nav>
-    </div>
-  </main>
-  <footer style="background:#101010;color:#aaa;padding:24px 8%;font:13px Arial">Interior Galaxy · Dream made into reality · <a style="color:#d9bb7c" href="mailto:vassistances@gmail.com">vassistances@gmail.com</a></footer>
-</div>
-
+<main>
+  <div class="brand">INTERIOR GALAXY</div>
+  <div class="gold">DREAM MADE INTO REALITY</div>
+  <h1>Let's create your dream space.</h1>
+  <p>Architecture · Interior · Landscape · Exterior</p>
+  <div class="actions">
+    <a class="whatsapp" href="https://wa.me/918134954756?text=Hello%20Interior%20Galaxy%2C%20I%20would%20like%20to%20discuss%20a%20project.">ENQUIRE ON WHATSAPP</a>
+    <a class="call" href="tel:+918134954756">CALL +91 81349 54756</a>
+  </div>
+  <footer>INTERIOR GALAXY</footer>
+</main>
 </body>
 </html>
