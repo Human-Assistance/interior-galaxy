@@ -117,6 +117,7 @@ app.get('/api/products', asyncRoute(async (_req,res) => {
   res.json({ products });
 }));
 app.get('/api/products/coming-soon',asyncRoute(async(_req,res)=>{const products=await prisma.product.findMany({where:{active:true,isComingSoon:true},orderBy:{updatedAt:'desc'},take:6});res.json({products});}));
+app.post('/api/client-errors',asyncRoute(async(req,res)=>{const p=z.object({level:z.enum(['ERROR','WARN']).default('ERROR'),source:z.string().max(80).default('CUSTOMER_SITE'),message:z.string().trim().min(1).max(600),details:z.string().max(5000).optional()}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Invalid error report'});await prisma.systemLog.create({data:{id:randomUUID(),...p.data,details:p.data.details||''}});res.status(201).json({received:true});}));
 app.post('/api/enquiries', asyncRoute(async (req,res) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Please check the enquiry details', details:parsed.error.flatten() });
@@ -139,6 +140,8 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
  
 // Admin-only operations
 app.use('/api/admin', auth);
+app.get('/api/admin/system-logs',asyncRoute(async(_req,res)=>{const logs=await prisma.systemLog.findMany({orderBy:{createdAt:'desc'},take:100});res.json({logs});}));
+app.patch('/api/admin/system-logs/:id/review',asyncRoute(async(req,res)=>{const log=await prisma.systemLog.update({where:{id:idSchema.parse(req.params.id)},data:{reviewedAt:new Date()}});res.json({log});}));
 app.get('/api/admin/quotations', asyncRoute(async (_req,res) => res.json({quotations:await prisma.quotation.findMany({include:{customer:{select:{name:true,email:true,phone:true}},messages:{orderBy:{createdAt:'asc'}}},orderBy:{createdAt:'desc'}})})));
 app.get('/api/admin/service-gallery',asyncRoute(async(_req,res)=>res.json({items:await prisma.serviceGalleryItem.findMany({where:{active:true},orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/service-gallery',asyncRoute(async(req,res)=>{const p=z.object({service:z.string().min(2).max(100),title:z.string().min(2).max(160),imageDataUrl:z.string().max(1800000).startsWith('data:image/')}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Upload one JPG, PNG or WebP image up to 1.2 MB'});const count=await prisma.serviceGalleryItem.count({where:{service:p.data.service,active:true}});if(count>=3)return res.status(409).json({error:'You can keep up to 3 active reference images per service.'});const item=await prisma.serviceGalleryItem.create({data:{id:randomUUID(),...p.data}});res.status(201).json({item});}));
@@ -172,7 +175,7 @@ app.get('/api/admin/diagnostics',asyncRoute(async(_req,res)=>{
  try{
   await prisma.$queryRaw`SELECT 1`;
   checks.push({name:'Database connection',status:'PASS',detail:'Neon PostgreSQL responded successfully.'});
-  const [products,bills,quotations,projects,catalogues,enquiries,negativeStock]=await Promise.all([prisma.product.count(),prisma.bill.count(),prisma.quotation.count(),prisma.project.count(),prisma.catalogue.count(),prisma.enquiry.count(),prisma.product.count({where:{stock:{lt:0}}})]);
+  const [products,bills,quotations,projects,catalogues,enquiries,negativeStock,unreviewedErrors]=await Promise.all([prisma.product.count(),prisma.bill.count(),prisma.quotation.count(),prisma.project.count(),prisma.catalogue.count(),prisma.enquiry.count(),prisma.product.count({where:{stock:{lt:0}}}),prisma.systemLog.count({where:{reviewedAt:null,createdAt:{gte:new Date(Date.now()-7*24*60*60*1000)}}})]);
   checks.push({name:'Admin authentication',status:'PASS',detail:'Authenticated diagnostics request accepted.'});
   checks.push({name:'Inventory integrity',status:negativeStock===0?'PASS':'FAIL',detail:products+' product records; '+negativeStock+' products with invalid negative stock.'});
   checks.push({name:'Billing service',status:'PASS',detail:bills+' invoices recorded.'});
@@ -180,6 +183,7 @@ app.get('/api/admin/diagnostics',asyncRoute(async(_req,res)=>{
   checks.push({name:'Projects service',status:'PASS',detail:projects+' project records available.'});
   checks.push({name:'Catalogue service',status:'PASS',detail:catalogues+' catalogue records available.'});
   checks.push({name:'Enquiry service',status:'PASS',detail:enquiries+' customer enquiries recorded.'});
+   checks.push({name:'Website error monitoring',status:unreviewedErrors===0?'PASS':'FAIL',detail:unreviewedErrors+' unreviewed browser errors reported in the last 7 days.'});
   res.json({ok:true,checkedAt:new Date().toISOString(),checks});
  }catch(error){
   checks.push({name:'Database-backed services',status:'FAIL',detail:'Database query failed. Check Neon connectivity and backend logs.'});
