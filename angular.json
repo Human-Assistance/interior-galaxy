@@ -1,0 +1,66 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "interior-galaxy-admin": {
+      "projectType": "application",
+      "root": "admin-modern",
+      "sourceRoot": "admin-modern/src",
+      "prefix": "ig",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/admin-modern",
+            "index": "admin-modern/src/index.html",
+            "browser": "admin-modern/src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "admin-modern/tsconfig.app.json",
+            "styles": [
+              "admin-modern/src/styles.css"
+            ],
+            "assets": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1mb",
+                  "maximumError": "2mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kb",
+                  "maximumError": "20kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "interior-galaxy-admin:build:production"
+            },
+            "development": {
+              "buildTarget": "interior-galaxy-admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}
