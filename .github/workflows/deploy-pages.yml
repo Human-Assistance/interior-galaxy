@@ -22,6 +22,16 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Validate backend and customer site JavaScript
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/interior_galaxy
+        run: |
+          cd backend
+          npm install
+          npx prisma validate
+          node --check src/server.js
+          cd ..
+          node --input-type=module --check < src/app.js
       - name: Preserve existing static website
         run: |
           mkdir -p dist
