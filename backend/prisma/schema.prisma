@@ -36,6 +36,7 @@ model Admin {
 model Product {
   id          String   @id @default(cuid())
   productCode String   @unique
+  isComingSoon Boolean @default(false)
   name        String
   description String   @default("")
   category    String   @default("General")
