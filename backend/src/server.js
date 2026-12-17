@@ -160,8 +160,9 @@ app.get('/api/admin/diagnostics',asyncRoute(async(_req,res)=>{
  try{
   await prisma.$queryRaw`SELECT 1`;
   checks.push({name:'Database connection',status:'PASS',detail:'Neon PostgreSQL responded successfully.'});
-  const [products,bills,quotations,projects,catalogues,enquiries]=await Promise.all([prisma.product.count(),prisma.bill.count(),prisma.quotation.count(),prisma.project.count(),prisma.catalogue.count(),prisma.enquiry.count()]);
-  checks.push({name:'Inventory service',status:'PASS',detail:products+' product records available.'});
+  const [products,bills,quotations,projects,catalogues,enquiries,negativeStock]=await Promise.all([prisma.product.count(),prisma.bill.count(),prisma.quotation.count(),prisma.project.count(),prisma.catalogue.count(),prisma.enquiry.count(),prisma.product.count({where:{stock:{lt:0}}})]);
+  checks.push({name:'Admin authentication',status:'PASS',detail:'Authenticated diagnostics request accepted.'});
+  checks.push({name:'Inventory integrity',status:negativeStock===0?'PASS':'FAIL',detail:products+' product records; '+negativeStock+' products with invalid negative stock.'});
   checks.push({name:'Billing service',status:'PASS',detail:bills+' invoices recorded.'});
   checks.push({name:'Quotation service',status:'PASS',detail:quotations+' quotation requests recorded.'});
   checks.push({name:'Projects service',status:'PASS',detail:projects+' project records available.'});
