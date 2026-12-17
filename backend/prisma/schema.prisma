@@ -160,3 +160,15 @@ model Quotation {
   updatedAt      DateTime @updatedAt
   @@index([customerId,createdAt])
 }
+
+
+model SystemLog {
+  id         String   @id
+  level      String   @default("ERROR")
+  source     String   @default("CUSTOMER_SITE")
+  message    String   @db.Text
+  details    String   @default("") @db.Text
+  reviewedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@index([reviewedAt, createdAt])
+}
