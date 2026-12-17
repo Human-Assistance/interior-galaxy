@@ -30,10 +30,10 @@ npm run dev
 Configure DATABASE_URL, JWT_SECRET (at least 32 characters in production), CORS_ORIGIN, and initial admin environment variables in the Render service. Never commit secrets.
 
 ## Admin capabilities
-Product management, product code lookup, Coming Soon selection, deleted-product restore, enquiries, quotations, billing, past projects, Google Drive catalogues and a Postman-style API Workbench.
+Product management with image/rate library, product code lookup, Coming Soon selection, deleted-product restore, atomic stock deduction on invoices, automatic catalogue quotations for product-coded requests, enquiries, billing, past projects, Google Drive catalogues, system health diagnostics and a Postman-style API Workbench.
 
 ## Deployment
 GitHub Actions builds the Angular admin and publishes the existing React/static site together to GitHub Pages on pushes to main. Render deploys the API from backend/.
 
 ## Notes
-The API Workbench is an in-admin HTTP client for testing API endpoints; it is not the official Postman desktop application. The classic admin has been retained temporarily as a rollback while remaining features are migrated.
+The API Workbench is an in-admin HTTP client for testing API endpoints; it is not the official Postman desktop application. The modern Angular admin is the sole admin interface.
