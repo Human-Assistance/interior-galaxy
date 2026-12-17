@@ -125,3 +125,13 @@ input,select,textarea{border-radius:4px!important}input:focus,select:focus,texta
 :root[data-theme="dark"] body{background:var(--bg);color:var(--cream)}
 :root[data-theme="dark"] .product-image,:root[data-theme="dark"] .project-card img,:root[data-theme="dark"] .catalogue-card img,:root[data-theme="dark"] .reply-image,:root[data-theme="dark"] .customer-quote-product-image{background:var(--panel2)}
 .product-image img,.project-card img,.catalogue-card img,.reply-image,.customer-quote-product-image{background:var(--panel2);object-fit:contain}
+
+/* Consistent site-wide theme control */
+.theme-switcher{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap}
+.theme-switcher button{border:0;border-radius:999px;padding:6px 9px;background:transparent;color:var(--muted);font:600 10px/1.2 inherit;cursor:pointer}
+.theme-switcher button.active{background:var(--gold);color:#171411}
+:root[data-theme="light"] .theme-switcher{background:#fff;border-color:#d8d0c3}
+:root[data-theme="light"] .theme-switcher button{color:#514d46}
+:root[data-theme="light"] .theme-switcher button.active{background:#946b32;color:#fff}
+@media(max-width:850px){.site-header .header-actions{gap:8px}.theme-switcher button{padding:6px 7px}}
+@media(max-width:560px){.site-header .header-actions{flex-wrap:wrap}.theme-switcher{order:3}}
