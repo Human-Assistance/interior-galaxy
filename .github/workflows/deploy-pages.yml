@@ -36,6 +36,8 @@ jobs:
         run: |
           mkdir -p dist
           rsync -a --exclude='.git' --exclude='node_modules' --exclude='dist' --exclude='admin-modern' ./ dist/
+      - name: Bundle customer website with local React dependencies
+        run: npm run build:site
       - name: Build Angular admin
         run: npm run build:admin
       - name: Configure Pages
@@ -44,8 +46,6 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
-      - name: Bundle customer website with local React dependencies
-        run: npm run build:site
   deploy:
     environment:
       name: github-pages
