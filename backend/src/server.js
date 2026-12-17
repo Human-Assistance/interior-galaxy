@@ -35,7 +35,8 @@ const auth = (req, res, next) => {
   try { const payload=jwt.verify(token,jwtSecret); if(payload.role==='customer')throw new Error('Customer token cannot access admin'); req.admin=payload; next(); }
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
-const messageSchema=z.object({body:z.string().max(3000).default(''),fileName:z.string().max(180).default(''),fileDataUrl:z.string().max(6500000).default(''),mimeType:z.string().max(120).default('')}).refine(v=>v.body.trim()||v.fileDataUrl,{message:'A message or file is required'}).refine(v=>!v.fileDataUrl||/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(v.fileDataUrl),{message:'Only PDF, JPG, PNG or WebP files are supported'});\nconst loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
+const messageSchema=z.object({body:z.string().max(3000).default(''),fileName:z.string().max(180).default(''),fileDataUrl:z.string().max(6500000).default(''),mimeType:z.string().max(120).default('')}).refine(v=>v.body.trim()||v.fileDataUrl,{message:'A message or file is required'}).refine(v=>!v.fileDataUrl||/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(v.fileDataUrl),{message:'Only PDF, JPG, PNG or WebP files are supported'});
+const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
 const productSchema = z.object({
   productCode:z.string().trim().min(3).max(40).regex(/^[A-Za-z0-9_-]+$/,'Use letters, numbers, hyphens or underscores').optional().or(z.literal('')),
   isComingSoon:z.boolean().optional(),
