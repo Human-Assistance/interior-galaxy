@@ -153,7 +153,8 @@ model Quotation {
   budget         String   @default("")
   timeline       String   @default("")
   attachmentUrl  String   @default("")
-  messages       QuotationMessage[]\n  adminReply     Json?
+  messages       QuotationMessage[]
+  adminReply     Json?
   status         String   @default("RECEIVED")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
