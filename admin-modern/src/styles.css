@@ -42,3 +42,19 @@ textarea{resize:vertical}
 .quote-upload-gallery,.customer-quote-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.quote-upload-thumb{position:relative;min-width:0}.quote-upload-thumb img,.customer-quote-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid rgba(194,160,103,.25)}.quote-upload-thumb button{position:absolute;right:6px;top:6px;border:0;border-radius:50%;width:26px;height:26px;background:#171513;color:#fff;cursor:pointer}
 .customer-quote-gallery{grid-column:1/-1;max-width:520px}.customer-quote-line{align-items:center}
 @media(max-width:680px){.quote-reply-heading{align-items:flex-start;flex-direction:column}.quote-upload-gallery,.customer-quote-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Reusable service gallery and customer file conversation */
+.service-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:22px}
+.service-gallery-card{overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#111}
+.service-gallery-card>img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.service-gallery-card>div{padding:13px;display:grid;gap:8px}.service-gallery-card small{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1px}.service-gallery-card b{font-size:13px}
+.customer-file-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px;margin-top:16px;border:1px solid #39332a;border-radius:12px;background:#121211}
+.customer-file-form label:first-child{grid-column:1/-1}.customer-file-form input[type=file]{padding:9px}
+.conversation-thread{display:grid;gap:10px;margin:16px 0;max-height:340px;overflow:auto;padding:12px;border-radius:11px;background:#0e0e0f;border:1px solid var(--line)}
+.conversation-message{padding:11px 13px;border:1px solid #302d29;border-radius:10px;background:#191817;max-width:90%}
+.conversation-message b{font-size:11px;color:var(--gold)}.conversation-message p{margin:7px 0;color:#e7e0d5;white-space:pre-wrap}.conversation-message a{display:inline-block;color:#e4c48d;margin:5px 0}.conversation-message small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.conversation-message.from-customer{justify-self:end;background:#211e19}.conversation-message.from-admin{justify-self:start}
+.quote-conversation{margin-top:18px;padding:15px;border:1px solid #d0b47a44;border-radius:12px;background:#141312}
+.conversation-title{display:flex;justify-content:space-between;gap:12px;align-items:center}.conversation-title b{color:#e9d5b1}.conversation-title small{font-size:10px;color:var(--muted)}
+.conversation-compose{display:grid;grid-template-columns:1fr auto;gap:10px}.conversation-compose textarea{width:100%;resize:vertical}
+@media(max-width:700px){.customer-file-form{grid-template-columns:1fr}.conversation-compose{grid-template-columns:1fr}.conversation-title{align-items:flex-start;flex-direction:column}}
