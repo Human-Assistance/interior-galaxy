@@ -1,5 +1,18 @@
-import React,{useEffect,useState}from'https://esm.sh/react@18.3.1';
-import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';
+let React,createRoot;
+try{
+  ({default:React}=await import('https://esm.sh/react@18.3.1'));
+  ({createRoot}=await import('https://esm.sh/react-dom@18.3.1/client'));
+}catch(primaryError){
+  try{
+    ({default:React}=await import('https://cdn.jsdelivr.net/npm/react@18.3.1/+esm'));
+    ({createRoot}=await import('https://cdn.jsdelivr.net/npm/react-dom@18.3.1/client/+esm'));
+  }catch(fallbackError){
+    const root=document.getElementById('root');
+    if(root)root.innerHTML='<main style="max-width:760px;margin:12vh auto;padding:32px;font:16px Arial;color:#f5f1e8;background:#171717;border:1px solid #b89450"><h1 style="color:#d5b36b">Interior Galaxy</h1><p>We are having trouble loading the interactive website. You can still contact our team directly.</p><p><a style="color:#e5c477" href="https://wa.me/918134954756">Chat on WhatsApp</a> · <a style="color:#e5c477" href="tel:+918134954756">Call +91 81349 54756</a></p><p><a style="color:#e5c477" href="mailto:vassistances@gmail.com">vassistances@gmail.com</a></p><button onclick="location.reload()" style="padding:12px 18px">Try again</button></main>';
+    console.error('Interior Galaxy could not load React from either CDN.',primaryError,fallbackError);
+    throw fallbackError;
+  }
+}
 const h=React.createElement,BASE='/interior-galaxy',API=(localStorage.getItem('ig_api_url')||'https://interior-galaxy-api.onrender.com').replace(/\/$/,''),WA='918134954756',MAP='https://maps.app.goo.gl/gK3WqVaYD9stvmNo6?g_st=aw';
 const url=p=>BASE+(p.startsWith('/')?p:'/'+p),wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t),money=n=>n>0?'₹'+(Number(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2}):'Ask for price';
 async function api(path,options={},token=''){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Something went wrong. Please try again.');return d}
