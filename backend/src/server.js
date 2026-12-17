@@ -294,6 +294,7 @@ app.delete('/api/admin/projects/:id', asyncRoute(async (req,res) => { await pris
 
 app.use((err,_req,res,_next) => {
   console.error(err);
+  prisma.systemLog.create({data:{id:randomUUID(),level:'ERROR',source:'BACKEND_API',message:String(err?.message||'Server error').slice(0,600),details:String(err?.stack||'').slice(0,5000)}}).catch(logError=>console.error('Could not save system error log:',logError));
   if (err?.code === 'P2025') return res.status(404).json({error:'Record not found'});
   res.status(500).json({error:'Server error'});
 });
