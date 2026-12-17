@@ -135,3 +135,40 @@ input,select,textarea{border-radius:4px!important}input:focus,select:focus,texta
 :root[data-theme="light"] .theme-switcher button.active{background:#946b32;color:#fff}
 @media(max-width:850px){.site-header .header-actions{gap:8px}.theme-switcher button{padding:6px 7px}}
 @media(max-width:560px){.site-header .header-actions{flex-wrap:wrap}.theme-switcher{order:3}}
+
+
+/* Editorial, service-led homepage inspired by contemporary interior platforms */
+.livspace-inspired-pathways,.inspiration-section{padding:76px 6vw}
+.pathway-heading{text-align:center;max-width:720px;margin:0 auto 34px}
+.pathway-heading small,.inspiration-section .section-heading small{color:var(--gold);letter-spacing:.18em;font-size:10px;font-weight:700}
+.pathway-heading h2{font:600 clamp(30px,4vw,48px) var(--serif);margin:10px 0}
+.pathway-heading p{color:var(--muted);margin:0}
+.pathway-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1300px;margin:auto}
+.pathway-card{min-height:310px;padding:36px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative;overflow:hidden;border-radius:5px;background:#222;color:#fff;isolation:isolate}
+.pathway-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.05) 85%);z-index:-1}
+.pathway-card:after{content:"";position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2;transition:transform .6s}
+.pathway-card:hover:after{transform:scale(1.04)}
+.pathway-interiors:after{background-image:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85')}
+.pathway-materials:after{background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85')}
+.pathway-card span{font-size:10px;letter-spacing:.16em;color:#f0d5a7}
+.pathway-card strong{font:600 clamp(24px,3vw,34px) var(--serif);margin:10px 0}
+.pathway-card p{max-width:420px;color:#f0eee9;margin:0 0 18px}
+.pathway-card b{font-size:12px;color:#f2d29a}
+.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);padding:26px 7vw;background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trust-item{display:grid;gap:3px;text-align:center;padding:5px 12px;border-right:1px solid var(--line)}
+.trust-item:last-child{border:0}
+.trust-item b{font:600 20px var(--serif);color:var(--gold)}
+.trust-item span{font-size:11px;color:var(--muted)}
+.inspiration-section{background:var(--panel)}
+.inspiration-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.inspiration-card{position:relative;min-height:280px;overflow:hidden;border-radius:4px;background:var(--panel2);display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.inspiration-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.78),transparent)}
+.inspiration-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.inspiration-card:hover img{transform:scale(1.05)}
+.inspiration-card span,.inspiration-card b{z-index:1}
+.inspiration-card span{font:600 23px var(--serif)}
+.inspiration-card b{font-size:11px;color:#f0d5a7}
+:root[data-theme="light"] .trust-strip,:root[data-theme="light"] .inspiration-section{background:#f0eee8}
+:root[data-theme="light"] .pathway-heading p{color:#625e57}
+@media(max-width:800px){.pathway-grid{grid-template-columns:1fr}.pathway-card{min-height:280px}.inspiration-grid{grid-template-columns:repeat(2,1fr)}.trust-strip{grid-template-columns:repeat(2,1fr);gap:14px}.trust-item:nth-child(2){border:0}}
+@media(max-width:520px){.livspace-inspired-pathways,.inspiration-section{padding:48px 5vw}.pathway-card{padding:25px;min-height:250px}.inspiration-grid{gap:10px}.inspiration-card{min-height:210px;padding:13px}.inspiration-card span{font-size:19px}}
