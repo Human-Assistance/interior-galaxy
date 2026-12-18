@@ -1,15 +1,194 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<meta name="description" content="Interior Galaxy — Dream made into reality. Architecture, interior, landscape and exterior design.">
+<meta charset="utf-8">
 <title>Interior Galaxy | Dream made into reality</title>
-<link rel="stylesheet" href="/interior-galaxy/assets/react-site.css?v=20261218-r7">
+<meta name="description" content="Interior Galaxy: architecture, interior, landscape and exterior design.">
+<meta name="theme-color" content="#101010">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf6ee;--tx:#2b2418;--mu:#5f543f;--ac:#8a6a1f;--cd:#fffdf8;--bd:#e4dac4;--im:#eadfc6;--on:#fff;--ok:#2f6b2f;--er:#a23a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1812;--tx:#f3ead8;--mu:#c8bca4;--ac:#e0bb62;--cd:#27221a;--bd:#3a3326;--im:#3a3123;--on:#1c1812;--ok:#8fd18f;--er:#f09a86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1812;--tx:#f3ead8;--mu:#c8bca4;--ac:#e0bb62;--cd:#27221a;--bd:#3a3326;--im:#3a3123;--on:#1c1812;--ok:#8fd18f;--er:#f09a86;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.25;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,6vw,3.4rem)}h2{font-size:clamp(1.4rem,3.5vw,2rem)}h3{font-size:1.1rem}
+p{margin:0 0 .8rem;color:var(--mu)}
+a{color:var(--ac)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--bd)}
+.bar{max-width:1100px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.logo{font:500 1.2rem Georgia,serif;color:var(--tx);text-decoration:none}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav a,nav button{color:var(--tx);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:.95rem;background:none;border:0;cursor:pointer;font-family:inherit}
+nav a:hover,nav button:hover,nav a.on{background:var(--cd);outline:1px solid var(--bd)}
+#mb{display:none}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px;min-height:60vh}
+.hero{padding:clamp(28px,7vw,72px) 0 24px;max-width:720px}
+.btn{display:inline-block;background:var(--ac);color:var(--on);border:1px solid var(--ac);padding:10px 18px;border-radius:8px;font:500 .95rem inherit;font-family:inherit;cursor:pointer;text-decoration:none;margin:0 8px 8px 0}
+.btn.o{background:transparent;color:var(--tx);border-color:var(--bd)}
+.btn.s{padding:5px 10px;font-size:.85rem;margin:0 4px 4px 0}
+.btn.d{background:transparent;color:var(--er);border-color:var(--er)}
+.link{background:none;border:0;color:var(--ac);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.eye{color:var(--ac);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin:28px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.ph{height:130px;border-radius:8px;background:var(--im);display:flex;align-items:center;justify-content:center;font:1.6rem Georgia,serif;color:var(--ac);margin-bottom:10px}
+.tag{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);margin-bottom:6px}
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+label{display:block;font-size:.9rem;margin:10px 0 4px;color:var(--tx)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--cd)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top;color:var(--tx)}
+th{color:var(--mu);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.tabs button{background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat span{display:block;color:var(--mu);font-size:.85rem}.stat b{font-size:1.4rem;font-weight:600}
+.note{border:1px solid var(--ac);border-radius:8px;padding:10px 12px;font-size:.92rem;color:var(--tx);margin:0 0 16px}
+.note.ok{border-color:var(--ok);color:var(--ok)}.note.er{border-color:var(--er);color:var(--er)}
+.ok{color:var(--ok)}.er{color:var(--er)}
+footer{border-top:1px solid var(--bd);padding:22px 18px;text-align:center;color:var(--mu);font-size:.9rem}
+@media(max-width:780px){#mb{display:inline-block}nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 18px;flex-direction:column;align-items:stretch}nav.open{display:flex}.bar{position:relative}}
+</style>
 </head>
 <body>
-<div id="root"></div>
-<script type="module" src="/interior-galaxy/src/app.js?v=20261218-r7"></script>
+<header><div class="bar"><a class="logo" href="#home">Interior Galaxy</a><button id="mb" class="btn o s" aria-label="Menu">Menu</button><nav id="nav"></nav></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<footer>Interior Galaxy · Dream made into reality · Architecture, interior, landscape and exterior design</footer>
+<script>
+const API='https://interior-galaxy-api-1.onrender.com',CUR='₹',WA='';
+let S={products:[],mine:[],messages:[],invoices:[],purchases:[],bin:[],log:[]};
+let T=null,U=null;try{T=sessionStorage.getItem('ig_t');U=JSON.parse(sessionStorage.getItem('ig_u'))}catch(e){}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const fmt=n=>CUR+Number(n||0).toLocaleString('en-IN');
+const fd=s=>new Date(s).toLocaleString();
+const ST={new:'New arrival',soon:'Coming soon',active:'Available'};
+const TL={products:'Product',messages:'Message',invoices:'Invoice',purchases:'Purchase'};
+let tab={admin:'products',accounts:'billing'},editId=null,q='',mode='in',FL=null;
+const need=r=>U&&r.includes(U.role);
+const R={account:['customer'],admin:['admin'],accounts:['admin','accountant'],deleted:['admin']};
+
+async function api(p,o={}){
+const h={'Content-Type':'application/json'};if(T)h.Authorization='Bearer '+T;
+let r;try{r=await fetch(API+p,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined})}catch(e){throw new Error('Can’t reach the server. Check your connection and try again. If it was idle, wait a minute and retry.')}
+let d={};try{d=await r.json()}catch(e){}
+if(r.status===401&&T&&!p.startsWith('/api/auth/')){signOut();throw new Error('Your session ended. Sign in again.')}
+if(!r.ok)throw new Error(d.error||'Something went wrong. Try again.');
+return d}
+function signOut(){T=null;U=null;try{sessionStorage.removeItem('ig_t');sessionStorage.removeItem('ig_u')}catch(e){}}
+function theme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('ig_theme',t)}catch(e){}}
+try{const t=localStorage.getItem('ig_theme');if(t)theme(t)}catch(e){}
+const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+
+function nav(){
+const h=(location.hash||'#home').slice(1);
+const L=[['home','Home'],['products','Products']];
+if(!U)L.push(['login','Sign in']);
+else{if(U.role==='customer')L.push(['account','My account']);
+if(U.role==='admin')L.push(['admin','Admin'],['accounts','Accounts'],['deleted','Deleted items']);
+if(U.role==='accountant')L.push(['accounts','Accounts'])}
+$('#nav').innerHTML=L.map(x=>`<a href="#${x[0]}" class="${h===x[0]?'on':''}">${x[1]}</a>`).join('')+(U?`<button data-a="logout">Sign out</button>`:'')+`<button data-a="theme">${isDark()?'Light mode':'Dark mode'}</button>`;
+}
+const card=p=>`<article class="card"><div class="ph">${esc(p.cat)}</div><span class="tag">${ST[p.status]}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><b>${fmt(p.price)}</b></article>`;
+
+const V={};
+V.home=()=>{const n=S.products.filter(p=>p.status==='new'),s=S.products.filter(p=>p.status==='soon');
+return `<section class="hero"><p class="eye">Architecture · Interior · Landscape · Exterior</p><h1>Dream made into reality</h1><p>We design and furnish homes and spaces that feel like you. Browse what has just arrived and what is on its way.</p><a class="btn" href="#products">Explore products</a><a class="btn o" href="#${U?(U.role==='customer'?'account':'accounts'):'login'}">${U?'Go to my portal':'Sign in'}</a></section>
+<p class="eye">New arrivals</p><h2>Fresh in the studio</h2><div class="grid">${n.map(card).join('')||'<p>New pieces are on the way.</p>'}</div>
+<p class="eye">Coming soon</p><h2>Launching shortly</h2><div class="grid">${s.map(card).join('')||'<p>Nothing scheduled right now.</p>'}</div>
+<p class="eye">What we do</p><div class="grid">${[['Architecture','Plans and structures built around how you live.'],['Interior','Furniture, lighting and finishes, chosen together.'],['Landscape','Gardens and outdoor rooms that last.'],['Exterior','Facades and entrances with a lasting first impression.']].map(x=>`<div class="box"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`};
+
+V.products=()=>{const l=S.products.filter(p=>(p.name+p.cat).toLowerCase().includes(q.toLowerCase()));
+return `<h1>Products</h1><label for="sq">Search products</label><input id="sq" type="search" placeholder="Sofa, lighting, bedroom" value="${esc(q)}" data-in="q"><div class="grid" style="margin-top:16px">${l.map(card).join('')||'<p>No products match.</p>'}</div>`};
+
+V.login=()=>{const up=mode==='up';
+return `<div style="max-width:440px;margin:auto"><h1>${up?'Create account':'Sign in'}</h1><form class="box" data-f="${up?'register':'login'}">${up?`<label for="ln">Your name</label><input id="ln" name="name" autocomplete="name">`:''}<label for="le">Email</label><input id="le" name="email" type="email" required autocomplete="username"><label for="lp">Password</label><input id="lp" name="password" type="password" required minlength="${up?8:1}" autocomplete="${up?'new-password':'current-password'}">${up?'<p style="margin-top:6px;font-size:.88rem">Use at least 8 characters.</p>':''}<button class="btn" style="margin-top:12px">${up?'Create account':'Sign in'}</button>
+<p style="margin:8px 0 0">${up?'Already have an account? <button type="button" class="link" data-a="mode" data-v="in">Sign in</button>':'New customer? <button type="button" class="link" data-a="mode" data-v="up">Create an account</button>'}</p>${WA?`<p style="margin-top:12px"><a href="https://wa.me/${esc(WA)}">Need help? Chat on WhatsApp</a></p>`:''}</form></div>`};
+
+V.account=()=>{
+return `<h1>My account</h1><p>Signed in as ${esc(U.email)}</p><div class="cols"><form class="box" data-f="enquiry"><h2>Send an enquiry</h2><label for="ep">Product</label><select id="ep" name="product">${S.products.map(p=>`<option>${esc(p.name)}</option>`).join('')}<option>General enquiry</option></select><label for="et">Your message</label><textarea id="et" name="body" rows="4" required maxlength="2000" placeholder="Tell us what you need"></textarea><button class="btn" style="margin-top:12px">Send enquiry</button></form>
+<div><h2>My enquiries</h2>${S.mine.length?S.mine.map(m=>`<div class="box"><b>${esc(m.product)}</b><p>${esc(m.body)}</p><small>${fd(m.created_at)}</small></div>`).join(''):'<div class="box"><p>No enquiries yet. Send your first one.</p></div>'}</div></div>
+<h2>Browse</h2><div class="grid">${S.products.slice(0,4).map(card).join('')}</div>`};
+
+V.admin=()=>{
+const t=tab.admin,e=S.products.find(p=>String(p.id)===String(editId))||{};
+const tb=`<div class="tabs"><button data-a="tab" data-k="admin" data-v="products" class="${t==='products'?'on':''}">Products</button><button data-a="tab" data-k="admin" data-v="messages" class="${t==='messages'?'on':''}">Messages (${S.messages.length})</button></div>`;
+const stats=`<div class="stats"><div class="stat"><span>Products</span><b>${S.products.length}</b></div><div class="stat"><span>New arrivals</span><b>${S.products.filter(p=>p.status==='new').length}</b></div><div class="stat"><span>Coming soon</span><b>${S.products.filter(p=>p.status==='soon').length}</b></div><div class="stat"><span>Messages</span><b>${S.messages.length}</b></div></div>`;
+if(t==='messages')return `<h1>Admin portal</h1>${stats}${tb}<div class="tw"><table><tr><th>From</th><th>Product</th><th>Message</th><th>When</th><th></th></tr>${S.messages.map(m=>`<tr><td>${esc(m.from_email)}</td><td>${esc(m.product)}</td><td>${esc(m.body)}</td><td>${fd(m.created_at)}</td><td><button class="btn s d" data-a="del" data-t="messages" data-id="${m.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No messages yet.</td></tr>'}</table></div>`;
+return `<h1>Admin portal</h1>${stats}${tb}<div class="cols"><form class="box" data-f="product"><h2>${e.id?'Edit product':'Add product'}</h2><label for="pn">Name</label><input id="pn" name="name" required maxlength="120" value="${esc(e.name)}"><label for="pc">Category</label><input id="pc" name="cat" required maxlength="60" value="${esc(e.cat)}"><label for="pr">Price</label><input id="pr" name="price" type="number" min="0" step="any" required value="${esc(e.price)}"><label for="ps">Status</label><select id="ps" name="status">${Object.keys(ST).map(k=>`<option value="${k}" ${e.status===k?'selected':''}>${ST[k]}</option>`).join('')}</select><label for="pd">Description</label><textarea id="pd" name="description" rows="3" maxlength="500">${esc(e.description)}</textarea><button class="btn" style="margin-top:12px">${e.id?'Save changes':'Add product'}</button>${e.id?'<button type="button" class="btn o" data-a="cancel">Cancel</button>':''}</form>
+<div class="tw"><table><tr><th>Product</th><th>Status</th><th>Price</th><th></th></tr>${S.products.map(p=>`<tr><td>${esc(p.name)}<br><small>${esc(p.cat)}</small></td><td>${ST[p.status]}</td><td>${fmt(p.price)}</td><td><button class="btn s o" data-a="edit" data-id="${p.id}">Edit</button><button class="btn s d" data-a="del" data-t="products" data-id="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No products yet.</td></tr>'}</table></div></div>`};
+
+V.accounts=()=>{
+const t=tab.accounts,sum=a=>a.reduce((x,y)=>x+y,0);
+const sales=sum(S.invoices.filter(i=>i.paid).map(i=>i.total)),pur=sum(S.purchases.map(p=>p.amount)),unp=sum(S.invoices.filter(i=>!i.paid).map(i=>i.total));
+const T2=[['billing','Billing'],['sales','Sales'],['purchases','Purchases']];
+const tb=`<div class="tabs">${T2.map(x=>`<button data-a="tab" data-k="accounts" data-v="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+const stats=`<div class="stats"><div class="stat"><span>Sales received</span><b>${fmt(sales)}</b></div><div class="stat"><span>Unpaid invoices</span><b>${fmt(unp)}</b></div><div class="stat"><span>Purchases</span><b>${fmt(pur)}</b></div><div class="stat"><span>Net</span><b>${fmt(sales-pur)}</b></div></div>`;
+let body='';
+if(t==='billing')body=`<div class="cols"><form class="box" data-f="invoice"><h2>New invoice</h2><label for="ic">Customer</label><input id="ic" name="customer" required maxlength="120"><label for="id">Item</label><input id="id" name="item" required maxlength="200"><label for="iq">Quantity</label><input id="iq" name="qty" type="number" min="1" step="1" value="1" required><label for="ir">Rate</label><input id="ir" name="rate" type="number" min="0" step="any" required><button class="btn" style="margin-top:12px">Create invoice</button></form>
+<div class="tw"><table><tr><th>No.</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr>${S.invoices.map(i=>`<tr><td>${esc(i.no)}</td><td>${esc(i.customer)}<br><small>${esc(i.item)} × ${i.qty}</small></td><td>${fmt(i.total)}</td><td class="${i.paid?'ok':'er'}">${i.paid?'Paid':'Unpaid'}</td><td><button class="btn s o" data-a="pay" data-id="${i.id}" data-v="${i.paid?'0':'1'}">${i.paid?'Mark unpaid':'Mark paid'}</button><button class="btn s d" data-a="del" data-t="invoices" data-id="${i.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No invoices yet.</td></tr>'}</table></div></div>`;
+if(t==='sales')body=`<div class="tw"><table><tr><th>No.</th><th>Customer</th><th>Item</th><th>Amount</th><th>Date</th></tr>${S.invoices.filter(i=>i.paid).map(i=>`<tr><td>${esc(i.no)}</td><td>${esc(i.customer)}</td><td>${esc(i.item)}</td><td>${fmt(i.total)}</td><td>${fd(i.created_at)}</td></tr>`).join('')||'<tr><td colspan="5">Paid invoices appear here as sales.</td></tr>'}</table></div>`;
+if(t==='purchases')body=`<div class="cols"><form class="box" data-f="purchase"><h2>Add purchase</h2><label for="us">Supplier</label><input id="us" name="supplier" required maxlength="120"><label for="ui">Item</label><input id="ui" name="item" required maxlength="200"><label for="ua">Amount</label><input id="ua" name="amount" type="number" min="0" step="any" required><button class="btn" style="margin-top:12px">Add purchase</button></form>
+<div class="tw"><table><tr><th>Supplier</th><th>Item</th><th>Amount</th><th></th></tr>${S.purchases.map(p=>`<tr><td>${esc(p.supplier)}</td><td>${esc(p.item)}<br><small>${fd(p.created_at)}</small></td><td>${fmt(p.amount)}</td><td><button class="btn s d" data-a="del" data-t="purchases" data-id="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No purchases yet.</td></tr>'}</table></div></div>`;
+return `<h1>Accountant portal</h1>${stats}${tb}${body}`};
+
+V.deleted=()=>`<h1>Deleted items</h1><p>Everything removed from the site is kept here with who deleted it and when. Restore anything with one tap.</p><div class="tw"><table><tr><th>Type</th><th>Item</th><th>Deleted by</th><th>When</th><th></th></tr>${S.bin.map(b=>`<tr><td>${TL[b.entity_type]||esc(b.entity_type)}</td><td>${esc(b.label)}</td><td>${esc(b.deleted_by_email)}<br><small>${esc(b.deleted_by_role)}</small></td><td>${fd(b.deleted_at)}</td><td><button class="btn s" data-a="restore" data-id="${b.id}">Restore</button></td></tr>`).join('')||'<tr><td colspan="5">Nothing deleted yet.</td></tr>'}</table></div>
+<h2 style="margin-top:28px">Login history</h2><div class="tw"><table><tr><th>Email</th><th>Role</th><th>Signed in</th></tr>${S.log.map(l=>`<tr><td>${esc(l.email)}</td><td>${esc(l.role)}</td><td>${fd(l.at)}</td></tr>`).join('')||'<tr><td colspan="3">No sign-ins yet.</td></tr>'}</table></div>`;
+
+V.denied=()=>`<div class="box"><h2>Sign in required</h2><p>This area is for signed-in team members. Sign in with the right account to continue.</p><a class="btn" href="#login">Go to sign in</a></div>`;
+
+async function load(h){
+if(R[h]&&!need(R[h]))return;
+if(h==='home'||h==='products')S.products=await api('/api/products');
+else if(h==='account'){[S.products,S.mine]=await Promise.all([api('/api/products'),api('/api/messages/mine')])}
+else if(h==='admin'){[S.products,S.messages]=await Promise.all([api('/api/products'),api('/api/messages')])}
+else if(h==='accounts'){[S.invoices,S.purchases]=await Promise.all([api('/api/invoices'),api('/api/purchases')])}
+else if(h==='deleted'){[S.bin,S.log]=await Promise.all([api('/api/bin'),api('/api/logins')])}
+}
+function draw(){const h=(location.hash||'#home').slice(1);
+const v=R[h]&&!need(R[h])?V.denied:(V[h]||V.home);
+$('#app').innerHTML=(FL?`<div class="note ${FL.ok?'ok':'er'}" role="status">${esc(FL.m)}</div>`:'')+v();nav();$('#nav').classList.remove('open')}
+async function render(keep){const h=(location.hash||'#home').slice(1),y=scrollY;
+if(!keep)FL=null;
+try{await load(h)}catch(e){FL={ok:false,m:e.message}}
+draw();scrollTo(0,keep?y:0)}
+async function run(fn,ok){try{await fn();FL=ok?{ok:true,m:ok}:null}catch(e){FL={ok:false,m:e.message}}await render(true)}
+function after(d){T=d.token;U=d.user;try{sessionStorage.setItem('ig_t',T);sessionStorage.setItem('ig_u',JSON.stringify(U))}catch(e){}
+location.hash=U.role==='customer'?'#account':U.role==='admin'?'#admin':'#accounts'}
+
+document.addEventListener('click',e=>{
+if(e.target.id==='mb'){$('#nav').classList.toggle('open');return}
+const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+if(a==='theme'){theme(isDark()?'light':'dark');nav()}
+else if(a==='logout'){signOut();location.hash='#home';render()}
+else if(a==='mode'){mode=b.dataset.v;draw()}
+else if(a==='tab'){tab[b.dataset.k]=b.dataset.v;draw()}
+else if(a==='edit'){editId=id;draw();scrollTo(0,0)}
+else if(a==='cancel'){editId=null;draw()}
+else if(a==='pay')run(()=>api('/api/invoices/'+id+'/paid',{m:'PATCH',b:{paid:b.dataset.v==='1'}}));
+else if(a==='del')run(()=>api('/api/'+b.dataset.t+'/'+id,{m:'DELETE'}),'Moved to deleted items. You can restore it there.');
+else if(a==='restore')run(()=>api('/api/bin/'+id+'/restore',{m:'POST'}),'Restored.');
+});
+document.addEventListener('input',e=>{if(e.target.dataset.in==='q'){q=e.target.value;const p=e.target.selectionStart;draw();const el=$('#sq');el.focus();el.setSelectionRange(p,p)}});
+document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+if(f==='login'||f==='register'){(async()=>{try{after(await api('/api/auth/'+(f==='login'?'login':'register'),{m:'POST',b:d}));FL=null;mode='in'}catch(x){FL={ok:false,m:x.message};draw()}})();return}
+if(f==='enquiry')run(()=>api('/api/messages',{m:'POST',b:d}),'Enquiry sent. We’ll get back to you soon.');
+if(f==='product'){const id=editId;editId=null;run(()=>id?api('/api/products/'+id,{m:'PUT',b:d}):api('/api/products',{m:'POST',b:d}),id?'Product updated.':'Product added.')}
+if(f==='invoice')run(()=>api('/api/invoices',{m:'POST',b:d}),'Invoice created.');
+if(f==='purchase')run(()=>api('/api/purchases',{m:'POST',b:d}),'Purchase added.');
+});
+addEventListener('hashchange',()=>render());
+render();
+</script>
 </body>
 </html>
