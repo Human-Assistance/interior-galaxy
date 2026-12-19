@@ -1,0 +1,3 @@
+ALTER TABLE "WebsiteAnnouncement"
+  ADD COLUMN "imageUrl" TEXT NOT NULL DEFAULT '',
+  ADD COLUMN "imageAlt" TEXT NOT NULL DEFAULT '';
