@@ -523,3 +523,10 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 }
 @media (max-width:520px){.pt-form{grid-template-columns:1fr}.pt-row{padding:12px}.pt-row .pt-badge{display:none}}
 @media (prefers-reduced-motion:reduce){.pt-scope *{transition:none!important}}
+
+/* Header navigation: separate right-aligned account access */
+.header-actions{margin-left:auto;flex-shrink:0}.header-login{display:inline-flex;align-items:center;justify-content:center;padding:10px 17px;background:var(--gold);border:1px solid var(--gold);color:#17130d;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}.header-login:hover{background:var(--gold2);border-color:var(--gold2)}
+/* Compact homepage offers and announcements ribbon */
+.offers-ribbon{display:flex;align-items:center;justify-content:center;gap:clamp(9px,2vw,24px);flex-wrap:wrap;padding:11px 18px;background:linear-gradient(100deg,#17130e,#262015,#17130e);border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.5px;color:#e8dfce}.offers-ribbon-label{color:var(--gold2);font-size:9px;font-weight:700;letter-spacing:1.7px}.offers-ribbon i{font-style:normal;color:var(--gold)}.offers-ribbon a{color:var(--gold2);font-weight:700;white-space:nowrap}.offers-ribbon a:hover{color:white}.account-login-wrap{max-width:1000px;margin:0 auto;padding:20px 24px 65px}.account-login-wrap .auth-panel{margin-left:auto;margin-right:auto}.account-whatsapp{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:18px auto 0;color:var(--muted);font-size:12px}.account-whatsapp .button{padding:10px 15px}
+@media(max-width:1050px){.site-header{gap:14px}.header-actions{margin-left:auto}.site-header nav{order:3;width:100%;justify-content:flex-start}}
+@media(max-width:650px){.header-actions{margin-left:auto}.header-login{padding:8px 11px;font-size:9px}.offers-ribbon{gap:8px;padding:10px 12px;font-size:9px}.offers-ribbon-label{width:100%;text-align:center}.account-login-wrap{padding:12px 5vw 45px}.account-whatsapp{gap:10px}}
