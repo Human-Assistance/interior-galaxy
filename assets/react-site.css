@@ -622,3 +622,33 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 :root[data-theme="dark"] .pt-auth{--pt-bg:#111314;--pt-surface:#1a1c1e;--pt-surface2:#242321;--pt-text:#f3efe7;--pt-muted:#b5aea2;--pt-line:rgba(234,210,165,.16);--pt-line2:rgba(234,210,165,.28);--pt-accent:#c9a66b;--pt-ink:#17130d;background:#111314;color:#f3efe7}
 :root[data-theme="dark"] .pt-auth-brand{background:linear-gradient(180deg,rgba(10,10,10,.3),rgba(10,10,10,.9)),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=80') center/cover;color:#f6f2ea}
 @media(max-width:700px){.header-account-trigger{gap:8px}.header-account-label{display:grid}.header-account-avatar{width:30px;height:30px}}
+
+/* Simplified sign-in layout: clear brand header, focused panel and two role cards. */
+.pt-auth{display:flex;flex-direction:column;min-height:calc(100vh - 78px);background:var(--pt-bg)}
+.pt-auth-brand{display:flex;align-items:center;justify-content:center;min-height:0;padding:24px 20px 8px;background:none!important;color:var(--pt-text)}
+.pt-auth-brand-inner{display:flex;flex-direction:column;align-items:center;max-width:720px;text-align:center}
+.pt-auth-logo{width:48px;height:48px;margin:0 0 12px}
+.pt-auth-brand h1{margin:0;color:var(--pt-text);font-size:clamp(20px,2.3vw,28px);line-height:1.25}
+.pt-auth-brand ul{display:none}
+.pt-auth-panel{width:100%;padding:18px 20px 56px}
+.pt-auth-card{max-width:680px;margin:0 auto;padding:clamp(22px,4vw,36px);border:1px solid var(--pt-line);border-radius:16px;background:var(--pt-surface);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+.pt-auth-card h2.pt-choice-title{margin:0 0 7px!important;text-align:center;font-size:clamp(25px,3vw,32px)!important}
+.pt-auth-card>.pt-sub{text-align:center;line-height:1.6}
+.pt-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.pt-action-card{min-height:118px;padding:18px;background:var(--pt-surface);border-color:var(--pt-line);box-shadow:none}
+.pt-action-card:hover,.pt-action-card:focus-visible{background:var(--pt-surface2);transform:translateY(-1px)}
+.pt-action-icon{width:40px;height:40px;flex-basis:40px;border-radius:10px}
+.pt-action-copy b{font-size:14px;line-height:1.35}
+.pt-action-copy small{font-size:12px;line-height:1.45}
+.pt-track-link{display:block;margin:18px auto 0;padding:8px 12px;border:0;background:transparent;color:var(--pt-accent);font:600 13px/1.4 inherit;cursor:pointer}
+.pt-track-link:hover{text-decoration:underline;text-underline-offset:3px}
+.pt-auth-card .pt-back-link{margin-bottom:16px}
+.pt-auth-card>.pt-login-eyebrow{margin-top:2px}
+.pt-auth-card>.pt-login-eyebrow+h2{margin-top:8px}
+@media(max-width:700px){
+ .pt-auth-brand{padding:20px 16px 4px}
+ .pt-auth-panel{padding:14px 14px 36px}
+ .pt-auth-card{padding:22px 18px;border-radius:13px}
+ .pt-action-grid{grid-template-columns:1fr;gap:10px}
+ .pt-action-card{min-height:88px;padding:14px}
+}
