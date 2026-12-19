@@ -33,6 +33,7 @@ function App(){
  const [products,setProducts]=useState([]),[comingSoon,setComingSoon]=useState([]),[projects,setProjects]=useState([]),[catalogues,setCatalogues]=useState([]),[filter,setFilter]=useState('All'),[selected,setSelected]=useState(null),[notice,setNotice]=useState('');
  const [token,setToken]=useState(storage.getItem('ig_customer_token')||''),[customer,setCustomer]=useState(null),[quotes,setQuotes]=useState([]),[quoteItem,setQuoteItem]=useState(()=>{try{return JSON.parse(storage.getItem('ig_quote_item')||'null')}catch{return null}});
  const [accountMenuOpen,setAccountMenuOpen]=useState(false);
+ const [announcement,setAnnouncement]=useState(null);
  const adminToken=storage.getItem('ig_admin_token')||'';
  const [theme,setTheme]=useState(()=>storage.getItem('ig_theme')||'auto');useEffect(()=>{const applyTheme=()=>{const mode=storage.getItem('ig_theme')||'auto';const hour=new Date().getHours();document.documentElement.dataset.theme=mode==='auto'?(hour>=7&&hour<19?'light':'dark'):mode};applyTheme();const timer=window.setInterval(applyTheme,60000);document.addEventListener('visibilitychange',applyTheme);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',applyTheme)}},[]);const chooseTheme=mode=>{storage.setItem('ig_theme',mode);setTheme(mode);document.documentElement.dataset.theme=mode==='auto'?(new Date().getHours()>=7&&new Date().getHours()<19?'light':'dark'):mode};
  useEffect(()=>{api('/api/announcements').then(d=>setAnnouncement(d.announcement||null)).catch(()=>setAnnouncement(null));},[]);
