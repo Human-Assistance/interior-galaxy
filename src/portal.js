@@ -174,7 +174,14 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-shell'},
     h('aside',{className:'pt-side'},
       h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-role-tag'},'CUSTOMER ACCOUNT'))),
-      h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>h('section',{key:group.id,className:'pt-nav-group'},h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expandedGroup===group.id,onClick:()=>setExpandedGroup(expandedGroup===group.id?'':group.id)},h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expandedGroup===group.id?'−':'+')),expandedGroup===group.id&&h('div',{className:'pt-subnav'},...group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null))))),
+       h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{
+         const links=group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null));
+         const expanded=expandedGroup===group.id;
+         return h('section',{key:group.id,className:'pt-nav-group'},
+           h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expanded,onClick:()=>setExpandedGroup(expanded?'':group.id)},
+             h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expanded?'−':'+')),
+           expanded&&h('div',{className:'pt-subnav'},...links));
+       })),
       h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
     h('div',{className:'pt-main'},content)));
 }
