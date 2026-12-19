@@ -45,6 +45,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
         window.location.href=url('/admin-modern/');
         return;
       }
+      window.history.replaceState(null,'',window.location.pathname+window.location.search);
       storage.setItem('ig_customer_token',d.token);setToken(d.token);setCustomer(d.customer);
       setNotice(login?'Signed in.':'Your account is ready.');
     }catch(e){setError(e.message)}finally{setBusy(false)}
@@ -59,7 +60,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('span',{className:'pt-action-icon','aria-hidden':'true'},icon),
     h('span',{className:'pt-action-copy'},h('b',null,title),h('small',null,description)),
     h('span',{className:'pt-action-arrow','aria-hidden':'true'},'→'));
-  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode('choice');setTracked(null);setTrackError('')}},'← Back to portal options');
+  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode('choice');setTracked(null);setTrackError('')}},'← Back to login selection');
   const statusText=s=>String(s||'Received').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   return h('section',{className:'pt-scope pt-auth'},
     h('div',{className:'pt-auth-brand'},
@@ -183,7 +184,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const first=(customer.name||'there').split(' ')[0];
   const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup('requests');window.scrollTo({top:0})};
   const navGroups=[{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]}];
-  const currentLabel=tab==='dashboard'?'Dashboard':tab==='quotations'?'Quotations':tab==='messages'?'Messages':'Profile & security';
+  const currentLabel=tab==='dashboard'?'Overview':tab==='quotations'?'Quotations':tab==='messages'?'Messages':'Profile & security';
   const breadcrumbGroup=tab==='profile'?'Account settings':tab==='dashboard'?'':'My requests';
 
   const dashboard=h('div',{className:'pt-stack'},
@@ -209,23 +210,25 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         h('button',{type:'button',className:'pt-row','aria-expanded':open,onClick:()=>setOpenId(open?'':q.id)},
           h('span',{className:'pt-row-main'},h('b',null,q.quotationNumber),h('small',null,(q.projectType||'Quotation')+' · '+fmtDate(q.createdAt))),
           h(Badge,{status:q.status}),h('span',{className:'pt-chev','aria-hidden':true},open?'−':'+')),
-        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q,api,token,deleteQuote})));
+        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q})));
     })):h('section',{className:'pt-card pt-empty'},h('h2',null,'No requests yet'),h('p',{className:'pt-sub'},'Your quotation requests will be listed here.'),h('a',{className:'pt-btn pt-btn-primary',href:url('/quote.html')},'Request a quotation')));
 
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
     h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'Profile and security')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}));
 
-  return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-workspace-toolbar'},h('div',{className:'pt-role-pill'},h('span',{className:'pt-role-avatar'},initial(customer.name)),h('span',{className:'pt-role-label'},'Customer workspace'))),h('div',{className:'pt-account-menu-wrap'},h('button',{type:'button',className:'pt-profile-pill','aria-expanded':accountOpen,onClick:()=>setAccountOpen(v=>!v)},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,customer.email)),h('span',{className:'pt-profile-chevron'},'⌄')),accountOpen&&h('div',{className:'pt-profile-popover'},h('div',{className:'pt-profile-popover-head'},h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-assignment-role'},'Assignment role · Customer')),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Profile and settings'),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Change password'),h('button',{type:'button',className:'pt-profile-logout',onClick:()=>{setAccountOpen(false);logout()}},'Logout')))),h('div',{className:'pt-shell'},
-    h('aside',{className:'pt-side'},
-      h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-role-tag'},'CUSTOMER ACCOUNT'))),
-       h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{
-         const links=group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null));
-         const expanded=expandedGroup===group.id;
-         return h('section',{key:group.id,className:'pt-nav-group'},
-           h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expanded,onClick:()=>setExpandedGroup(expanded?'':group.id)},
-             h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expanded?'−':'+')),
-           expanded&&h('div',{className:'pt-subnav'},...links));
-       })),
-      h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
-    h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Dashboard'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Dashboard'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content));
+  return h('section',{className:'pt-scope pt-portal'},
+    h('div',{className:'pt-workspace-toolbar'},
+      h('div',{className:'pt-role-pill'},h('span',{className:'pt-role-avatar'},initial(customer.name)),h('span',{className:'pt-role-label'},'Customer workspace')),
+      h('div',{className:'pt-account-menu-wrap'},
+        h('button',{type:'button',className:'pt-profile-pill','aria-expanded':accountOpen,onClick:()=>setAccountOpen(v=>!v)},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,customer.email)),h('span',{className:'pt-profile-chevron'},'⌄')),
+        accountOpen&&h('div',{className:'pt-profile-popover'},h('div',{className:'pt-profile-popover-head'},h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-assignment-role'},'Customer account')),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Profile and settings'),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Change password'),h('button',{type:'button',className:'pt-profile-logout',onClick:()=>{setAccountOpen(false);logout()}},'Logout')))),
+    h('div',{className:'pt-shell'},
+      h('aside',{className:'pt-side'},
+        h('a',{className:'pt-side-brand',href:url('/')},h('span',{className:'pt-side-brand-mark'},'IG'),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'CUSTOMER WORKSPACE'))),
+        h('div',{className:'pt-side-label'},'WORKSPACE'),
+        h('button',{type:'button',className:'pt-overview-link'+(tab==='dashboard'?' active':''),'aria-current':tab==='dashboard'?'page':undefined,onClick:()=>go('dashboard')},h('span',null,'⌂'),'Overview'),
+        h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{const links=group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null));const expanded=expandedGroup===group.id;return h('section',{key:group.id,className:'pt-nav-group'},h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expanded,onClick:()=>setExpandedGroup(expanded?'':group.id)},h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expanded?'−':'+')),expanded&&h('div',{className:'pt-subnav'},...links))})),
+        h('div',{className:'pt-side-bottom'},h('span',{className:'pt-online-dot'}),'Connected workspace'),
+        h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
+      h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Overview'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Overview'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content)));
 }
