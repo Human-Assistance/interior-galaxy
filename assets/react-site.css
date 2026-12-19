@@ -788,3 +788,8 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .header-account-popover-head span{display:inline-flex;width:max-content;margin-top:4px;padding:5px 9px;border-radius:20px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:10px}
 .header-account-popover .header-account-logout{color:#b44}
 @media(max-width:700px){.header-account-profile .header-account-label{display:grid}.header-account-profile .header-account-label b,.header-account-profile .header-account-label small{max-width:105px}.header-account-profile .header-account-avatar{width:30px;height:30px}}
+
+/* Main website footer social links moved from the catalogue workspace. */
+.site-footer{grid-template-columns:2fr 1fr 1.4fr 1fr}
+@media(max-width:760px){.site-footer{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:480px){.site-footer{grid-template-columns:1fr}}
