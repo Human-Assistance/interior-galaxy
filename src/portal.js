@@ -53,6 +53,9 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           h('li',null,'See every request from received to quoted')))),
     h('div',{className:'pt-auth-panel'},
       h('div',{className:'pt-auth-card'},
+        h('div',{className:'pt-role-switch',role:'group','aria-label':'Choose account type'},
+          h('span',{className:'pt-role-active'},'Customer Login'),
+          h('a',{className:'pt-role-link',href:url('/admin-modern/')},'Admin Login ↗')),
         h('div',{className:'pt-tabs',role:'tablist'},
           h('button',{type:'button',role:'tab','aria-selected':login,className:login?'active':'',onClick:()=>switchMode('login')},'Sign in'),
           h('button',{type:'button',role:'tab','aria-selected':!login,className:!login?'active':'',onClick:()=>switchMode('register')},'Create account')),
@@ -134,7 +137,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const first=(customer.name||'there').split(' ')[0];
   const go=(t,id='')=>{setTab(t);setOpenId(id);window.scrollTo({top:0})};
-  const nav=[['dashboard','Dashboard'],['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null],['profile','Profile and security']];
+  const nav=[['dashboard','Dashboard'],['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null],['profile','Profile & settings']];
 
   const dashboard=h('div',{className:'pt-stack'},
     h('header',{className:'pt-head'},h('h1',null,greeting+', '+first),h('p',{className:'pt-sub'},quotes.length?'Here is where your requests stand.':'Request a quotation and our team will reply here.')),
@@ -167,8 +170,8 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
 
   return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-shell'},
     h('aside',{className:'pt-side'},
-      h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email))),
+      h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-role-tag'},'CUSTOMER ACCOUNT'))),
       h('nav',{'aria-label':'Account sections'},...nav.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null))),
-      h('button',{type:'button',className:'pt-signout',onClick:logout},'Sign out')),
+      h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
     h('div',{className:'pt-main'},content)));
 }
