@@ -300,6 +300,29 @@ app.post('/api/admin/bills', asyncRoute(async (req,res) => {
   }
 }));
 
+const returnSchema=z.object({originalBillId:z.string().min(1),productCode:z.string().min(1),quantity:z.number().int().min(1).max(10000),reason:z.string().max(500).optional()});
+app.get('/api/admin/returns', asyncRoute(async (_req,res) => res.json({returns:await prisma.goodsReturn.findMany({orderBy:{createdAt:'desc'},take:200})})));
+app.post('/api/admin/returns', asyncRoute(async (req,res) => {
+ const parsed=returnSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Check return details',details:parsed.error.flatten()});
+ const input=parsed.data;const bill=await prisma.bill.findUnique({where:{id:input.originalBillId}});
+ if(!bill)return res.status(404).json({error:'Original invoice was not found'});
+ const original=(Array.isArray(bill.items)?bill.items:[]).find(item=>item.productCode===input.productCode);
+ if(!original)return res.status(400).json({error:'Product is not part of the selected invoice'});
+ try{
+  const returnRecord=await prisma.$transaction(async tx=>{
+   const previous=await tx.goodsReturn.findMany({where:{originalBillId:bill.id}});
+   const already=previous.reduce((sum,r)=>sum+(Array.isArray(r.items)?r.items.filter(i=>i.productCode===input.productCode).reduce((n,i)=>n+i.quantity,0):0),0);
+   if(input.quantity>original.quantity-already){const e=new Error('Return quantity exceeds the remaining quantity on this invoice');e.code='RETURN_LIMIT';throw e;}
+   const product=await tx.product.findUnique({where:{productCode:input.productCode}});
+   if(!product)throw new Error('The original product no longer exists in inventory');
+   await tx.product.update({where:{id:product.id},data:{stock:{increment:input.quantity}}});
+   const unitPricePaise=Number(original.unitPricePaise)||0;
+   const lineTotalPaise=unitPricePaise*input.quantity;
+   return tx.goodsReturn.create({data:{returnNumber:'IG-RET-'+Date.now()+'-'+randomUUID().slice(0,4).toUpperCase(),originalBillId:bill.id,originalInvoiceNumber:bill.invoiceNumber,customerName:bill.customerName,items:[{productCode:original.productCode,name:original.name,category:original.category||'',quantity:input.quantity,unitPricePaise,lineTotalPaise}],totalPaise:lineTotalPaise,reason:input.reason||''}});
+  });
+  res.status(201).json({returnRecord,inventoryUpdated:true});
+ }catch(error){if(error.code==='RETURN_LIMIT')return res.status(409).json({error:error.message});throw error;}
+}));
 app.get('/api/admin/catalogues', asyncRoute(async (_req,res) => res.json({catalogues:await prisma.catalogue.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/catalogues', asyncRoute(async (req,res) => {
   const p=catalogueSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid catalogue details',details:p.error.flatten()});
