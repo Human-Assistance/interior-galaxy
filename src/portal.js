@@ -126,7 +126,7 @@ function PasswordPanel({api,token}){
 /* ---------- Signed-in portal ---------- */
 export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,deleteQuote,CustomerInbox,CustomerQuoteCard}){
   const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'account':'overview');
-  useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password')setTab('profile')};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
+  useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('account')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const latest=sorted[0];
   const readMap=(()=>{try{return JSON.parse(storage.getItem('ig_inbox_read')||'{}')}catch{return {}}})();
