@@ -1,6 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {AuthScreen,AccountPortal} from './portal.js?v=20261219-portal-cards1';
+import {AuthScreen,AccountPortal} from './portal.js?v=20261219-theme-menu2';
 const {useState,useEffect}=React;
 
 const storage={getItem(key){try{return window.localStorage.getItem(key)}catch{return null}},setItem(key,value){try{window.localStorage.setItem(key,String(value))}catch{}},removeItem(key){try{window.localStorage.removeItem(key)}catch{}}};
@@ -47,15 +47,14 @@ function App(){
  const accountInitial=(accountLabel==='Login'?'U':accountLabel.trim().charAt(0).toUpperCase());
  const accountMenu=h('div',{className:'header-account-menu'},
    h('button',{type:'button',className:'header-account-trigger','aria-expanded':accountMenuOpen,'aria-haspopup':'menu',onClick:()=>setAccountMenuOpen(v=>!v)},
-     h('span',{className:'header-account-avatar'},accountInitial),
-     h('span',{className:'header-account-label'},h('b',null,accountLabel),h('small',null,customer?'Customer account':adminToken?'Administrator account':'Your account')),
+     (customer||adminToken)&&h('span',{className:'header-account-avatar'},accountInitial),
+     h('span',{className:'header-account-label'},h('b',null,accountLabel)),
      h('span',{className:'header-account-chevron'},accountMenuOpen?'⌃':'⌄')),
    accountMenuOpen&&h('div',{className:'header-account-popover',role:'menu'},
      customer&&h('div',{className:'header-account-summary'},h('b',null,customer.name),h('small',null,customer.email)),
      customer&&h('a',{role:'menuitem',href:url('/account.html')},'My account'),
      customer&&h('a',{role:'menuitem',href:url('/account.html')+'#profile'},'Profile settings'),
      customer&&h('a',{role:'menuitem',href:url('/account.html')+'#password'},'Change password'),
-     h('a',{role:'menuitem',href:url('/admin-modern/')},'Admin Console ↗'),
      !customer&&!adminToken&&h('a',{role:'menuitem',href:url('/account.html')},'Customer sign in / Create account'),
      customer&&h('button',{type:'button',role:'menuitem',onClick:()=>{logout();setAccountMenuOpen(false)}},'Log out')));
  const nav=h(React.Fragment,null,h('header',{className:'site-header'},h('a',{className:'brand',href:url('/')},h('img',{src:url('/logo.jpeg'),alt:'Interior Galaxy'}),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'ARCHITECTURE · INTERIOR · LANDSCAPE · EXTERIOR'))),h('nav',null,...links.map(([n,p])=>h('a',{key:p,href:linkHref(p),className:path===p?'active':''},n))),h('div',{className:'header-actions'},h('div',{className:'theme-switcher','aria-label':'Choose colour theme'},...['auto','light','dark'].map(mode=>h('button',{type:'button',className:theme===mode?'active':'',onClick:()=>chooseTheme(mode),title:mode+' theme'},mode==='auto'?'Auto':mode==='light'?'Light':'Dark'))),accountMenu)));
