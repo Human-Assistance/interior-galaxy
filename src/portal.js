@@ -77,7 +77,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           error&&h('p',{className:'pt-error pt-full',role:'alert'},error),
           h('button',{className:'pt-btn pt-btn-primary pt-full',disabled:busy},busy?(login?'Signing in…':'Creating account…'):(login?'Sign in':'Create account')),
           login&&h('a',{className:'pt-link pt-full',href:'mailto:vassistances@gmail.com?subject=Interior%20Galaxy%20account%20password%20reset&body=Please%20help%20me%20reset%20the%20password%20for%20my%20customer%20account.'},'Forgot your password?')),
-        h('p',{className:'pt-alt'},'Prefer not to sign in? ',h('a',{href:wa('Hello Interior Galaxy, I would like to discuss a project.'),target:'_blank',rel:'noreferrer'},'Chat with us on WhatsApp')))));
+        null)));
 }
 
 /* ---------- Profile & password ---------- */
