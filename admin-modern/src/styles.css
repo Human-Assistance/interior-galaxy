@@ -195,7 +195,7 @@ img{background:#202324}
 .studio-card-copy small{color:#827a6e;font-size:10px;line-height:1.5}
 .studio-card-link{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #eee8df;color:#9a794e;font-size:8px;font-weight:800;letter-spacing:.14em}
 .studio-card-link i{font-style:normal;font-size:16px}
-:root[data-theme="dark"] .studio-dashboard{background:#f2eee7;color:#24231f}
+:root[data-theme="dark"] .studio-dashboard{background:var(--panel)!important;color:var(--white)!important;border-color:var(--line)!important}
 @media(max-width:1000px){.dashboard-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.studio-intro{min-height:0}.studio-intro-mark{min-width:90px}.studio-intro-mark span{width:76px;height:76px;font-size:29px}.studio-intro-mark small{font-size:6px;text-align:center}.studio-intro h2{font-size:34px}.studio-intro p{font-size:12px}.dashboard-tool-grid{grid-template-columns:1fr}.dashboard-tool{min-height:145px}.studio-module-heading{align-items:flex-start;flex-direction:column}}
 
@@ -380,3 +380,21 @@ tr:hover td{background:rgba(185,145,90,.045)}
 :root[data-theme="light"] .overview-page .recent-project-list b{color:#292722!important}
 :root[data-theme="light"] .overview-page .recent-project-list small{color:#625e57!important}
 @media(max-width:650px){.customer-recipient-picker{grid-template-columns:1fr}.customer-recipient-picker>small{padding-bottom:0}.conversation-message-heading{align-items:flex-start}}
+
+/* Reliable theme switching for the full Overview dashboard */
+:root[data-theme="light"] .overview-page .stats-grid .stat-card,:root[data-theme="light"] .overview-page .revenue-panel,:root[data-theme="light"] .overview-page .insights-grid .insight-panel,:root[data-theme="light"] .overview-page .activity-insight{background:#fff!important;color:#292722!important;border-color:#e2d9cc!important}
+:root[data-theme="light"] .overview-page .stat-card small,:root[data-theme="light"] .overview-page .stat-card span,:root[data-theme="light"] .overview-page .revenue-summary small,:root[data-theme="light"] .overview-page .sales-chart-column>small,:root[data-theme="light"] .overview-page .sales-value,:root[data-theme="light"] .overview-page .project-status-list,:root[data-theme="light"] .overview-page .pipeline-row,:root[data-theme="light"] .overview-page .insight-footnote,:root[data-theme="light"] .overview-page .project-metrics span,:root[data-theme="light"] .overview-page .enquiry-summary span{color:#625e57!important}
+:root[data-theme="light"] .overview-page .stat-card strong,:root[data-theme="light"] .overview-page .revenue-summary strong,:root[data-theme="light"] .overview-page .pipeline-total strong,:root[data-theme="light"] .overview-page .pipeline-row>b,:root[data-theme="light"] .overview-page .project-metrics strong,:root[data-theme="light"] .overview-page .project-status-list b,:root[data-theme="light"] .overview-page .enquiry-summary strong,:root[data-theme="light"] .overview-page .recent-project-list b{color:#292722!important}
+:root[data-theme="light"] .overview-page .revenue-summary>div,:root[data-theme="light"] .overview-page .project-metrics>div,:root[data-theme="light"] .overview-page .enquiry-summary>div{background:#fbfaf7!important;border-color:#e5dccd!important}
+:root[data-theme="dark"] .overview-page .stat-card,:root[data-theme="dark"] .overview-page .revenue-panel,:root[data-theme="dark"] .overview-page .insight-panel,:root[data-theme="dark"] .overview-page .activity-insight{background:var(--panel)!important;color:var(--white)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .overview-page .stat-card strong,:root[data-theme="dark"] .overview-page .insight-heading h3,:root[data-theme="dark"] .overview-page .pipeline-total strong,:root[data-theme="dark"] .overview-page .pipeline-row>b,:root[data-theme="dark"] .overview-page .project-metrics strong,:root[data-theme="dark"] .overview-page .project-status-list b,:root[data-theme="dark"] .overview-page .enquiry-summary strong,:root[data-theme="dark"] .overview-page .recent-project-list b,:root[data-theme="dark"] .overview-page .revenue-summary strong{color:var(--white)!important}
+:root[data-theme="dark"] .overview-page .stat-card small,:root[data-theme="dark"] .overview-page .stat-card span,:root[data-theme="dark"] .overview-page .revenue-summary small,:root[data-theme="dark"] .overview-page .sales-chart-column>small,:root[data-theme="dark"] .overview-page .sales-value,:root[data-theme="dark"] .overview-page .pipeline-row,:root[data-theme="dark"] .overview-page .project-metrics span,:root[data-theme="dark"] .overview-page .project-status-list,:root[data-theme="dark"] .overview-page .enquiry-summary span,:root[data-theme="dark"] .overview-page .insight-footnote{color:var(--muted)!important}
+:root[data-theme="dark"] .overview-page .revenue-summary>div,:root[data-theme="dark"] .overview-page .project-metrics>div,:root[data-theme="dark"] .overview-page .enquiry-summary>div{background:var(--panel2)!important;border-color:var(--line)!important}
+/* Selectable individual and all System Health checks */
+.health-run-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.health-run-actions .primary,.health-run-actions .secondary{margin-top:0}
+.health-selection-note{margin:-8px 0 14px;color:var(--muted);font-size:11px}
+.health-check{position:relative}
+.health-check-select{display:flex;align-items:center;gap:5px;flex:none;color:var(--muted);font-size:9px}
+.health-check-select input{width:15px;height:15px;min-width:15px;accent-color:var(--gold)}
+@media(max-width:700px){.health-run-actions{justify-content:flex-start}.health-run-actions button{flex:1 1 auto}}
