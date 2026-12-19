@@ -25,6 +25,7 @@ app.use(cors({ origin: (origin,callback) => !origin || allowedOrigins.includes(o
 app.use(express.json({ limit: '8mb' }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: req => req.path === '/health' || req.path === '/ready' }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
+app.use('/api/session/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const idSchema = z.string().min(1);
@@ -63,6 +64,21 @@ const catalogueSchema = z.object({
 
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
 app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
+app.post('/api/session/login', asyncRoute(async (req,res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error:'Enter a valid email and password' });
+  const email = parsed.data.email.toLowerCase();
+  const admin = await prisma.admin.findUnique({ where:{ email } });
+  if (admin && await bcrypt.compare(parsed.data.password, admin.passwordHash)) {
+    const token = jwt.sign({ sub:admin.id, email:admin.email, name:admin.name }, jwtSecret, { expiresIn:process.env.JWT_EXPIRES_IN || '8h' });
+    return res.json({ role:'admin', token, admin:{ id:admin.id, name:admin.name, email:admin.email } });
+  }
+  const customer = await prisma.customer.findUnique({ where:{ email } });
+  if (customer && await bcrypt.compare(parsed.data.password, customer.passwordHash)) {
+    return res.json({ role:'customer', token:customerToken(customer), customer:customerSafe(customer) });
+  }
+  return res.status(401).json({ error:'Email or password is incorrect' });
+}));
 app.post('/api/auth/login', asyncRoute(async (req,res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Enter a valid email and password' });
