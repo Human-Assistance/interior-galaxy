@@ -125,7 +125,7 @@ function PasswordPanel({api,token}){
 
 /* ---------- Signed-in portal ---------- */
 export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,deleteQuote,CustomerInbox,CustomerQuoteCard}){
-  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState('');
+  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'account':'overview');
   useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password')setTab('profile')};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const latest=sorted[0];
@@ -139,8 +139,8 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const hour=new Date().getHours();
   const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const first=(customer.name||'there').split(' ')[0];
-  const go=(t,id='')=>{setTab(t);setOpenId(id);window.scrollTo({top:0})};
-  const nav=[['dashboard','Dashboard'],['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null],['profile','Profile & settings']];
+  const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup(t==='dashboard'?'overview':t==='profile'?'account':'requests');window.scrollTo({top:0})};
+  const navGroups=[{id:'overview',label:'Overview',icon:'⌂',items:[['dashboard','Dashboard']]},{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]},{id:'account',label:'Account settings',icon:'⚙',items:[['profile','Profile & security']]}];
 
   const dashboard=h('div',{className:'pt-stack'},
     h('header',{className:'pt-head'},h('h1',null,greeting+', '+first),h('p',{className:'pt-sub'},quotes.length?'Here is where your requests stand.':'Request a quotation and our team will reply here.')),
@@ -174,7 +174,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-shell'},
     h('aside',{className:'pt-side'},
       h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-role-tag'},'CUSTOMER ACCOUNT'))),
-      h('nav',{'aria-label':'Account sections'},...nav.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null))),
+      h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>h('section',{key:group.id,className:'pt-nav-group'},h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expandedGroup===group.id,onClick:()=>setExpandedGroup(expandedGroup===group.id?'':group.id)},h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expandedGroup===group.id?'−':'+')),expandedGroup===group.id&&h('div',{className:'pt-subnav'},...group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null))))),
       h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
     h('div',{className:'pt-main'},content)));
 }
