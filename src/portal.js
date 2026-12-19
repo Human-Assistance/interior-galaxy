@@ -225,7 +225,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
       h('button',{type:'button',onClick:()=>{setAccountMenuOpen(false);document.getElementById('customer-password-settings')?.scrollIntoView({behavior:'smooth',block:'start'})}},'Change password'),
       h('button',{type:'button',className:'pt-account-profile-logout',onClick:()=>{setAccountMenuOpen(false);logout()}},'Logout')));
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
-    h('div',{className:'pt-stack pt-account-page'},h('header',{className:'pt-head pt-account-page-head'},h('div',null,h('h1',null,'My account'),h('p',{className:'pt-sub'},'Manage your profile and account security.')),accountWidget),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}),h('div',{className:'pt-actions'},h('button',{type:'button',className:'pt-btn pt-btn-ghost pt-account-logout',onClick:logout},'Logout')));
+    h('div',{className:'pt-stack pt-account-page'},h('header',{className:'pt-head pt-account-page-head'},h('div',null,h('h1',null,'My account'),h('p',{className:'pt-sub'},'Manage your profile and account security.')),accountWidget),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}));
 
   return h('section',{className:'pt-scope pt-portal'},
     h('div',{className:'pt-shell'},
