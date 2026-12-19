@@ -28,7 +28,8 @@ function PasswordInput({name,autoComplete,min=8,placeholder}){
 
 /* ---------- Sign in / Create account ---------- */
 export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
-  const [mode,setMode]=useState('login'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [mode,setMode]=useState('choice'),[portalType,setPortalType]=useState('customer'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [trackNumber,setTrackNumber]=useState(''),[trackEmail,setTrackEmail]=useState(''),[trackBusy,setTrackBusy]=useState(false),[trackError,setTrackError]=useState(''),[tracked,setTracked]=useState(null);
   const login=mode==='login';
   async function submit(ev){
     ev.preventDefault();if(busy)return;
@@ -37,6 +38,8 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     setBusy(true);setError('');
     try{
       const d=await api(login?'/api/session/login':'/api/customer/register',{method:'POST',body:JSON.stringify(f)});
+      if(portalType==='authority'&&d.role!=='admin')throw Error('This is not an authority account. Please use Customer Login.');
+      if(portalType==='customer'&&d.role!=='customer')throw Error('Please use Authority Login for this account.');
       if(login&&d.role==='admin'){
         storage.setItem('ig_admin_token',d.token);
         window.location.href=url('/admin-modern/');
@@ -47,36 +50,68 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     }catch(e){setError(e.message)}finally{setBusy(false)}
   }
   const switchMode=m=>{setMode(m);setError('')};
+  async function track(ev){
+    ev.preventDefault();if(trackBusy)return;setTrackBusy(true);setTrackError('');setTracked(null);
+    try{const d=await api('/api/track-request',{method:'POST',body:JSON.stringify({quotationNumber:trackNumber.trim(),email:trackEmail.trim()})});setTracked(d.request)}
+    catch(e){setTrackError(e.message)}finally{setTrackBusy(false)}
+  }
+  const card=(kind,icon,title,description,action)=>h('button',{type:'button',className:'pt-action-card',onClick:action},
+    h('span',{className:'pt-action-icon','aria-hidden':'true'},icon),
+    h('span',{className:'pt-action-copy'},h('b',null,title),h('small',null,description)),
+    h('span',{className:'pt-action-arrow','aria-hidden':'true'},'→'));
+  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode('choice');setTracked(null);setTrackError('')}},'← Back to portal options');
+  const statusText=s=>String(s||'Received').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   return h('section',{className:'pt-scope pt-auth'},
     h('div',{className:'pt-auth-brand'},
       h('div',{className:'pt-auth-brand-inner'},
         h('img',{src:url('/logo.jpeg'),alt:'Interior Galaxy',className:'pt-auth-logo'}),
-        h('h1',null,'Your quotations and conversations with our team, in one place.'),
+        h('h1',null,'Your space. Your project. Your Interior Galaxy.'),
         h('ul',null,
-          h('li',null,'Request a quotation in a few minutes'),
-          h('li',null,'Message our designers privately'),
-          h('li',null,'See every request from received to quoted')))),
+          h('li',null,'Connect with our design and project team'),
+          h('li',null,'Keep quotations and conversations together'),
+          h('li',null,'Follow the progress of your request')))),
     h('div',{className:'pt-auth-panel'},
       h('div',{className:'pt-auth-card'},
-        h('div',{className:'pt-tabs',role:'tablist'},
-          h('button',{type:'button',role:'tab','aria-selected':login,className:login?'active':'',onClick:()=>switchMode('login')},'Sign in'),
-          h('button',{type:'button',role:'tab','aria-selected':!login,className:!login?'active':'',onClick:()=>switchMode('register')},'Create account')),
-        h('h2',null,login?'Welcome back':'Create your account'),
-        h('p',{className:'pt-sub'},login?'Sign in to see your quotations and messages.':'Your details are saved, so the next request takes seconds.'),
-        h('form',{className:'pt-form',onSubmit:submit,noValidate:false},
-          !login&&h(Field,{label:'Full name',full:true},h('input',{name:'name',required:true,minLength:2,autoComplete:'name'})),
-          h(Field,{label:'Email address',full:true},h('input',{name:'email',type:'email',required:true,autoComplete:'email',inputMode:'email'})),
-          !login&&h(Field,{label:'Mobile number',full:true},h('input',{name:'phone',type:'tel',required:true,minLength:7,autoComplete:'tel',inputMode:'tel'})),
-          h(Field,{label:'Password',full:true,hint:login?undefined:'At least 8 characters'},h(PasswordInput,{name:'password',autoComplete:login?'current-password':'new-password',min:login?1:8})),
-          !login&&h('details',{className:'pt-optional pt-full'},
-            h('summary',null,'Add your address (optional)'),
-            h('div',{className:'pt-form pt-nested'},
+        mode==='choice'&&h(React.Fragment,null,
+          h('h2',{className:'pt-choice-title'},'How can we help you?'),
+          h('p',{className:'pt-sub'},'Sign in to see your quotations and messages.'),
+          h('div',{className:'pt-action-grid'},
+            card('authority','▣','Authority Login','Secure access for Interior Galaxy team',()=>{setPortalType('authority');switchMode('login')}),
+            card('customer','♙','Customer Login','View your requests, quotations and messages',()=>{setPortalType('customer');switchMode('login')}),
+            card('track','⌕','Track Request','Check the latest status of your request',()=>{switchMode('track')}))),
+        mode==='login'&&h(React.Fragment,null,
+          back,
+          h('div',{className:'pt-login-eyebrow'},portalType==='authority'?'INTERIOR GALAXY · AUTHORITY PORTAL':'INTERIOR GALAXY · CUSTOMER PORTAL'),
+          h('h2',null,portalType==='authority'?'Authority sign in':login?'Welcome back':'Create your account'),
+          portalType==='customer'&&h('div',{className:'pt-tabs',role:'tablist'},
+            h('button',{type:'button',role:'tab','aria-selected':login,className:login?'active':'',onClick:()=>switchMode('login')},'Sign in'),
+            h('button',{type:'button',role:'tab','aria-selected':!login,className:!login?'active':'',onClick:()=>switchMode('register')},'Create account')),
+          h('p',{className:'pt-sub'},portalType==='authority'?'Sign in with your authorised team credentials.':login?'Sign in to see your quotations and messages.':'Your details are saved, so the next request takes seconds.'),
+          h('form',{className:'pt-form',onSubmit:submit},
+            !login&&h(Field,{label:'Full name',full:true},h('input',{name:'name',required:true,minLength:2,autoComplete:'name'})),
+            h(Field,{label:'Email address',full:true},h('input',{name:'email',type:'email',required:true,autoComplete:'email',inputMode:'email'})),
+            !login&&h(Field,{label:'Mobile number',full:true},h('input',{name:'phone',type:'tel',required:true,minLength:7,autoComplete:'tel',inputMode:'tel'})),
+            h(Field,{label:'Password',full:true,hint:login?undefined:'At least 8 characters'},h(PasswordInput,{name:'password',autoComplete:login?'current-password':'new-password',min:login?1:8})),
+            !login&&h('details',{className:'pt-optional pt-full'},h('summary',null,'Add your address (optional)'),h('div',{className:'pt-form pt-nested'},
               h(Field,{label:'Street address',full:true},h('input',{name:'address',autoComplete:'street-address'})),
               h(Field,{label:'City'},h('input',{name:'city',autoComplete:'address-level2'})),
               h(Field,{label:'PIN code'},h('input',{name:'pincode',inputMode:'numeric',autoComplete:'postal-code'})))),
-          error&&h('p',{className:'pt-error pt-full',role:'alert'},error),
-          h('button',{className:'pt-btn pt-btn-primary pt-full',disabled:busy},busy?(login?'Signing in…':'Creating account…'):(login?'Sign in':'Create account')),
-          login&&h('a',{className:'pt-link pt-full',href:'mailto:vassistances@gmail.com?subject=Interior%20Galaxy%20account%20password%20reset&body=Please%20help%20me%20reset%20the%20password%20for%20my%20customer%20account.'},'Forgot your password?')),
+            error&&h('p',{className:'pt-error pt-full',role:'alert'},error),
+            h('button',{className:'pt-btn pt-btn-primary pt-full',disabled:busy},busy?(login?'Signing in…':'Creating account…'):(login?'Sign in':'Create account')),
+            portalType==='customer'&&login&&h('a',{className:'pt-link pt-full',href:'mailto:vassistances@gmail.com?subject=Interior%20Galaxy%20account%20password%20reset&body=Please%20help%20me%20reset%20the%20password%20for%20my%20customer%20account.'},'Forgot your password?'))),
+        mode==='track'&&h(React.Fragment,null,
+          back,h('div',{className:'pt-login-eyebrow'},'REQUEST TRACKING'),h('h2',null,'Track your request'),
+          h('p',{className:'pt-sub'},'Enter the request number and the email address used when submitting it.'),
+          h('form',{className:'pt-form',onSubmit:track},
+            h(Field,{label:'Request number',full:true},h('input',{value:trackNumber,onChange:e=>setTrackNumber(e.target.value),required:true,placeholder:'e.g. IG-Q-XXXXXXXX',autoComplete:'off'})),
+            h(Field,{label:'Email address',full:true},h('input',{type:'email',value:trackEmail,onChange:e=>setTrackEmail(e.target.value),required:true,placeholder:'Your registered email',autoComplete:'email'})),
+            trackError&&h('p',{className:'pt-error pt-full',role:'alert'},trackError),
+            h('button',{className:'pt-btn pt-btn-primary pt-full',disabled:trackBusy},trackBusy?'Checking request…':'Track request')),
+          tracked&&h('div',{className:'pt-track-result','aria-live':'polite'},
+            h('small',null,'REQUEST '+tracked.quotationNumber),h('b',null,statusText(tracked.status)),
+            h('p',null,tracked.projectType||'Quotation request'),
+            h('span',null,'Submitted '+new Date(tracked.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})),
+            tracked.reply&&h('p',null,tracked.reply))),
         null)));
 }
 
