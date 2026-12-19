@@ -167,7 +167,7 @@ function PasswordPanel({api,token}){
 }
 
 /* ---------- Signed-in portal ---------- */
-export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,deleteQuote,CustomerInbox,CustomerQuoteCard}){
+export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,setQuotes,deleteQuote,CustomerInbox,CustomerQuoteCard}){
   const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests'),[accountOpen,setAccountOpen]=useState(false);
   useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('requests')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
@@ -210,7 +210,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         h('button',{type:'button',className:'pt-row','aria-expanded':open,onClick:()=>setOpenId(open?'':q.id)},
           h('span',{className:'pt-row-main'},h('b',null,q.quotationNumber),h('small',null,(q.projectType||'Quotation')+' · '+fmtDate(q.createdAt))),
           h(Badge,{status:q.status}),h('span',{className:'pt-chev','aria-hidden':true},open?'−':'+')),
-        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q})));
+        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q,api,token,onDecision:updated=>setQuotes(old=>old.map(item=>item.id===updated.id?updated:item))})));
     })):h('section',{className:'pt-card pt-empty'},h('h2',null,'No requests yet'),h('p',{className:'pt-sub'},'Your quotation requests will be listed here.'),h('a',{className:'pt-btn pt-btn-primary',href:url('/quote.html')},'Request a quotation')));
 
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
@@ -218,10 +218,8 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
 
   return h('section',{className:'pt-scope pt-portal'},
     h('div',{className:'pt-workspace-toolbar'},
-      h('div',{className:'pt-role-pill'},h('span',{className:'pt-role-avatar'},initial(customer.name)),h('span',{className:'pt-role-label'},'Customer workspace')),
       h('div',{className:'pt-account-menu-wrap'},
-        h('button',{type:'button',className:'pt-profile-pill','aria-expanded':accountOpen,onClick:()=>setAccountOpen(v=>!v)},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,customer.email)),h('span',{className:'pt-profile-chevron'},'⌄')),
-        accountOpen&&h('div',{className:'pt-profile-popover'},h('div',{className:'pt-profile-popover-head'},h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-assignment-role'},'Customer account')),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'My account'),h('button',{type:'button',className:'pt-profile-logout',onClick:()=>{setAccountOpen(false);logout()}},'Logout')))),
+        h('button',{type:'button',className:'pt-profile-pill pt-profile-account-link','aria-label':'Open My account',onClick:()=>{setAccountOpen(false);go('profile')}},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,'My account · '+customer.email))))),
     h('div',{className:'pt-shell'},
       h('aside',{className:'pt-side'},
         h('a',{className:'pt-side-brand',href:url('/')},h('span',{className:'pt-side-brand-mark'},'IG'),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'CUSTOMER WORKSPACE'))),
