@@ -210,7 +210,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         h('button',{type:'button',className:'pt-row','aria-expanded':open,onClick:()=>setOpenId(open?'':q.id)},
           h('span',{className:'pt-row-main'},h('b',null,q.quotationNumber),h('small',null,(q.projectType||'Quotation')+' · '+fmtDate(q.createdAt))),
           h(Badge,{status:q.status}),h('span',{className:'pt-chev','aria-hidden':true},open?'−':'+')),
-        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q,api,token,onDecision:updated=>setQuotes(old=>old.map(item=>item.id===updated.id?updated:item))})));
+        open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q,api,token,onDecision:updated=>setQuotes(old=>old.map(item=>item.id===updated.id?{...item,...updated,messages:item.messages}:item))})));
     })):h('section',{className:'pt-card pt-empty'},h('h2',null,'No requests yet'),h('p',{className:'pt-sub'},'Your quotation requests will be listed here.'),h('a',{className:'pt-btn pt-btn-primary',href:url('/quote.html')},'Request a quotation')));
 
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
