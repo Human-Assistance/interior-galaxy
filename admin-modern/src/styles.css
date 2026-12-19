@@ -406,3 +406,10 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .system-log-select{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0 0 10px;color:var(--muted);font-size:10px}
 .system-log-select input{width:15px;min-width:15px;height:15px;accent-color:var(--gold)}
 @media(max-width:700px){.system-log-toolbar{justify-content:flex-start}.system-log-toolbar button{flex:1 1 auto}}
+
+/* Billing and invoice improvements */
+.invoice-settings .form-grid label{min-width:0}
+.invoice-settings textarea{width:100%;resize:vertical;font:inherit;border:1px solid var(--line);border-radius:9px;padding:11px;background:var(--panel2);color:var(--white)}
+.invoice-settings .form-grid input{width:100%}
+.invoice-settings .sub{margin-top:12px}
+@media print{.terms{margin-top:28px;padding:13px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd;line-height:1.6}.signature{margin:34px 0 0 auto;width:240px;text-align:center;border-top:1px solid #999;padding-top:9px;line-height:1.5;min-height:105px}.foot{clear:both}}
