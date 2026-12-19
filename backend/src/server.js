@@ -208,34 +208,25 @@ app.patch('/api/admin/quotations/:id/reply',asyncRoute(async(req,res)=>{
   const quotation=await prisma.quotation.update({where:{id:idSchema.parse(req.params.id)},data:{adminReply,status:'QUOTED'}});
   res.json({quotation});
 }));
-app.get('/api/admin/diagnostics',asyncRoute(async(req,res)=>{
- const definitions=['Database connection','Admin authentication','Inventory integrity','Billing service','Quotation service','Projects service','Catalogue service','Enquiry service','Website error monitoring'];
- const requested=String(req.query.checks||'').split(',').map(x=>x.trim()).filter(Boolean);
- const selected=requested.length?definitions.filter(name=>requested.includes(name)):definitions;
+app.get('/api/admin/diagnostics',asyncRoute(async(_req,res)=>{
  const checks=[];
- if(selected.includes('Admin authentication'))checks.push({name:'Admin authentication',status:'PASS',detail:'Authenticated diagnostics request accepted.'});
- const needsDatabase=selected.some(name=>name!=='Admin authentication');
- if(needsDatabase){
-  try{
-   await prisma.$queryRaw`SELECT 1`;
-   if(selected.includes('Database connection'))checks.push({name:'Database connection',status:'PASS',detail:'Neon PostgreSQL responded successfully.'});
-   const jobs=[];
-   if(selected.includes('Inventory integrity'))jobs.push((async()=>{const [products,negativeStock]=await Promise.all([prisma.product.count(),prisma.product.count({where:{stock:{lt:0}}})]);checks.push({name:'Inventory integrity',status:negativeStock===0?'PASS':'FAIL',detail:products+' product records; '+negativeStock+' products with invalid negative stock.'})})());
-   if(selected.includes('Billing service'))jobs.push(prisma.bill.count().then(count=>checks.push({name:'Billing service',status:'PASS',detail:count+' invoices recorded.'})));
-   if(selected.includes('Quotation service'))jobs.push(prisma.quotation.count().then(count=>checks.push({name:'Quotation service',status:'PASS',detail:count+' quotation requests recorded.'})));
-   if(selected.includes('Projects service'))jobs.push(prisma.project.count().then(count=>checks.push({name:'Projects service',status:'PASS',detail:count+' project records available.'})));
-   if(selected.includes('Catalogue service'))jobs.push(prisma.catalogue.count().then(count=>checks.push({name:'Catalogue service',status:'PASS',detail:count+' catalogue records available.'})));
-   if(selected.includes('Enquiry service'))jobs.push(prisma.enquiry.count().then(count=>checks.push({name:'Enquiry service',status:'PASS',detail:count+' customer enquiries recorded.'})));
-   if(selected.includes('Website error monitoring'))jobs.push(prisma.systemLog.count({where:{reviewedAt:null,createdAt:{gte:new Date(Date.now()-7*24*60*60*1000)}}}).then(count=>checks.push({name:'Website error monitoring',status:count===0?'PASS':'WARN',detail:count+' unreviewed browser errors reported in the last 7 days. Review and resolve these reports; warnings do not mean the API or database is offline.'})));
-   await Promise.all(jobs);
-  }catch(error){
-   if(selected.includes('Database connection'))checks.push({name:'Database connection',status:'FAIL',detail:'Database query failed. Check Neon connectivity and backend logs.'});
-   selected.filter(name=>name!=='Database connection'&&name!=='Admin authentication').forEach(name=>checks.push({name,status:'FAIL',detail:'This check could not complete because the database query failed. Check Neon connectivity and backend logs.'}));
-   return res.status(503).json({ok:false,checkedAt:new Date().toISOString(),checks:selected.map(name=>checks.find(check=>check.name===name)).filter(Boolean)});
-  }
+ try{
+  await prisma.$queryRaw`SELECT 1`;
+  checks.push({name:'Database connection',status:'PASS',detail:'Neon PostgreSQL responded successfully.'});
+  const [products,bills,quotations,projects,catalogues,enquiries,negativeStock,unreviewedErrors]=await Promise.all([prisma.product.count(),prisma.bill.count(),prisma.quotation.count(),prisma.project.count(),prisma.catalogue.count(),prisma.enquiry.count(),prisma.product.count({where:{stock:{lt:0}}}),prisma.systemLog.count({where:{reviewedAt:null,createdAt:{gte:new Date(Date.now()-7*24*60*60*1000)}}})]);
+  checks.push({name:'Admin authentication',status:'PASS',detail:'Authenticated diagnostics request accepted.'});
+  checks.push({name:'Inventory integrity',status:negativeStock===0?'PASS':'FAIL',detail:products+' product records; '+negativeStock+' products with invalid negative stock.'});
+  checks.push({name:'Billing service',status:'PASS',detail:bills+' invoices recorded.'});
+  checks.push({name:'Quotation service',status:'PASS',detail:quotations+' quotation requests recorded.'});
+  checks.push({name:'Projects service',status:'PASS',detail:projects+' project records available.'});
+  checks.push({name:'Catalogue service',status:'PASS',detail:catalogues+' catalogue records available.'});
+  checks.push({name:'Enquiry service',status:'PASS',detail:enquiries+' customer enquiries recorded.'});
+   checks.push({name:'Website error monitoring',status:unreviewedErrors===0?'PASS':'WARN',detail:unreviewedErrors+' unreviewed browser errors reported in the last 7 days. Review and resolve these reports; warnings do not mean the API or database is offline.'});
+  res.json({ok:true,checkedAt:new Date().toISOString(),checks});
+ }catch(error){
+  checks.push({name:'Database-backed services',status:'FAIL',detail:'Database query failed. Check Neon connectivity and backend logs.'});
+  res.status(503).json({ok:false,checkedAt:new Date().toISOString(),checks});
  }
- const ordered=selected.map(name=>checks.find(check=>check.name===name)).filter(Boolean);
- res.json({ok:!ordered.some(check=>check.status==='FAIL'),checkedAt:new Date().toISOString(),checks:ordered});
 }));
 app.get('/api/admin/overview', asyncRoute(async (_req,res) => {
   const [products,enquiries,projects,newEnquiries] = await Promise.all([
