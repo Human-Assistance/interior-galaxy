@@ -63,7 +63,7 @@ const catalogueSchema = z.object({
   coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
-app.get('/api/announcements',asyncRoute(async(_req,res)=>{const item=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:item&&item.enabled?item:null});}));
+app.get('/api/announcements',asyncRoute(async(_req,res)=>{const item=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:item?(item.enabled?item:null):{id:'main',enabled:true,type:'NOTICE',message:'Welcome to Interior Galaxy — discover our latest collections and offers.',linkText:'Explore products',linkUrl:'/products.html',imageUrl:'',imageAlt:''}});}));
 
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
 app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
@@ -163,7 +163,7 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
  
 // Admin-only operations
 app.use('/api/admin', auth);
-const announcementSchema=z.object({enabled:z.boolean(),type:z.enum(['OFFER','NEW_ARRIVAL','NOTICE']),message:z.string().trim().max(240),linkText:z.string().trim().max(40).default(''),linkUrl:z.string().trim().max(500).refine(v=>!v||(v.startsWith('/')&&!v.startsWith('//'))||/^https:\/\//i.test(v),'Use a site path or HTTPS link').default('')});
+const announcementSchema=z.object({enabled:z.boolean(),type:z.enum(['OFFER','NEW_ARRIVAL','NOTICE']),message:z.string().trim().max(240),linkText:z.string().trim().max(40).default(''),linkUrl:z.string().trim().max(500).refine(v=>!v||(v.startsWith('/')&&!v.startsWith('//'))||/^https:\/\//i.test(v),'Use a site path or HTTPS link').default(''),imageUrl:z.string().trim().max(1000).refine(v=>!v||/^https:\/\//i.test(v),'Use a public HTTPS image URL').default(''),imageAlt:z.string().trim().max(120).default('')});
 app.get('/api/admin/announcement',asyncRoute(async(_req,res)=>{const announcement=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:announcement||{id:'main',enabled:false,type:'OFFER',message:'',linkText:'',linkUrl:''}});}));
 app.put('/api/admin/announcement',asyncRoute(async(req,res)=>{const p=announcementSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Check the announcement fields and link.'});const announcement=await prisma.websiteAnnouncement.upsert({where:{id:'main'},create:{id:'main',...p.data},update:p.data});res.json({announcement});}));
 app.get('/api/admin/system-logs',asyncRoute(async(_req,res)=>{const logs=await prisma.systemLog.findMany({orderBy:{createdAt:'desc'},take:100});res.json({logs});}));
