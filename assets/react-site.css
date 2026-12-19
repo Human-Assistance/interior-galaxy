@@ -538,3 +538,43 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .pt-role-link{color:var(--pt-muted);border:1px solid transparent}
 .pt-role-link:hover{color:var(--pt-text);border-color:var(--pt-line2);background:var(--pt-surface)}
 .pt-role-tag{display:inline-block;margin-top:5px;color:var(--pt-accent);font-size:9px;font-weight:800;letter-spacing:1.2px}
+
+
+/* Accessible theme contrast and relocated shop-hours / journey sections */
+.shop-hours-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,440px);align-items:center;gap:32px;padding:54px clamp(22px,7vw,100px);background:var(--panel);color:var(--cream);border-block:1px solid var(--line)}
+.shop-hours-section>div:first-child small,.about-journey-section small{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2px}
+.shop-hours-section h2,.about-journey-section h2{font:600 clamp(28px,3.5vw,42px)/1.2 var(--serif);margin:10px 0}
+.shop-hours-section p,.about-journey-section p{color:var(--muted);line-height:1.8;margin:0}
+.shop-hours-card{padding:18px 22px;background:var(--panel2);border:1px solid var(--line);border-radius:4px}
+.shop-hours-card>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--cream);font-size:13px}
+.shop-hours-card b{color:var(--gold2);white-space:nowrap}
+.shop-hours-card .shop-hours-closed b{color:#e08a78}
+.shop-hours-card>small{display:block;margin-top:12px;color:var(--muted);font-size:11px}
+.about-journey-section{display:grid;grid-template-columns:150px minmax(0,760px);align-items:center;justify-content:center;gap:34px;padding:65px 7vw;background:var(--panel);border-block:1px solid var(--line)}
+.about-journey-years{width:130px;height:130px;display:grid;place-content:center;text-align:center;border:1px solid var(--gold);border-radius:50%;font:600 52px/1 var(--serif);color:var(--gold2)}
+.about-journey-years span{font:700 10px var(--sans);letter-spacing:2px;margin-top:7px}
+@media(max-width:650px){.shop-hours-section{grid-template-columns:1fr;padding:42px 20px;gap:18px}.shop-hours-card{width:100%}.about-journey-section{grid-template-columns:1fr;text-align:center;justify-items:center;padding:48px 22px}.about-journey-years{width:104px;height:104px;font-size:42px}}
+:root[data-theme="light"] .shop-hours-section,:root[data-theme="light"] .about-journey-section{background:#f0eee8;color:#242321}
+:root[data-theme="light"] .shop-hours-section h2,:root[data-theme="light"] .about-journey-section h2{color:#242321}
+:root[data-theme="light"] .shop-hours-section p,:root[data-theme="light"] .about-journey-section p{color:#555149}
+:root[data-theme="light"] .shop-hours-card{background:#fff;border-color:#d8d1c4}
+:root[data-theme="light"] .shop-hours-card>div{color:#242321;border-color:#e5dfd4}
+:root[data-theme="light"] .shop-hours-card b{color:#765313}
+:root[data-theme="light"] .shop-hours-card .shop-hours-closed b{color:#a43e32}
+:root[data-theme="light"] .shop-hours-card>small{color:#5e594f}
+:root[data-theme="light"] .about-journey-years{color:#765313;border-color:#a77c16}
+:root[data-theme="light"] .hero-modern:after{background:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.88) 48%,rgba(255,255,255,.38) 100%)}
+:root[data-theme="light"] .hero-copy h1,:root[data-theme="light"] .hero-copy p,:root[data-theme="light"] .hero-copy>small{color:#242321}
+:root[data-theme="light"] .hero-copy h1 i{color:#79571e}
+:root[data-theme="light"] .page-hero h1,:root[data-theme="light"] .page-hero small{color:#242321}
+:root[data-theme="light"] .page-hero{background:linear-gradient(135deg,#f7f4ed,#eae5da)}
+:root[data-theme="light"] .pathway-card:after{opacity:.22}
+:root[data-theme="light"] .pathway-card{color:#fff}
+:root[data-theme="light"] .pathway-card p,:root[data-theme="light"] .pathway-card span,:root[data-theme="light"] .pathway-card b,:root[data-theme="light"] .pathway-card strong{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+:root[data-theme="light"] .inspiration-card:after{background:linear-gradient(0deg,rgba(0,0,0,.76),rgba(0,0,0,.04) 75%)}
+:root[data-theme="light"] .inspiration-card span,:root[data-theme="light"] .inspiration-card b{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+:root[data-theme="light"] .offers-ribbon{background:#f0e8d8;color:#40382b;border-color:#ded2bd}
+:root[data-theme="light"] .offers-ribbon-label,:root[data-theme="light"] .offers-ribbon a{color:#72501b}
+:root[data-theme="light"] .header-login{color:#17130d}
+:root[data-theme="dark"] .hero-modern:after{background:linear-gradient(90deg,rgba(8,9,9,.97),rgba(8,9,9,.82) 48%,rgba(8,9,9,.28) 100%)}
+:root[data-theme="dark"] .hero-copy h1,:root[data-theme="dark"] .hero-copy p,:root[data-theme="dark"] .hero-copy>small{color:#f5f1e8}
