@@ -595,3 +595,16 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .header-account-popover a,.header-account-popover button{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
 .header-account-popover a:hover,.header-account-popover button:hover{background:var(--soft,#f3eee6)}
 @media(max-width:700px){.header-account-label{display:none}.header-account-trigger{padding-right:8px;gap:5px}.header-account-popover{right:0;width:215px}}
+
+/* Customer account sidebar accordion navigation */
+.pt-side nav{display:grid;gap:8px}
+.pt-nav-group{display:grid;gap:3px}
+.pt-side nav .pt-nav-group-trigger{width:100%;min-height:43px;padding:0 12px;display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--pt-muted);text-align:left;cursor:pointer}
+.pt-side nav .pt-nav-group-trigger b{flex:1;font-size:13px;font-weight:700}
+.pt-nav-group-icon{width:20px;color:var(--pt-accent);font-size:16px;text-align:center}
+.pt-nav-chevron{font-size:16px;color:var(--pt-accent)}
+.pt-side nav .pt-nav-group-trigger:hover,.pt-side nav .pt-nav-group-trigger.group-active{background:var(--pt-surface2);color:var(--pt-text)}
+.pt-subnav{display:grid;gap:3px;padding:2px 0 6px 18px}
+.pt-side nav .pt-subnav button{width:100%;min-height:39px;padding:0 12px;border-left:2px solid var(--pt-line2);border-radius:0 8px 8px 0;justify-content:space-between}
+.pt-side nav .pt-subnav button.active{border-left:3px solid var(--pt-accent);box-shadow:none}
+@media(max-width:860px){.pt-side nav{display:grid;grid-template-columns:1fr;overflow:visible}.pt-side nav .pt-nav-group-trigger{flex:none}.pt-subnav{padding-left:18px}.pt-side nav .pt-subnav button{flex:none;white-space:normal}}
