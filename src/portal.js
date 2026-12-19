@@ -227,5 +227,5 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
            expanded&&h('div',{className:'pt-subnav'},...links));
        })),
       h('button',{type:'button',className:'pt-signout',onClick:logout},'Log out')),
-    h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Dashboard'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Dashboard'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content)));
+    h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Dashboard'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Dashboard'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content));
 }
