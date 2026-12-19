@@ -728,3 +728,21 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .pt-portal .pt-profile-popover{box-shadow:0 18px 55px rgba(0,0,0,.22)}
 :root[data-theme="light"] .pt-portal{--pt-bg:#f5f2ec;--pt-surface:#fff;--pt-surface2:#f1eee8;--pt-text:#24211c;--pt-muted:#625d54;--pt-line:rgba(36,33,28,.13);--pt-line2:rgba(36,33,28,.25);--pt-accent:#8c6a22;--pt-ink:#fff}
 :root[data-theme="dark"] .pt-portal{--pt-bg:#121315;--pt-surface:#1a1c1f;--pt-surface2:#25282b;--pt-text:#f3efe7;--pt-muted:#aaa69e;--pt-line:rgba(255,255,255,.1);--pt-line2:rgba(255,255,255,.22);--pt-accent:#c9a66b;--pt-ink:#17130d}
+
+/* Customer portal palette consistency and quotation response actions */
+.pt-portal .pt-side,.pt-portal .pt-side *{color:inherit}
+.pt-portal .pt-side{background:var(--pt-surface)!important;border:1px solid var(--pt-line)!important;border-radius:14px}
+.pt-portal .pt-side-brand,.pt-portal .pt-side-brand b{color:var(--pt-text)!important}
+.pt-portal .pt-side-brand small,.pt-portal .pt-side-label,.pt-portal .pt-side-bottom{color:var(--pt-muted)!important}
+.pt-portal .pt-side .pt-overview-link,.pt-portal .pt-side nav .pt-nav-group-trigger,.pt-portal .pt-side nav .pt-subnav button{background:transparent!important;color:var(--pt-muted)!important}
+.pt-portal .pt-side .pt-overview-link:hover,.pt-portal .pt-side .pt-overview-link.active,.pt-portal .pt-side nav .pt-nav-group-trigger:hover,.pt-portal .pt-side nav .pt-nav-group-trigger.group-active,.pt-portal .pt-side nav .pt-subnav button:hover,.pt-portal .pt-side nav .pt-subnav button.active{background:var(--pt-surface2)!important;color:var(--pt-text)!important}
+.pt-portal .pt-profile-account-link{cursor:pointer}
+.customer-quote-decision{margin:18px 0;padding:18px;border:1px solid var(--pt-line);border-radius:12px;background:var(--pt-surface2);color:var(--pt-text)}
+.customer-quote-decision h3{margin:0 0 7px;color:var(--pt-text)}
+.customer-quote-decision p{margin:0 0 12px;color:var(--pt-muted);font-size:13px;line-height:1.6}
+.customer-quote-decision-actions{display:flex;gap:9px;flex-wrap:wrap}
+.customer-quote-decision-actions .button{min-height:40px;padding:9px 14px;cursor:pointer}
+.customer-quote-decision-actions .button:disabled{opacity:.55;cursor:wait}
+.customer-quote-decision-error{margin-top:10px!important;color:#c64d4d!important}
+:root[data-theme="light"] .pt-portal .pt-side{background:#fff!important}
+:root[data-theme="dark"] .pt-portal .pt-side{background:#1a1c1f!important}
