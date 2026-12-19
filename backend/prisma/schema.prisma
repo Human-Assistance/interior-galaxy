@@ -185,3 +185,15 @@ model WebsiteAnnouncement {
   imageAlt  String   @default("")
   updatedAt DateTime @updatedAt
 }
+model GoodsReturn {
+  id                   String   @id @default(cuid())
+  returnNumber         String   @unique
+  originalBillId       String
+  originalInvoiceNumber String
+  customerName         String
+  items                Json
+  totalPaise           Int
+  reason               String   @default("")
+  createdAt            DateTime @default(now())
+  @@index([originalBillId, createdAt])
+}
