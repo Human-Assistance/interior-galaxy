@@ -1,6 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {AuthScreen,AccountPortal} from './portal.js?v=20261219-login-clean3';
+import {AuthScreen,AccountPortal} from './portal.js?v=20261219-admin-portals1';
 const {useState,useEffect}=React;
 
 const storage={getItem(key){try{return window.localStorage.getItem(key)}catch{return null}},setItem(key,value){try{window.localStorage.setItem(key,String(value))}catch{}},removeItem(key){try{window.localStorage.removeItem(key)}catch{}}};
