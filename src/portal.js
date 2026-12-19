@@ -36,7 +36,12 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     f.email=String(f.email||'').trim();
     setBusy(true);setError('');
     try{
-      const d=await api('/api/customer/'+(login?'login':'register'),{method:'POST',body:JSON.stringify(f)});
+      const d=await api(login?'/api/session/login':'/api/customer/register',{method:'POST',body:JSON.stringify(f)});
+      if(login&&d.role==='admin'){
+        storage.setItem('ig_admin_token',d.token);
+        window.location.href=url('/admin-modern/');
+        return;
+      }
       storage.setItem('ig_customer_token',d.token);setToken(d.token);setCustomer(d.customer);
       setNotice(login?'Signed in.':'Your account is ready.');
     }catch(e){setError(e.message)}finally{setBusy(false)}
@@ -53,9 +58,6 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           h('li',null,'See every request from received to quoted')))),
     h('div',{className:'pt-auth-panel'},
       h('div',{className:'pt-auth-card'},
-        h('div',{className:'pt-role-switch',role:'group','aria-label':'Choose account type'},
-          h('span',{className:'pt-role-active'},'Customer Login'),
-          h('a',{className:'pt-role-link',href:url('/admin-modern/')},'Admin Login ↗')),
         h('div',{className:'pt-tabs',role:'tablist'},
           h('button',{type:'button',role:'tab','aria-selected':login,className:login?'active':'',onClick:()=>switchMode('login')},'Sign in'),
           h('button',{type:'button',role:'tab','aria-selected':!login,className:!login?'active':'',onClick:()=>switchMode('register')},'Create account')),
