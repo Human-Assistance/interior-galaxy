@@ -217,9 +217,6 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
     h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'My account')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}),h('div',{className:'pt-actions'},h('button',{type:'button',className:'pt-btn pt-btn-ghost pt-account-logout',onClick:logout},'Logout')));
 
   return h('section',{className:'pt-scope pt-portal'},
-    h('div',{className:'pt-workspace-toolbar'},
-      h('div',{className:'pt-account-menu-wrap'},
-        h('button',{type:'button',className:'pt-profile-pill pt-profile-account-link','aria-label':'Open My account',onClick:()=>go('profile')},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,'My account · '+customer.email))))),
     h('div',{className:'pt-shell'},
       h('aside',{className:'pt-side'},
         h('a',{className:'pt-side-brand',href:url('/')},h('span',{className:'pt-side-brand-mark'},'IG'),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'CUSTOMER WORKSPACE'))),
@@ -227,6 +224,8 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         h('button',{type:'button',className:'pt-overview-link'+(tab==='dashboard'?' active':''),'aria-current':tab==='dashboard'?'page':undefined,onClick:()=>go('dashboard')},h('span',null,'⌂'),'Overview'),
         h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{const links=group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null));const expanded=expandedGroup===group.id;return h('section',{key:group.id,className:'pt-nav-group'},h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expanded,onClick:()=>setExpandedGroup(expanded?'':group.id)},h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expanded?'−':'+')),expanded&&h('div',{className:'pt-subnav'},...links))})),
         h('div',{className:'pt-side-bottom'},h('span',{className:'pt-online-dot'}),'Connected workspace'),
-        ),
+        h('button',{type:'button',className:'pt-side-account'+(tab==='profile'?' active':''),'aria-current':tab==='profile'?'page':undefined,'aria-label':'Open My account',onClick:()=>go('profile')},
+          h('span',{className:'pt-profile-avatar'},initial(customer.name)),
+          h('span',{className:'pt-profile-copy'},h('b',null,'My account'),h('small',null,customer.name+' · '+customer.email)))),
       h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Overview'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Overview'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content)));
 }
