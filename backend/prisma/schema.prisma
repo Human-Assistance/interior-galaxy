@@ -172,3 +172,14 @@ model SystemLog {
   createdAt  DateTime @default(now())
   @@index([reviewedAt, createdAt])
 }
+
+
+model WebsiteAnnouncement {
+  id        String   @id
+  enabled   Boolean  @default(false)
+  type      String   @default("OFFER")
+  message   String   @default("")
+  linkText  String   @default("")
+  linkUrl   String   @default("")
+  updatedAt DateTime @updatedAt
+}
