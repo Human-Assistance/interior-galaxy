@@ -167,7 +167,7 @@ function PasswordPanel({api,token}){
 
 /* ---------- Signed-in portal ---------- */
 export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,deleteQuote,CustomerInbox,CustomerQuoteCard}){
-  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests');
+  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests'),[accountOpen,setAccountOpen]=useState(false);
   useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('requests')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const latest=sorted[0];
@@ -215,7 +215,7 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
     h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'Profile and security')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}));
 
-  return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-shell'},
+  return h('section',{className:'pt-scope pt-portal'},h('div',{className:'pt-workspace-toolbar'},h('div',{className:'pt-role-pill'},h('span',{className:'pt-role-avatar'},initial(customer.name)),h('span',{className:'pt-role-label'},'Customer workspace'))),h('div',{className:'pt-account-menu-wrap'},h('button',{type:'button',className:'pt-profile-pill','aria-expanded':accountOpen,onClick:()=>setAccountOpen(v=>!v)},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,customer.email)),h('span',{className:'pt-profile-chevron'},'⌄')),accountOpen&&h('div',{className:'pt-profile-popover'},h('div',{className:'pt-profile-popover-head'},h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-assignment-role'},'Assignment role · Customer')),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Profile and settings'),h('button',{type:'button',onClick:()=>{setAccountOpen(false);go('profile')}},'Change password'),h('button',{type:'button',className:'pt-profile-logout',onClick:()=>{setAccountOpen(false);logout()}},'Logout')))),h('div',{className:'pt-shell'},
     h('aside',{className:'pt-side'},
       h('div',{className:'pt-user'},h('span',{className:'pt-avatar','aria-hidden':true},initial(customer.name)),h('div',null,h('b',null,customer.name),h('small',null,customer.email),h('span',{className:'pt-role-tag'},'CUSTOMER ACCOUNT'))),
        h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{
