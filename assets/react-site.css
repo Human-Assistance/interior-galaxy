@@ -710,3 +710,21 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .customer-file-lightbox{position:fixed;z-index:99999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;background:rgba(0,0,0,.92)}.customer-file-lightbox img{max-width:94vw;max-height:86vh;object-fit:contain}.customer-file-lightbox p{margin:0;color:#fff;font-size:12px}.customer-file-lightbox-close{position:absolute;top:16px;right:18px;width:42px;height:42px;border:1px solid #ffffff66;border-radius:50%;background:#171717;color:#fff;font-size:27px;cursor:pointer}
 @media(max-width:860px){.pt-side{padding:14px}.pt-side-brand{padding-bottom:15px}.pt-side nav{margin-top:6px}.pt-side-bottom{margin-top:12px}.conversation-pdf-preview{height:480px}}
 @media(max-width:560px){.customer-quote-product-image{max-width:100%;max-height:280px}.customer-quote-meta>small{margin-left:0}.conversation-pdf-preview{height:420px}}
+
+
+/* Customer portal theme isolation: use one palette for every portal surface and control. */
+.pt-portal{background:var(--pt-bg)!important;color:var(--pt-text)!important}
+.pt-portal .pt-side,.pt-portal .pt-card,.pt-portal .pt-item,.pt-portal .pt-profile-popover,.pt-portal .pt-profile-pill,.pt-portal .pt-role-pill{background:var(--pt-surface)!important;color:var(--pt-text)!important;border-color:var(--pt-line)!important}
+.pt-portal .pt-side-label,.pt-portal .pt-sub,.pt-portal .pt-breadcrumb,.pt-portal .pt-profile-copy small,.pt-portal .pt-profile-chevron{color:var(--pt-muted)!important}
+.pt-portal .pt-side-brand,.pt-portal .pt-side-brand b,.pt-portal .pt-side-brand small,.pt-portal .pt-profile-pill,.pt-portal .pt-profile-popover>button{color:var(--pt-text)!important}
+.pt-portal .pt-overview-link,.pt-portal .pt-side nav button,.pt-portal .pt-profile-popover>button{background:transparent;color:var(--pt-muted)}
+.pt-portal .pt-overview-link:hover,.pt-portal .pt-overview-link.active,.pt-portal .pt-side nav button:hover,.pt-portal .pt-side nav button.active,.pt-portal .pt-side nav .pt-nav-group-trigger.group-active,.pt-portal .pt-profile-popover>button:hover{background:var(--pt-surface2)!important;color:var(--pt-text)!important}
+.pt-portal .pt-nav-group-trigger,.pt-portal .pt-subnav button{color:var(--pt-muted)!important}
+.pt-portal .pt-stat,.pt-portal .pt-row,.pt-portal .pt-item-body{background:var(--pt-surface)!important;color:var(--pt-text)!important;border-color:var(--pt-line)!important}
+.pt-portal .pt-stat span,.pt-portal .pt-row small{color:var(--pt-muted)!important}
+.pt-portal input,.pt-portal select,.pt-portal textarea{background:var(--pt-surface2)!important;color:var(--pt-text)!important;border-color:var(--pt-line2)!important}
+.pt-portal input::placeholder,.pt-portal textarea::placeholder{color:var(--pt-muted)!important;opacity:1}
+.pt-portal .pt-btn-ghost{background:var(--pt-surface2)!important;color:var(--pt-text)!important;border-color:var(--pt-line2)!important}
+.pt-portal .pt-profile-popover{box-shadow:0 18px 55px rgba(0,0,0,.22)}
+:root[data-theme="light"] .pt-portal{--pt-bg:#f5f2ec;--pt-surface:#fff;--pt-surface2:#f1eee8;--pt-text:#24211c;--pt-muted:#625d54;--pt-line:rgba(36,33,28,.13);--pt-line2:rgba(36,33,28,.25);--pt-accent:#8c6a22;--pt-ink:#fff}
+:root[data-theme="dark"] .pt-portal{--pt-bg:#121315;--pt-surface:#1a1c1f;--pt-surface2:#25282b;--pt-text:#f3efe7;--pt-muted:#aaa69e;--pt-line:rgba(255,255,255,.1);--pt-line2:rgba(255,255,255,.22);--pt-accent:#c9a66b;--pt-ink:#17130d}
