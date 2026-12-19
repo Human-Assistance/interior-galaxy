@@ -665,3 +665,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .header-account-popover a:focus-visible,.header-account-popover button:focus-visible{outline:2px solid var(--accent,#9a7139);outline-offset:1px}
 
 .pt-admin-portals{margin-top:22px}.pt-portal-section-title{margin:0 0 4px;color:var(--pt-gold,#c9a66b);font-size:11px;letter-spacing:1.5px}.pt-admin-portals>.pt-sub{margin:0}.pt-customer-login{margin-top:22px}.pt-customer-login .pt-action-grid{margin-top:10px}
+
+/* Shared language selector in the main site header. */
+.ig-language-select{border:1px solid var(--line,#777);border-radius:6px;padding:8px 10px;background:transparent;color:inherit;font:inherit;font-size:12px;min-width:94px}.ig-language-select option{color:#222}.translate-hidden{display:none!important}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.site-header{flex-wrap:wrap}.header-actions{margin-left:auto}}
