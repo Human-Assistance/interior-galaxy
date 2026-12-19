@@ -44,7 +44,7 @@ function App(){
  const links=[['Home','/'],['Products','/products.html'],['Catalogue','https://human-assistance.github.io/catalogue/'],['Past Projects','/projects.html'],['Services','/services.html'],['About','/about.html'],['Contact Us','/contact.html']];
  const linkHref=p=>p.startsWith('http')?p:url(p);
  const accountLabel=customer?.name||(adminToken?'Administrator':'Login');
- const accountInitial=(accountLabel==='Login'?'U':accountLabel.trim().charAt(0).toUpperCase());
+ const accountInitial='U';
  const accountMenu=h('div',{className:'header-account-menu'},
    h('button',{type:'button',className:'header-account-trigger','aria-expanded':accountMenuOpen,'aria-haspopup':'menu',onClick:()=>setAccountMenuOpen(v=>!v)},
      (customer||adminToken)&&h('span',{className:'header-account-avatar'},accountInitial),
@@ -55,6 +55,7 @@ function App(){
      customer&&h('a',{role:'menuitem',href:url('/account.html')},'My account'),
      customer&&h('a',{role:'menuitem',href:url('/account.html')+'#profile'},'Profile settings'),
      customer&&h('a',{role:'menuitem',href:url('/account.html')+'#password'},'Change password'),
+     h('a',{role:'menuitem',href:url('/admin-modern/')},'Admin Console'),
      !customer&&!adminToken&&h('a',{role:'menuitem',href:url('/account.html')},'Customer sign in / Create account'),
      customer&&h('button',{type:'button',role:'menuitem',onClick:()=>{logout();setAccountMenuOpen(false)}},'Log out')));
  const nav=h(React.Fragment,null,h('header',{className:'site-header'},h('a',{className:'brand',href:url('/')},h('img',{src:url('/logo.jpeg'),alt:'Interior Galaxy'}),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'ARCHITECTURE · INTERIOR · LANDSCAPE · EXTERIOR'))),h('nav',null,...links.map(([n,p])=>h('a',{key:p,href:linkHref(p),className:path===p?'active':''},n))),h('div',{className:'header-actions'},h('div',{className:'theme-switcher','aria-label':'Choose colour theme'},...['auto','light','dark'].map(mode=>h('button',{type:'button',className:theme===mode?'active':'',onClick:()=>chooseTheme(mode),title:mode+' theme'},mode==='auto'?'Auto':mode==='light'?'Light':'Dark'))),accountMenu)));
