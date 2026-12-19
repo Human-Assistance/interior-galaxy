@@ -586,14 +586,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .header-account-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--accent,#b68b50);color:#fff;font-weight:800}
 .header-account-label{display:grid;gap:1px;max-width:150px}
 .header-account-label b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.header-account-label small{font-size:10px;opacity:.72}
 .header-account-chevron{font-size:13px;opacity:.7}
 .header-account-popover{position:absolute;z-index:1000;right:0;top:calc(100% + 10px);width:230px;padding:8px;border:1px solid var(--line,#d8d2c7);border-radius:14px;background:var(--surface,#fff);color:var(--text,#24211d);box-shadow:0 18px 45px rgba(0,0,0,.18);display:grid;gap:3px}
 .header-account-summary{display:grid;gap:3px;padding:10px 11px 12px;border-bottom:1px solid var(--line,#d8d2c7);margin-bottom:4px}
 .header-account-summary b{font-size:13px}
 .header-account-summary small{font-size:11px;opacity:.72;overflow-wrap:anywhere}
 .header-account-popover a,.header-account-popover button{display:block;width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
-.header-account-popover a:hover,.header-account-popover button:hover{background:var(--soft,#f3eee6)}
+.header-account-popover a:hover,.header-account-popover button:hover{color:var(--accent,#9a7139)}
 @media(max-width:700px){.header-account-label{display:none}.header-account-trigger{padding-right:8px;gap:5px}.header-account-popover{right:0;width:215px}}
 
 /* Customer account sidebar accordion navigation */
@@ -613,3 +612,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 
 /* Portal entry cards and request tracking */
 .pt-choice-title{margin:0 0 6px!important;font-size:clamp(28px,3vw,36px)!important}.pt-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}.pt-action-card{display:flex;align-items:center;gap:14px;min-height:112px;padding:18px;text-align:left;background:var(--pt-panel,#17191a);border:1px solid var(--pt-line,#39352e);color:inherit;border-radius:12px;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}.pt-action-card:hover,.pt-action-card:focus-visible{border-color:var(--pt-gold,#c9a66b);transform:translateY(-2px);outline:none;background:rgba(201,166,107,.07)}.pt-action-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:12px;background:rgba(201,166,107,.14);color:var(--pt-gold,#c9a66b);font-size:23px}.pt-action-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.pt-action-copy b{font-size:15px}.pt-action-copy small{color:var(--pt-muted,#a9a49a);font-size:11px;line-height:1.5}.pt-action-arrow{color:var(--pt-gold,#c9a66b);font-size:23px}.pt-back-link{display:inline-flex;padding:0;margin:0 0 18px;border:0;background:none;color:var(--pt-gold,#c9a66b);font-size:12px}.pt-login-eyebrow{color:var(--pt-gold,#c9a66b);font-size:9px;letter-spacing:1.7px}.pt-track-result{display:grid;gap:6px;margin-top:20px;padding:18px;border:1px solid var(--pt-gold,#c9a66b);border-radius:10px;background:rgba(201,166,107,.07)}.pt-track-result small,.pt-track-result span{color:var(--pt-muted,#a9a49a);font-size:11px}.pt-track-result>b{font:22px var(--pt-serif,Georgia,serif);color:var(--pt-gold,#c9a66b)}.pt-track-result p{margin:2px 0;font-size:13px}@media(max-width:520px){.pt-action-grid{grid-template-columns:1fr}.pt-action-card{min-height:92px}}
+
+/* Align the portal login screen with the active main-site colour theme. */
+:root[data-theme="light"] .pt-auth{--pt-bg:#f3efe7;--pt-surface:#fff;--pt-surface2:#eee8dc;--pt-text:#29241d;--pt-muted:#6b6257;--pt-line:rgba(62,48,30,.16);--pt-line2:rgba(62,48,30,.28);--pt-accent:#9a7139;--pt-ink:#fff;background:#f3efe7;color:#29241d}
+:root[data-theme="light"] .pt-auth-brand{background:linear-gradient(180deg,rgba(248,244,235,.34),rgba(241,235,223,.94)),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=80') center/cover;color:#29241d}
+:root[data-theme="light"] .pt-auth-brand h1{color:#29241d}
+:root[data-theme="light"] .pt-auth-brand ul{color:#51483d}
+:root[data-theme="light"] .pt-auth-logo{background:#fff;border:1px solid #ded4c3}
+:root[data-theme="dark"] .pt-auth{--pt-bg:#111314;--pt-surface:#1a1c1e;--pt-surface2:#242321;--pt-text:#f3efe7;--pt-muted:#b5aea2;--pt-line:rgba(234,210,165,.16);--pt-line2:rgba(234,210,165,.28);--pt-accent:#c9a66b;--pt-ink:#17130d;background:#111314;color:#f3efe7}
+:root[data-theme="dark"] .pt-auth-brand{background:linear-gradient(180deg,rgba(10,10,10,.3),rgba(10,10,10,.9)),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=80') center/cover;color:#f6f2ea}
+@media(max-width:700px){.header-account-trigger{gap:8px}.header-account-label{display:grid}.header-account-avatar{width:30px;height:30px}}
