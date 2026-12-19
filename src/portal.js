@@ -76,7 +76,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           h('h2',{className:'pt-choice-title'},'How can we help you?'),
           h('p',{className:'pt-sub'},'Sign in to see your quotations and messages.'),
           h('div',{className:'pt-action-grid'},
-            card('authority','▣','Admin Login','Sign in to the Interior Galaxy admin dashboard',()=>{setPortalType('authority');switchMode('login')}),
+            card('authority','▣','Admin Login','Sign in to the Interior Galaxy admin dashboard',()=>{window.location.href=url('/admin-modern/')}),
             card('customer','♙','Customer Login','View your requests, quotations and messages',()=>{setPortalType('customer');switchMode('login')})),
           h('button',{type:'button',className:'pt-track-link',onClick:()=>switchMode('track')},'Track an existing request →')),
         mode==='login'&&h(React.Fragment,null,
