@@ -746,3 +746,5 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .customer-quote-decision-error{margin-top:10px!important;color:#c64d4d!important}
 :root[data-theme="light"] .pt-portal .pt-side{background:#fff!important}
 :root[data-theme="dark"] .pt-portal .pt-side{background:#1a1c1f!important}
+
+.pt-account-logout{align-self:flex-start;color:#b44!important;border-color:rgba(180,68,68,.35)!important}
