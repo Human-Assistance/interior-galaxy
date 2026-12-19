@@ -128,6 +128,16 @@ app.post('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{
  res.status(201).json({quotation});
 }));
 app.get('/api/customer/quotations',customerAuth,asyncRoute(async(req,res)=>{const quotations=await prisma.quotation.findMany({where:{customerId:req.customer.sub},include:{messages:{orderBy:{createdAt:'asc'}}},orderBy:{createdAt:'desc'}});res.json({quotations});}));
+app.patch('/api/customer/quotations/:id/decision',customerAuth,asyncRoute(async(req,res)=>{
+ const id=idSchema.parse(req.params.id);
+ const p=z.object({decision:z.enum(['ACCEPTED','DECLINED','FOLLOW_UP'])}).safeParse(req.body);
+ if(!p.success)return res.status(400).json({error:'Choose approve, decline or connect later.'});
+ const quotation=await prisma.quotation.findFirst({where:{id,customerId:req.customer.sub}});
+ if(!quotation)return res.status(404).json({error:'Quotation not found in your account.'});
+ if(quotation.status!=='QUOTED'&&quotation.status!=='FOLLOW_UP')return res.status(409).json({error:'This quotation is not awaiting a customer decision.'});
+ const updated=await prisma.quotation.update({where:{id},data:{status:p.data.decision}});
+ res.json({quotation:updated});
+}));
 app.post('/api/track-request',asyncRoute(async(req,res)=>{const p=z.object({quotationNumber:z.string().trim().min(6).max(40),email:z.string().trim().email().max(180)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Enter a valid request number and email address'});const request=await prisma.quotation.findFirst({where:{quotationNumber:{equals:p.data.quotationNumber,mode:'insensitive'},customer:{is:{email:p.data.email.toLowerCase()}}},select:{quotationNumber:true,projectType:true,status:true,createdAt:true,updatedAt:true,adminReply:true}});if(!request)return res.status(404).json({error:'We could not find a request matching those details. Check the request number and registered email.'});res.json({request:{quotationNumber:request.quotationNumber,projectType:request.projectType,status:request.status,createdAt:request.createdAt,updatedAt:request.updatedAt,reply:request.adminReply?.message||''}});}));
 app.delete('/api/customer/quotations/:id',customerAuth,asyncRoute(async(req,res)=>{const id=idSchema.parse(req.params.id);const result=await prisma.quotation.deleteMany({where:{id,customerId:req.customer.sub}});if(!result.count)return res.status(404).json({error:'Quotation not found in your account'});res.status(204).end();}));
 
