@@ -307,3 +307,5 @@ tr:hover td{background:rgba(185,145,90,.045)}
 
 /* Admin announcement controls */
 .announcement-admin-panel .announcement-preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(160,130,80,.08))}.announcement-preview small{font-size:9px;letter-spacing:1.5px;font-weight:800;color:var(--gold)}.announcement-preview b{font-size:10px;letter-spacing:1px;color:var(--gold)}.announcement-preview span{flex:1;min-width:180px}.announcement-preview a{font-size:11px;font-weight:700;color:var(--gold)}.announcement-admin-panel .form-actions{display:flex;gap:10px;flex-wrap:wrap}.announcement-admin-panel .status-pill{font-size:10px;letter-spacing:1px;padding:6px 10px;border:1px solid var(--line);border-radius:30px}.announcement-admin-panel .status-live{color:#26865a;border-color:#26865a}
+
+.announcement-preview-image{max-width:220px;max-height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}
