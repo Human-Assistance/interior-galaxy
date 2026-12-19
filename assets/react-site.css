@@ -608,3 +608,5 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .pt-side nav .pt-subnav button{width:100%;min-height:39px;padding:0 12px;border-left:2px solid var(--pt-line2);border-radius:0 8px 8px 0;justify-content:space-between}
 .pt-side nav .pt-subnav button.active{border-left:3px solid var(--pt-accent);box-shadow:none}
 @media(max-width:860px){.pt-side nav{display:grid;grid-template-columns:1fr;overflow:visible}.pt-side nav .pt-nav-group-trigger{flex:none}.pt-subnav{padding-left:18px}.pt-side nav .pt-subnav button{flex:none;white-space:normal}}
+
+.pt-breadcrumb{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 22px;color:var(--pt-muted,#858585);font-size:13px}.pt-breadcrumb button{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}.pt-breadcrumb button:hover,.pt-breadcrumb strong{color:var(--pt-text,#e9e5dc)}.pt-breadcrumb-separator{opacity:.6}
