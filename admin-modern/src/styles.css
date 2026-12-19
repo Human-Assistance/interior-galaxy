@@ -341,3 +341,42 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .workspace-role-pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:7px;padding:5px 10px 5px 6px;border:1px solid #315c43;border-radius:999px;background:#14291d;color:#b9e9c9;font-size:10px}.workspace-role-pill i{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#246b43;color:#effff4;font-style:normal;font-weight:800}.topbar-heading>small{display:block}
 
 .visit-website-link{display:inline-flex;margin:2px 0 16px;color:var(--gold,#d5b47a);font-size:12px;font-weight:700;text-decoration:none}.visit-website-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+
+/* Customer conversation recipient picker and message controls */
+.customer-recipient-picker{display:grid;grid-template-columns:minmax(240px,520px) auto;align-items:end;gap:14px;margin:8px 0 22px;padding:18px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.customer-recipient-picker label{display:grid;gap:8px;color:var(--white);font-weight:700}
+.customer-recipient-picker select{width:100%}
+.customer-recipient-picker>small{color:var(--muted);font-size:11px;padding-bottom:12px}
+.selected-customer-conversation{margin-top:12px}
+.conversation-message-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.conversation-message-heading .danger-link{font-size:10px;white-space:nowrap}
+.customer-recipient-empty{display:grid;justify-items:center;gap:8px;margin:14px 0;padding:38px 18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted)}
+.customer-recipient-empty>span{font-size:26px;color:var(--gold)}
+.customer-recipient-empty b{color:var(--white);font:600 17px 'Playfair Display',Georgia,serif}
+.customer-recipient-empty p{margin:0;font-size:12px}
+:root[data-theme="light"] .customer-recipient-picker{background:#fff;border-color:#ddd5c8}
+:root[data-theme="light"] .customer-recipient-picker label{color:#292722}
+:root[data-theme="light"] .customer-recipient-picker>small{color:#625e57}
+:root[data-theme="light"] .customer-recipient-empty{background:#fff;color:#625e57;border-color:#d8d0c3}
+:root[data-theme="light"] .customer-recipient-empty b{color:#292722}
+:root[data-theme="light"] .conversation-message-heading .danger-link{color:#a43f32}
+
+/* Make the welcome greeting and the complete overview respect Light appearance. */
+:root[data-theme="light"] .welcome-strip{background:linear-gradient(115deg,#fff 0%,#f7f2e9 100%)!important;border-color:#e1d6c5!important;color:#292722!important;box-shadow:0 10px 28px rgba(65,48,22,.06)}
+:root[data-theme="light"] .welcome-strip b{color:#292722!important}
+:root[data-theme="light"] .welcome-strip p{color:#625e57!important}
+:root[data-theme="light"] .welcome-strip>span{color:#8a642f!important}
+:root[data-theme="light"] .overview-page{color:#292722}
+:root[data-theme="light"] .overview-page .studio-dashboard{background:#fff!important;color:#292722!important;border-color:#e1d8ca!important;box-shadow:0 14px 34px rgba(65,48,22,.07)}
+:root[data-theme="light"] .overview-page .studio-intro h2,:root[data-theme="light"] .overview-page .studio-module-heading h3,:root[data-theme="light"] .overview-page .studio-card-copy b{color:#292722!important}
+:root[data-theme="light"] .overview-page .studio-intro p,:root[data-theme="light"] .overview-page .studio-card-copy small{color:#625e57!important}
+:root[data-theme="light"] .overview-page .studio-kicker,:root[data-theme="light"] .overview-page .studio-intro-mark{color:#8a642f!important}
+:root[data-theme="light"] .overview-page .dashboard-tool{background:#fbfaf7!important;color:#292722!important;border-color:#e2dbcf!important}
+:root[data-theme="light"] .overview-page .dashboard-tool:hover{background:#fff!important}
+:root[data-theme="light"] .overview-page .insight-panel{background:#fff!important;color:#292722!important;border-color:#e5dccd!important}
+:root[data-theme="light"] .overview-page .insight-heading h3,:root[data-theme="light"] .overview-page .pipeline-total strong,:root[data-theme="light"] .overview-page .pipeline-row>b,:root[data-theme="light"] .overview-page .project-metrics strong,:root[data-theme="light"] .overview-page .enquiry-summary strong{color:#292722!important}
+:root[data-theme="light"] .overview-page .pipeline-row,:root[data-theme="light"] .overview-page .project-metrics span,:root[data-theme="light"] .overview-page .enquiry-summary span,:root[data-theme="light"] .overview-page .insight-footnote{color:#625e57!important}
+:root[data-theme="light"] .overview-page .recent-project-list b{color:#292722!important}
+:root[data-theme="light"] .overview-page .recent-project-list small{color:#625e57!important}
+@media(max-width:650px){.customer-recipient-picker{grid-template-columns:1fr}.customer-recipient-picker>small{padding-bottom:0}.conversation-message-heading{align-items:flex-start}}
