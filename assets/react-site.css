@@ -530,3 +530,11 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
 .offers-ribbon{display:flex;align-items:center;justify-content:center;gap:clamp(9px,2vw,24px);flex-wrap:wrap;padding:11px 18px;background:linear-gradient(100deg,#17130e,#262015,#17130e);border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.5px;color:#e8dfce}.offers-ribbon-label{color:var(--gold2);font-size:9px;font-weight:700;letter-spacing:1.7px}.offers-ribbon i{font-style:normal;color:var(--gold)}.offers-ribbon a{color:var(--gold2);font-weight:700;white-space:nowrap}.offers-ribbon a:hover{color:white}.account-login-wrap{max-width:1000px;margin:0 auto;padding:20px 24px 65px}.account-login-wrap .auth-panel{margin-left:auto;margin-right:auto}.account-whatsapp{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:18px auto 0;color:var(--muted);font-size:12px}.account-whatsapp .button{padding:10px 15px}
 @media(max-width:1050px){.site-header{gap:14px}.header-actions{margin-left:auto}.site-header nav{order:3;width:100%;justify-content:flex-start}}
 @media(max-width:650px){.header-actions{margin-left:auto}.header-login{padding:8px 11px;font-size:9px}.offers-ribbon{gap:8px;padding:10px 12px;font-size:9px}.offers-ribbon-label{width:100%;text-align:center}.account-login-wrap{padding:12px 5vw 45px}.account-whatsapp{gap:10px}}
+
+/* Clear role selection and account identity */
+.pt-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;padding:5px;border:1px solid var(--pt-line);border-radius:10px;background:var(--pt-surface2)}
+.pt-role-switch a,.pt-role-switch span{display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;border-radius:7px;text-align:center;text-decoration:none;font-size:13px;font-weight:700}
+.pt-role-active{background:var(--pt-surface);color:var(--pt-text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pt-role-link{color:var(--pt-muted);border:1px solid transparent}
+.pt-role-link:hover{color:var(--pt-text);border-color:var(--pt-line2);background:var(--pt-surface)}
+.pt-role-tag{display:inline-block;margin-top:5px;color:var(--pt-accent);font-size:9px;font-weight:800;letter-spacing:1.2px}
