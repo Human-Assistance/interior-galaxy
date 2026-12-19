@@ -2,7 +2,7 @@ import React from 'react';
 const {useState,useEffect}=React;
 const h=React.createElement;
 
-const STATUS={RECEIVED:'Received',REVIEWING:'In review',QUOTED:'Quotation ready',ACCEPTED:'Accepted',DECLINED:'Declined'};
+const STATUS={RECEIVED:'Received',REVIEWING:'In review',QUOTED:'Quotation ready',ACCEPTED:'Accepted',DECLINED:'Declined',FOLLOW_UP:'Connect later'};
 const STEPS=['RECEIVED','REVIEWING','QUOTED','ACCEPTED'];
 const fmtDate=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 const initial=name=>(name||'C').trim().slice(0,1).toUpperCase();
@@ -10,7 +10,7 @@ const initial=name=>(name||'C').trim().slice(0,1).toUpperCase();
 function Badge({status}){const s=STATUS[status]?status:'RECEIVED';return h('span',{className:'pt-badge pt-badge-'+s.toLowerCase()},STATUS[s])}
 
 function Stepper({status}){
-  if(status==='DECLINED')return null;
+  if(status==='DECLINED'||status==='FOLLOW_UP')return null;
   const at=Math.max(0,STEPS.indexOf(STATUS[status]?status:'RECEIVED'));
   return h('ol',{className:'pt-steps','aria-label':'Request progress'},...STEPS.map((s,i)=>h('li',{key:s,className:i<at?'done':i===at?'current':'','aria-current':i===at?'step':undefined},h('span',null,STATUS[s]))));
 }
@@ -168,7 +168,7 @@ function PasswordPanel({api,token}){
 
 /* ---------- Signed-in portal ---------- */
 export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,setQuotes,deleteQuote,CustomerInbox,CustomerQuoteCard}){
-  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests'),[accountOpen,setAccountOpen]=useState(false);
+  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests');
   useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('requests')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const latest=sorted[0];
@@ -214,12 +214,12 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
     })):h('section',{className:'pt-card pt-empty'},h('h2',null,'No requests yet'),h('p',{className:'pt-sub'},'Your quotation requests will be listed here.'),h('a',{className:'pt-btn pt-btn-primary',href:url('/quote.html')},'Request a quotation')));
 
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
-    h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'My account')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}));
+    h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'My account')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}),h('div',{className:'pt-actions'},h('button',{type:'button',className:'pt-btn pt-btn-ghost pt-account-logout',onClick:logout},'Logout')));
 
   return h('section',{className:'pt-scope pt-portal'},
     h('div',{className:'pt-workspace-toolbar'},
       h('div',{className:'pt-account-menu-wrap'},
-        h('button',{type:'button',className:'pt-profile-pill pt-profile-account-link','aria-label':'Open My account',onClick:()=>{setAccountOpen(false);go('profile')}},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,'My account · '+customer.email))))),
+        h('button',{type:'button',className:'pt-profile-pill pt-profile-account-link','aria-label':'Open My account',onClick:()=>go('profile')},h('span',{className:'pt-profile-avatar'},initial(customer.name)),h('span',{className:'pt-profile-copy'},h('b',null,customer.name),h('small',null,'My account · '+customer.email))))),
     h('div',{className:'pt-shell'},
       h('aside',{className:'pt-side'},
         h('a',{className:'pt-side-brand',href:url('/')},h('span',{className:'pt-side-brand-mark'},'IG'),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'CUSTOMER WORKSPACE'))),
