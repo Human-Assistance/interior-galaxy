@@ -302,3 +302,5 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .sidebar .side-submenu button span{width:16px;color:var(--gold);font-size:14px}
 .sidebar .side-submenu button:hover,.sidebar .side-submenu button.active{background:#26231e;color:#fff;border-left:2px solid var(--gold)}
 @media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;min-height:0;padding:12px;display:block;overflow:visible}.sidebar .brand{padding:4px 6px 12px}.sidebar .side-label{display:block;margin:8px 8px}.sidebar .side-overview,.sidebar .side-group-trigger{width:100%;justify-content:flex-start;min-height:40px}.sidebar .side-submenu{padding-left:18px}.sidebar .side-submenu button{flex:initial;justify-content:flex-start}.sidebar .side-bottom{display:none}}
+
+.admin-breadcrumb{display:flex;align-items:center;gap:9px;padding:0 0 16px;color:var(--muted,#8b8b8b);font-size:13px}.admin-breadcrumb button{border:0;background:transparent;color:inherit;padding:0;cursor:pointer;font:inherit}.admin-breadcrumb button:hover,.admin-breadcrumb strong{color:var(--text,#e8e8e8)}
