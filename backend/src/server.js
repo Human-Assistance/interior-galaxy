@@ -63,6 +63,8 @@ const catalogueSchema = z.object({
   coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
+app.get('/api/announcements',asyncRoute(async(_req,res)=>{const item=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:item&&item.enabled?item:null});}));
+
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
 app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
 app.post('/api/session/login', asyncRoute(async (req,res) => {
@@ -161,6 +163,9 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
  
 // Admin-only operations
 app.use('/api/admin', auth);
+const announcementSchema=z.object({enabled:z.boolean(),type:z.enum(['OFFER','NEW_ARRIVAL','NOTICE']),message:z.string().trim().max(240),linkText:z.string().trim().max(40).default(''),linkUrl:z.string().trim().max(500).refine(v=>!v||v.startsWith('/')||/^https:\/\//i.test(v),'Use a site path or HTTPS link').default('')});
+app.get('/api/admin/announcement',asyncRoute(async(_req,res)=>{const announcement=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:announcement||{id:'main',enabled:false,type:'OFFER',message:'',linkText:'',linkUrl:''}});}));
+app.put('/api/admin/announcement',asyncRoute(async(req,res)=>{const p=announcementSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Check the announcement fields and link.'});const announcement=await prisma.websiteAnnouncement.upsert({where:{id:'main'},create:{id:'main',...p.data},update:p.data});res.json({announcement});}));
 app.get('/api/admin/system-logs',asyncRoute(async(_req,res)=>{const logs=await prisma.systemLog.findMany({orderBy:{createdAt:'desc'},take:100});res.json({logs});}));
 app.patch('/api/admin/system-logs/:id/review',asyncRoute(async(req,res)=>{const log=await prisma.systemLog.update({where:{id:idSchema.parse(req.params.id)},data:{reviewedAt:new Date()}});res.json({log});}));
 app.delete('/api/admin/system-logs/:id',asyncRoute(async(req,res)=>{const id=idSchema.parse(req.params.id);const log=await prisma.systemLog.delete({where:{id}});res.json({deleted:true,id:log.id});}));
