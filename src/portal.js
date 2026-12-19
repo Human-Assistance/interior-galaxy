@@ -132,7 +132,7 @@ function ProfilePanel({customer,token,api,onSaved}){
     try{const d=await api('/api/customer/me',{method:'PATCH',body:JSON.stringify(f)},token);onSaved(d.customer);setMsg({ok:true,text:'Details saved.'})}
     catch(e){setMsg({ok:false,text:e.message})}finally{setBusy(false)}
   }
-  return h('section',{className:'pt-card'},
+  return h('section',{id:'customer-profile-details',className:'pt-card'},
     h('h2',null,'Contact and address'),
     h('p',{className:'pt-sub'},'Our team uses these details to reach you about your quotations.'),
     h('form',{className:'pt-form',onSubmit:save,key:customer.id||customer.email},
@@ -156,7 +156,7 @@ function PasswordPanel({api,token}){
     try{await api('/api/customer/change-password',{method:'POST',body:JSON.stringify({currentPassword:f.currentPassword,newPassword:f.newPassword})},token);form.reset();setMsg({ok:true,text:'Password updated.'})}
     catch(e){setMsg({ok:false,text:e.message})}finally{setBusy(false)}
   }
-  return h('section',{className:'pt-card'},
+  return h('section',{id:'customer-password-settings',className:'pt-card'},
     h('h2',null,'Password'),
     h('p',{className:'pt-sub'},'Choose a password you do not use on other sites.'),
     h('form',{className:'pt-form',onSubmit:submit},
@@ -213,8 +213,19 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         open&&h('div',{className:'pt-item-body'},h(CustomerQuoteCard,{q,api,token,onDecision:updated=>setQuotes(old=>old.map(item=>item.id===updated.id?{...item,...updated,messages:item.messages}:item))})));
     })):h('section',{className:'pt-card pt-empty'},h('h2',null,'No requests yet'),h('p',{className:'pt-sub'},'Your quotation requests will be listed here.'),h('a',{className:'pt-btn pt-btn-primary',href:url('/quote.html')},'Request a quotation')));
 
+  const [accountMenuOpen,setAccountMenuOpen]=useState(false);
+  const accountWidget=h('div',{className:'pt-account-menu-wrap'},
+    h('button',{type:'button',className:'pt-account-profile-pill','aria-expanded':accountMenuOpen,onClick:()=>setAccountMenuOpen(v=>!v)},
+      h('span',{className:'pt-account-profile-avatar'},initial(customer.name)),
+      h('span',{className:'pt-account-profile-copy'},h('b',null,customer.name||'Customer'),h('small',null,customer.email||'Customer account')),
+      h('span',{className:'pt-account-profile-chevron'},'⌄')),
+    accountMenuOpen&&h('div',{className:'pt-account-profile-popover'},
+      h('div',{className:'pt-account-profile-popover-head'},h('b',null,customer.name||'Customer'),h('small',null,customer.email||''),h('span',{className:'pt-account-role'},'Customer account')),
+      h('button',{type:'button',onClick:()=>{setAccountMenuOpen(false);document.getElementById('customer-profile-details')?.scrollIntoView({behavior:'smooth',block:'start'})}},'Profile and settings'),
+      h('button',{type:'button',onClick:()=>{setAccountMenuOpen(false);document.getElementById('customer-password-settings')?.scrollIntoView({behavior:'smooth',block:'start'})}},'Change password'),
+      h('button',{type:'button',className:'pt-account-profile-logout',onClick:()=>{setAccountMenuOpen(false);logout()}},'Logout')));
   const content=tab==='dashboard'?dashboard:tab==='quotations'?list:tab==='messages'?h('div',{className:'pt-stack'},h(CustomerInbox,{quotes,api,token})):
-    h('div',{className:'pt-stack'},h('header',{className:'pt-head'},h('h1',null,'My account')),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}),h('div',{className:'pt-actions'},h('button',{type:'button',className:'pt-btn pt-btn-ghost pt-account-logout',onClick:logout},'Logout')));
+    h('div',{className:'pt-stack pt-account-page'},h('header',{className:'pt-head pt-account-page-head'},h('div',null,h('h1',null,'My account'),h('p',{className:'pt-sub'},'Manage your profile and account security.')),accountWidget),h(ProfilePanel,{customer,token,api,onSaved:setCustomer}),h(PasswordPanel,{api,token}),h('div',{className:'pt-actions'},h('button',{type:'button',className:'pt-btn pt-btn-ghost pt-account-logout',onClick:logout},'Logout')));
 
   return h('section',{className:'pt-scope pt-portal'},
     h('div',{className:'pt-shell'},
@@ -223,9 +234,6 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
         h('div',{className:'pt-side-label'},'WORKSPACE'),
         h('button',{type:'button',className:'pt-overview-link'+(tab==='dashboard'?' active':''),'aria-current':tab==='dashboard'?'page':undefined,onClick:()=>go('dashboard')},h('span',null,'⌂'),'Overview'),
         h('nav',{'aria-label':'Account sections'},...navGroups.map(group=>{const links=group.items.map(([id,label,count])=>h('button',{key:id,type:'button',className:tab===id?'active':'','aria-current':tab===id?'page':undefined,onClick:()=>go(id)},label,count?h('i',null,count):null));const expanded=expandedGroup===group.id;return h('section',{key:group.id,className:'pt-nav-group'},h('button',{type:'button',className:'pt-nav-group-trigger'+(group.items.some(([id])=>tab===id)?' group-active':''),'aria-expanded':expanded,onClick:()=>setExpandedGroup(expanded?'':group.id)},h('span',{className:'pt-nav-group-icon'},group.icon),h('b',null,group.label),h('span',{className:'pt-nav-chevron','aria-hidden':true},expanded?'−':'+')),expanded&&h('div',{className:'pt-subnav'},...links))})),
-        h('div',{className:'pt-side-bottom'},h('span',{className:'pt-online-dot'}),'Connected workspace'),
-        h('button',{type:'button',className:'pt-side-account'+(tab==='profile'?' active':''),'aria-current':tab==='profile'?'page':undefined,'aria-label':'Open My account',onClick:()=>go('profile')},
-          h('span',{className:'pt-profile-avatar'},initial(customer.name)),
-          h('span',{className:'pt-profile-copy'},h('b',null,'My account'),h('small',null,customer.name+' · '+customer.email)))),
+        h('div',{className:'pt-side-bottom'},h('span',{className:'pt-online-dot'}),'Connected workspace')),
       h('div',{className:'pt-main'},h('nav',{className:'pt-breadcrumb','aria-label':'Breadcrumb'},tab==='dashboard'?h('strong',{'aria-current':'page'},'Overview'):h(React.Fragment,null,h('button',{type:'button',onClick:()=>go('dashboard')},'Overview'),h('span',{ariaHidden:true},'/'),h('strong',{'aria-current':'page'},currentLabel))),content)));
 }
