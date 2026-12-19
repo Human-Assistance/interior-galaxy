@@ -413,3 +413,12 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .invoice-settings .form-grid input{width:100%}
 .invoice-settings .sub{margin-top:12px}
 @media print{.terms{margin-top:28px;padding:13px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd;line-height:1.6}.signature{margin:34px 0 0 auto;width:240px;text-align:center;border-top:1px solid #999;padding-top:9px;line-height:1.5;min-height:105px}.foot{clear:both}}
+
+/* Billing reports, payment assets and goods returns */
+.invoice-asset-preview{display:block;max-width:180px;max-height:100px;object-fit:contain;margin:9px 0;padding:7px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.invoice-settings input[type=file]{max-width:100%;font-size:11px}
+.report-tools,.return-invoice-panel{margin:22px 0}
+.report-tools .form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.return-invoice-panel form{display:grid;gap:15px}
+.return-invoice-panel .primary{justify-self:start}
+@media(max-width:600px){.report-tools .form-actions button{flex:1 1 100%}.invoice-asset-preview{max-width:140px}}
