@@ -336,16 +336,25 @@ app.use((err,_req,res,_next) => {
   res.status(500).json({error:'Server error'});
 });
 async function bootstrapAdmin() {
-  const existing = await prisma.admin.count();
-  if (existing > 0) {
-    console.log('Admin bootstrap skipped: an admin account already exists.');
-    return;
-  }
   const name = process.env.ADMIN_NAME?.trim();
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!name || !email || !password || password.length < 12) {
     console.warn('Admin bootstrap skipped: set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters).');
+    return;
+  }
+  const existing = await prisma.admin.findFirst({ orderBy: { createdAt: 'asc' } });
+  if (process.env.ADMIN_SYNC_ON_START === 'true' && existing) {
+    const passwordHash = await bcrypt.hash(password, 12);
+    await prisma.admin.update({
+      where: { id: existing.id },
+      data: { name, email, passwordHash }
+    });
+    console.log('Administrator credentials synchronized from Render environment:', email);
+    return;
+  }
+  if (existing) {
+    console.log('Admin bootstrap skipped: an admin account already exists.');
     return;
   }
   const passwordHash = await bcrypt.hash(password, 12);
