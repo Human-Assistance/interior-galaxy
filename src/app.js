@@ -35,11 +35,19 @@ function App(){
  const logout=()=>{storage.removeItem('ig_customer_token');setToken('');setCustomer(null);setQuotes([])};const deleteQuote=async id=>{if(!confirm('Delete this quotation request from your account?'))return;try{await api('/api/customer/quotations/'+id,{method:'DELETE'},token);setQuotes(old=>old.filter(q=>q.id!==id));setNotice('Quotation request deleted.')}catch(e){setNotice(e.message)}};
  const links=[['Home','/'],['Products','/products.html'],['Catalogue','https://human-assistance.github.io/catalogue/'],['Past Projects','/projects.html'],['Services','/services.html'],['About','/about.html'],['Contact Us','/contact.html']];
  const linkHref=p=>p.startsWith('http')?p:url(p);
- const accountLabel=customer?.name||(adminToken?'Administrator':'Login');
- const accountInitial='U';
+ const accountInitial=customer?.name?String(customer.name).trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase():'U';
  const accountMenu=h('div',{className:'header-account-menu'},
-   h('a',{className:'header-account-trigger',href:url('/account.html')},
-     h('span',{className:'header-account-label'},h('b',null,customer?'My Account':'Login'))));
+   customer?h(React.Fragment,null,
+     h('button',{type:'button',className:'header-account-trigger header-account-profile','aria-expanded':accountMenuOpen,onClick:()=>setAccountMenuOpen(open=>!open)},
+       h('span',{className:'header-account-avatar'},accountInitial),
+       h('span',{className:'header-account-label'},h('b',null,customer.name||'Customer'),h('small',null,customer.email||'')),
+       h('span',{className:'header-account-chevron'},'⌄')),
+     accountMenuOpen&&h('div',{className:'header-account-popover'},
+       h('div',{className:'header-account-popover-head'},h('b',null,customer.name||'Customer'),h('small',null,customer.email||''),h('span',null,'Customer account')),
+       h('a',{href:url('/account.html'),onClick:()=>setAccountMenuOpen(false)},'My Account'),
+       h('button',{type:'button',className:'header-account-logout',onClick:()=>{setAccountMenuOpen(false);logout()}},'Logout')))
+     :h('a',{className:'header-account-trigger',href:url('/account.html')},
+       h('span',{className:'header-account-label'},h('b',null,'Login'))));
  const nav=h(React.Fragment,null,h('header',{className:'site-header'},h('a',{className:'brand',href:url('/')},h('img',{src:url('/logo.jpeg'),alt:'Interior Galaxy'}),h('span',null,h('b',null,'INTERIOR GALAXY'),h('small',null,'ARCHITECTURE · INTERIOR · LANDSCAPE · EXTERIOR'))),h('nav',null,...links.map(([n,p])=>h('a',{key:p,href:linkHref(p),className:path===p?'active':''},n))),h('div',{className:'header-actions'},h(Language),h('div',{className:'theme-switcher','aria-label':'Choose colour theme'},...['auto','light','dark'].map(mode=>h('button',{type:'button',className:theme===mode?'active':'',onClick:()=>chooseTheme(mode),title:mode+' theme'},mode==='auto'?'Auto':mode==='light'?'Light':'Dark'))),accountMenu)));
  const footer=h('footer',{className:'site-footer'},h('div',null,h('a',{className:'footer-brand',href:url('/')},'INTERIOR GALAXY'),h('p',null,'Dream made into reality.'),h('p',null,'Spaces designed around the way you live.')),h('div',null,h('b',null,'EXPLORE'),...links.slice(1).map(([n,p])=>h('a',{key:p,href:linkHref(p)},n))),h('div',null,h('b',null,'CONTACT'),h('a',{href:'tel:+918134954756'},'+91 81349 54756'),h('a',{href:'mailto:vassistances@gmail.com'},'vassistances@gmail.com'),h('a',{href:MAP,target:'_blank'},'Visit our store ↗'),h('a',{href:wa('Hello Interior Galaxy') ,target:'_blank'},'Chat on WhatsApp ↗')),h('div',{className:'copyright'},'© '+new Date().getFullYear()+' Interior Galaxy. All rights reserved.'));
  const productCard=p=>h('article',{className:'product-card',key:p.id},h('button',{className:'product-image',onClick:()=>setSelected(p)},p.imageUrl?h('img',{src:p.imageUrl,alt:p.name,loading:'lazy'}):h('span',null,'INTERIOR GALAXY')),h('div',{className:'product-info'},h('small',null,p.category||'COLLECTION'),h('h3',null,p.name),h('p',null,p.description||'Selected for quality, finish and lasting appeal.'),h('div',{className:'product-bottom'},h('b',null,'Enquire for details'),h('button',{className:'text-action',onClick:()=>setSelected(p)},'View details ↗'))));
