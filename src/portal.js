@@ -125,8 +125,8 @@ function PasswordPanel({api,token}){
 
 /* ---------- Signed-in portal ---------- */
 export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,setCustomer,deleteQuote,CustomerInbox,CustomerQuoteCard}){
-  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'account':'overview');
-  useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('account')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
+  const [tab,setTab]=useState(()=>location.hash==='#profile'||location.hash==='#password'?'profile':'dashboard'),[openId,setOpenId]=useState(''),[expandedGroup,setExpandedGroup]=useState('requests');
+  useEffect(()=>{const sync=()=>{if(location.hash==='#profile'||location.hash==='#password'){setTab('profile');setExpandedGroup('requests')}};window.addEventListener('hashchange',sync);sync();return()=>window.removeEventListener('hashchange',sync)},[]);
   const sorted=[...quotes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const latest=sorted[0];
   const readMap=(()=>{try{return JSON.parse(storage.getItem('ig_inbox_read')||'{}')}catch{return {}}})();
@@ -139,8 +139,10 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const hour=new Date().getHours();
   const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const first=(customer.name||'there').split(' ')[0];
-  const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup(t==='dashboard'?'overview':t==='profile'?'account':'requests');window.scrollTo({top:0})};
-  const navGroups=[{id:'overview',label:'Overview',icon:'⌂',items:[['dashboard','Dashboard']]},{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]},{id:'account',label:'Account settings',icon:'⚙',items:[['profile','Profile & security']]}];
+  const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup('requests');window.scrollTo({top:0})};
+  const navGroups=[{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]}];
+  const currentLabel=tab==='dashboard'?'Dashboard':tab==='quotations'?'Quotations':tab==='messages'?'Messages':'Profile & security';
+  const breadcrumbGroup=tab==='profile'?'Account settings':tab==='dashboard'?'':'My requests';
 
   const dashboard=h('div',{className:'pt-stack'},
     h('header',{className:'pt-head'},h('h1',null,greeting+', '+first),h('p',{className:'pt-sub'},quotes.length?'Here is where your requests stand.':'Request a quotation and our team will reply here.')),
