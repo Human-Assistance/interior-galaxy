@@ -309,3 +309,27 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .announcement-admin-panel .announcement-preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface,rgba(160,130,80,.08))}.announcement-preview small{font-size:9px;letter-spacing:1.5px;font-weight:800;color:var(--gold)}.announcement-preview b{font-size:10px;letter-spacing:1px;color:var(--gold)}.announcement-preview span{flex:1;min-width:180px}.announcement-preview a{font-size:11px;font-weight:700;color:var(--gold)}.announcement-admin-panel .form-actions{display:flex;gap:10px;flex-wrap:wrap}.announcement-admin-panel .status-pill{font-size:10px;letter-spacing:1px;padding:6px 10px;border:1px solid var(--line);border-radius:30px}.announcement-admin-panel .status-live{color:#26865a;border-color:#26865a}
 
 .announcement-preview-image{max-width:220px;max-height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}
+
+
+/* Customer-portal inspired admin sign-in */
+.customer-login-layout{min-height:calc(100vh - 48px);display:grid;grid-template-columns:minmax(280px,1fr) minmax(340px,480px);align-items:center;gap:clamp(28px,7vw,100px);width:min(1120px,100%);margin:0 auto;padding:48px 24px}
+.login-brand-panel{position:relative;min-height:470px;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,62px);overflow:hidden;border:1px solid rgba(201,166,107,.22);border-radius:22px;background:linear-gradient(135deg,rgba(34,29,21,.97),rgba(13,14,15,.96)),url('/interior-galaxy/logo.jpeg') center/cover}
+.login-brand-panel:after{content:"";position:absolute;width:300px;height:300px;border:1px solid rgba(201,166,107,.14);border-radius:50%;right:-110px;bottom:-130px;box-shadow:0 0 0 35px rgba(201,166,107,.025),0 0 0 70px rgba(201,166,107,.02)}
+.login-brand-logo{width:72px;height:72px;object-fit:contain;margin-bottom:34px}
+.login-brand-panel .eyebrow{margin:0 0 14px;letter-spacing:2.4px}
+.login-brand-panel h1{font:500 clamp(38px,5vw,64px)/1.12 'Playfair Display',Georgia,serif;margin:0;letter-spacing:-.8px}
+.login-brand-panel h1 i{color:var(--gold);font-weight:500}
+.login-brand-panel>p{max-width:440px;color:var(--muted);font-size:14px;line-height:1.9;margin:22px 0 0}
+.login-brand-foot{margin-top:48px;color:var(--gold);font-size:10px;letter-spacing:2.5px}
+.login-panel{display:grid;place-items:center}
+.customer-login-layout .login-card{width:100%;max-width:440px;padding:clamp(24px,4vw,38px);border:1px solid rgba(201,166,107,.25);border-radius:20px;background:linear-gradient(145deg,rgba(26,27,28,.98),rgba(16,17,18,.98));box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.customer-login-layout .login-card h2{font-size:34px;margin:12px 0 5px}
+.customer-login-layout .login-card>p{color:var(--muted);line-height:1.7}
+.customer-login-layout .login-card form{gap:18px}
+.customer-login-layout .login-card label{font-size:11px;letter-spacing:.3px}
+.customer-login-layout .login-card input{width:100%;padding:13px 14px;border-radius:9px;background:#101112;border-color:rgba(201,166,107,.25)}
+.customer-login-layout .login-card input:focus{outline:2px solid rgba(201,166,107,.24);border-color:var(--gold)}
+.customer-login-layout .login-card .primary{width:100%;padding:14px;border-radius:9px;letter-spacing:.3px}
+.customer-login-layout .login-theme-row{margin-bottom:28px}
+@media(max-width:760px){.customer-login-layout{grid-template-columns:1fr;gap:18px;padding:20px 12px;min-height:auto}.login-brand-panel{min-height:280px;padding:28px}.login-brand-logo{width:54px;height:54px;margin-bottom:20px}.login-brand-panel h1{font-size:40px}.login-brand-foot{margin-top:24px}.login-panel{width:100%}}
+@media(max-width:420px){.customer-login-layout .login-card{padding:22px 18px}.customer-login-layout .login-theme-row{align-items:flex-start;flex-direction:column;gap:10px}}
