@@ -1,5 +1,5 @@
 import React from 'react';
-const {useState}=React;
+const {useState,useEffect}=React;
 const h=React.createElement;
 
 const STATUS={RECEIVED:'Received',REVIEWING:'In review',QUOTED:'Quotation ready',ACCEPTED:'Accepted',DECLINED:'Declined'};
