@@ -1091,3 +1091,23 @@ button,input,select,textarea{max-width:100%}
 .header-login-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid var(--gold);border-radius:2px;color:var(--gold2);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;transition:all .22s ease}
 .header-login-link:hover{background:var(--gold);color:#111;transform:translateY(-1px)}
 @media(max-width:560px){.ig-language-control{width:54px!important;flex-basis:54px!important}.header-login-link{padding:8px 9px;font-size:9px}}
+
+
+/* INTERIOR GALAXY — canonical shared public header.
+   Keep this block identical in the Homepage and Catalogue stylesheets. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.site-header{font-family:'Inter',Arial,sans-serif!important}
+.site-header .brand{display:flex!important;align-items:center!important;gap:12px!important;min-width:225px}
+.site-header .brand-logo{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#fff}
+.site-header .brand-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.site-header .brand>span:last-child b{display:block;font-family:'Inter',Arial,sans-serif!important;font-size:16px!important;font-weight:800!important;letter-spacing:2px!important;line-height:1.25}
+.site-header .brand>span:last-child small{display:block;font-family:'Inter',Arial,sans-serif!important;font-size:8px!important;font-weight:600!important;letter-spacing:1px!important}
+.site-header .site-nav a,.site-header nav a{font-family:'Inter',Arial,sans-serif!important;font-size:10px!important;font-weight:700!important;letter-spacing:.8px!important}
+.site-header .site-nav a:after,.site-header nav a:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:#c9a66b;transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.site-header .site-nav a:hover:after,.site-header .site-nav a.active:after,.site-header nav a:hover:after,.site-header nav a.active:after{transform:scaleX(1)}
+.site-header .header-account-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;padding:8px 17px!important;border:1px solid #fff!important;border-radius:999px!important;background:#fff!important;color:#111!important;text-decoration:none!important;font-family:'Inter',Arial,sans-serif!important;font-size:12px!important;font-weight:800!important;box-shadow:none!important}
+.site-header .header-account-trigger .header-account-label b{color:#111!important;font-family:'Inter',Arial,sans-serif!important;font-size:12px!important;font-weight:800!important}
+.site-header .header-account-trigger:hover{background:#c9a66b!important;border-color:#c9a66b!important;color:#111!important;transform:translateY(-1px)}
+.site-header .header-account-trigger:focus-visible,.site-header .site-nav a:focus-visible,.site-header nav a:focus-visible{outline:2px solid #e0c18b;outline-offset:3px}
+@media(max-width:900px){.site-header .brand{min-width:0}.site-header .brand-logo{width:40px;height:40px;flex-basis:40px}}
+@media(max-width:560px){.site-header .brand{gap:8px}.site-header .brand-logo{width:36px;height:36px;flex-basis:36px}.site-header .brand>span:last-child b{font-size:13px!important}.site-header .brand>span:last-child small{font-size:6px!important}}
