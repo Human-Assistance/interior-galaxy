@@ -1080,3 +1080,14 @@ button,input,select,textarea{max-width:100%}
 .product-search-wrap>span{font-size:24px;color:var(--muted,#777)}
 .product-search{width:100%;min-width:0;padding:15px 0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:13px}
 .product-search-wrap:focus-within{border-color:var(--accent,#b99a58);box-shadow:0 0 0 3px rgba(185,154,88,.12)}
+
+/* Consistent live translation control and shared click feedback */
+.ig-language-control{width:58px!important;flex:0 0 58px!important;gap:5px}
+.ig-language-code{display:inline-flex!important;align-items:center;font-size:10px;letter-spacing:.05em}
+.ig-language-select{z-index:3}
+.site-header nav a,.site-header .button,.site-header button,.button,.text-action,.pathway-card,.inspiration-card,.service-tile,.product-card,.catalogue-card,.project-card{transition:color .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease,opacity .22s ease}
+.site-header nav a:active,.button:active,.service-tile:active,.pathway-card:active,.product-card:active{transform:translateY(1px) scale(.99)}
+.site-header nav a:focus-visible,.button:focus-visible,.site-header button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.header-login-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid var(--gold);border-radius:2px;color:var(--gold2);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;transition:all .22s ease}
+.header-login-link:hover{background:var(--gold);color:#111;transform:translateY(-1px)}
+@media(max-width:560px){.ig-language-control{width:54px!important;flex-basis:54px!important}.header-login-link{padding:8px 9px;font-size:9px}}
