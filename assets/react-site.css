@@ -1053,3 +1053,24 @@ button,input,select,textarea{max-width:100%}
  .ig-language-code{font-size:9px}
  .site-header>.mobile-nav-toggle{width:36px;height:36px;flex-basis:36px}
 }
+
+/* Homepage inspiration carousel */
+.visual-carousel-section{padding:clamp(48px,6vw,88px) 0;overflow:hidden;background:var(--surface,#f5f2ec)}
+.visual-carousel-heading{max-width:1200px;margin:0 auto 26px;padding:0 clamp(20px,6vw,80px)}
+.visual-carousel-heading>small,.visual-carousel-copy>small{letter-spacing:.16em;font-size:10px;font-weight:800;color:var(--accent,#b99a58)}
+.visual-carousel-heading h2{font-family:Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:500;margin:10px 0}
+.visual-carousel-heading p{max-width:560px;color:var(--muted,#777);line-height:1.7}
+.visual-carousel-window{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.visual-carousel-track{display:flex;width:200%;animation:ig-carousel-move 42s linear infinite}
+.visual-carousel-window:hover .visual-carousel-track,.visual-carousel-window:focus-within .visual-carousel-track{animation-play-state:paused}
+.visual-carousel-card{position:relative;display:block;flex:0 0 16.6666667%;height:clamp(260px,35vw,440px);overflow:hidden;color:#fff;text-decoration:none}
+.visual-carousel-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.visual-carousel-card:hover img{transform:scale(1.06)}
+.visual-carousel-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.04) 72%)}
+.visual-carousel-copy{position:absolute;left:clamp(18px,3vw,42px);right:24px;bottom:clamp(20px,3vw,38px);display:grid;gap:10px}
+.visual-carousel-copy strong{font:500 clamp(23px,2.5vw,36px)/1.1 Georgia,serif}
+.visual-carousel-copy>span{font-size:13px;line-height:1.55;max-width:340px;color:rgba(255,255,255,.86)}
+.visual-carousel-copy b{font-size:11px;letter-spacing:.04em;margin-top:4px}
+@keyframes ig-carousel-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:760px){.visual-carousel-track{width:360%;animation-duration:36s}.visual-carousel-card{flex-basis:16.6666667%;height:310px}.visual-carousel-copy strong{font-size:25px}.visual-carousel-copy>span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.visual-carousel-track{animation:none;width:100%}.visual-carousel-card{flex-basis:33.333%}}
