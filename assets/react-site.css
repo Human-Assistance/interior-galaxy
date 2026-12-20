@@ -1111,3 +1111,19 @@ button,input,select,textarea{max-width:100%}
 .site-header .header-account-trigger:focus-visible,.site-header .site-nav a:focus-visible,.site-header nav a:focus-visible{outline:2px solid #e0c18b;outline-offset:3px}
 @media(max-width:900px){.site-header .brand{min-width:0}.site-header .brand-logo{width:40px;height:40px;flex-basis:40px}}
 @media(max-width:560px){.site-header .brand{gap:8px}.site-header .brand-logo{width:36px;height:36px;flex-basis:36px}.site-header .brand>span:last-child b{font-size:13px!important}.site-header .brand>span:last-child small{font-size:6px!important}}
+
+
+/* Shared public typography system — all Interior Galaxy public pages. */
+#root,#root *:not(svg):not(svg *){
+  font-family:Inter,Arial,sans-serif!important;
+}
+#root{font-size:15px;font-weight:500;line-height:1.65}
+#root h1{font-size:clamp(36px,5vw,64px)!important;font-weight:800!important;line-height:1.08!important;letter-spacing:-.035em}
+#root h2{font-size:clamp(28px,3.5vw,42px)!important;font-weight:800!important;line-height:1.15!important;letter-spacing:-.025em}
+#root h3{font-size:clamp(19px,2vw,24px)!important;font-weight:700!important;line-height:1.25!important}
+#root h4,#root strong,#root b{font-weight:700!important}
+#root p,#root li,#root label,#root small{font-weight:500}
+#root button,#root input,#root select,#root textarea{font-family:Inter,Arial,sans-serif!important;font-weight:600}
+#root .site-header>.site-nav a{font-weight:700!important}
+#root .site-header .brand>span:last-child b{font-weight:800!important}
+#root .site-header .header-account-trigger{font-weight:800!important}
