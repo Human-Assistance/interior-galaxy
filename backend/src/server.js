@@ -166,6 +166,8 @@ app.get('/api/projects', asyncRoute(async (_req,res) => {
 
 
 // Public catalogue directory (each item opens its Google Drive catalogue)
+app.get('/api/banners',asyncRoute(async(_req,res)=>{const slides=await prisma.bannerSlide.findMany({where:{active:true},orderBy:[{sortOrder:'asc'},{createdAt:'asc'}]});res.json({slides:slides.map(({imageDataUrl,...slide})=>({...slide,imageUrl:imageDataUrl}))});}));
+
 app.get('/api/catalogues', asyncRoute(async (_req,res) => {
   const catalogues = await prisma.catalogue.findMany({ where:{ active:true }, orderBy:{ category:'asc' } });
   res.json({ catalogues });
@@ -173,7 +175,13 @@ app.get('/api/catalogues', asyncRoute(async (_req,res) => {
  
 // Admin-only operations
 app.use('/api/admin', auth);
+const bannerSchema=z.object({headline:z.string().trim().min(2).max(100),subtitle:z.string().trim().max(220).default(''),buttonText:z.string().trim().max(40).default('Explore Catalogue'),buttonLink:z.string().trim().max(500).refine(v=>!v||(v.startsWith('/')&&!v.startsWith('//'))||/^https:\/\//i.test(v),'Use a site path or HTTPS link').default('/catalogue.html'),imageDataUrl:z.string().max(6_500_000).regex(/^data:image\/(jpeg|png|webp);base64,/i,'Upload a JPG, PNG or WebP image').optional().or(z.literal('')),active:z.boolean().default(true),sortOrder:z.number().int().min(0).max(1000).default(0)});
 const announcementSchema=z.object({enabled:z.boolean(),type:z.enum(['OFFER','NEW_ARRIVAL','NOTICE']),message:z.string().trim().max(240),linkText:z.string().trim().max(40).default(''),linkUrl:z.string().trim().max(500).refine(v=>!v||(v.startsWith('/')&&!v.startsWith('//'))||/^https:\/\//i.test(v),'Use a site path or HTTPS link').default(''),imageUrl:z.string().trim().max(1000).refine(v=>!v||/^https:\/\//i.test(v),'Use a public HTTPS image URL').default(''),imageAlt:z.string().trim().max(120).default('')});
+app.get('/api/admin/banners',asyncRoute(async(_req,res)=>res.json({slides:await prisma.bannerSlide.findMany({orderBy:[{sortOrder:'asc'},{createdAt:'asc'}]})})));
+app.post('/api/admin/banners',asyncRoute(async(req,res)=>{const p=bannerSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Add a headline and upload a JPG, PNG or WebP banner image.'});if(!p.data.imageDataUrl)return res.status(400).json({error:'Choose a banner image before saving.'});const slide=await prisma.bannerSlide.create({data:{id:randomUUID(),...p.data}});res.status(201).json({slide});}));
+app.patch('/api/admin/banners/:id',asyncRoute(async(req,res)=>{const p=bannerSchema.partial().safeParse(req.body);if(!p.success)return res.status(400).json({error:'Check the banner fields and image.'});const slide=await prisma.bannerSlide.update({where:{id:idSchema.parse(req.params.id)},data:p.data});res.json({slide});}));
+app.put('/api/admin/banners/reorder',asyncRoute(async(req,res)=>{const p=z.object({ids:z.array(z.string().min(1)).min(1).max(30)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Choose a valid slide order.'});await prisma.$transaction(p.data.ids.map((id,index)=>prisma.bannerSlide.update({where:{id},data:{sortOrder:index}})));res.json({ok:true});}));
+app.delete('/api/admin/banners/:id',asyncRoute(async(req,res)=>{const slide=await prisma.bannerSlide.delete({where:{id:idSchema.parse(req.params.id)}});res.json({deleted:true,id:slide.id});}));
 app.get('/api/admin/announcement',asyncRoute(async(_req,res)=>{const announcement=await prisma.websiteAnnouncement.findUnique({where:{id:'main'}});res.json({announcement:announcement||{id:'main',enabled:false,type:'OFFER',message:'',linkText:'',linkUrl:''}});}));
 app.put('/api/admin/announcement',asyncRoute(async(req,res)=>{const p=announcementSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Check the announcement fields and link.'});const announcement=await prisma.websiteAnnouncement.upsert({where:{id:'main'},create:{id:'main',...p.data},update:p.data});res.json({announcement});}));
 app.get('/api/admin/system-logs',asyncRoute(async(_req,res)=>{const logs=await prisma.systemLog.findMany({orderBy:{createdAt:'desc'},take:100});res.json({logs});}));
