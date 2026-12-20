@@ -870,3 +870,114 @@ input:focus,select:focus,textarea:focus{outline:none!important;box-shadow:0 0 0 
  .journey-step h3{margin-top:12px}
  .design-journey-section{padding:58px 20px}
 }
+
+
+/* Responsive refinement pass — desktop, tablet and mobile */
+:root{font-synthesis:none}
+html{scroll-padding-top:96px}
+body{overflow-x:hidden}
+img,video,iframe{max-width:100%}
+button,input,select,textarea{max-width:100%}
+.site-header{padding-inline:clamp(18px,4vw,72px);gap:clamp(12px,1.8vw,26px)}
+.site-header>.brand{flex:0 1 245px}
+.site-header>.site-nav{flex:1 1 auto;min-width:0;gap:clamp(8px,1vw,18px)}
+.site-header>.header-actions{flex:0 0 auto;gap:clamp(6px,1vw,14px)}
+.site-header nav a,.site-header .site-nav a,.account-link{font-size:clamp(9px,.72vw,11px)}
+.content-section{padding-inline:clamp(22px,7vw,112px)}
+.page-hero{padding-inline:clamp(24px,8vw,128px)}
+.page-content{width:100%;max-width:1500px;margin-inline:auto;padding-inline:clamp(22px,7vw,112px)}
+.hero-modern{padding-inline:clamp(24px,9vw,144px)}
+.service-grid,.product-grid,.project-grid,.catalogue-grid{min-width:0}
+.product-card,.project-card,.catalogue-card,.service-tile{min-width:0}
+.product-info h3,.project-card h2,.catalogue-card h2{overflow-wrap:anywhere}
+.form-grid>*{min-width:0}
+.form-grid input,.form-grid select,.form-grid textarea,.contact-form input,.contact-form select,.contact-form textarea{min-width:0}
+.quote-layout,.about-layout,.contact-layout{min-width:0}
+.site-footer{padding-inline:clamp(22px,7vw,112px)}
+.mobile-nav-toggle{display:none}
+@media(min-width:1201px){
+ .site-header{min-height:78px}
+ .site-header>.site-nav{flex-wrap:nowrap}
+ .hero-modern{min-height:min(760px,calc(100svh - 78px))}
+ .content-section{padding-block:clamp(76px,6vw,104px)}
+ .product-grid{gap:clamp(16px,1.6vw,26px)}
+}
+@media(min-width:901px) and (max-width:1200px){
+ .site-header{flex-wrap:wrap;padding-block:12px}
+ .site-header>.brand{flex:1 1 220px}
+ .site-header>.header-actions{margin-left:auto}
+ .site-header>.mobile-nav-toggle{display:none}
+ .site-header>.site-nav{order:3;flex:1 1 100%;justify-content:center;padding-top:8px;border-top:1px solid var(--line)}
+ .hero-modern{min-height:600px;padding-inline:7vw}
+ .content-section{padding-inline:5vw}
+ .page-hero{padding-inline:6vw}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product-grid,.project-grid,.catalogue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dark-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .about-layout,.contact-layout{gap:32px}
+}
+@media(min-width:561px) and (max-width:900px){
+ .site-header{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px 4vw}
+ .site-header>.brand{flex:1 1 auto;min-width:0}
+ .mobile-nav-toggle{display:inline-flex;order:2;flex:0 0 40px}
+ .site-header>.header-actions{order:3;margin-left:auto;gap:7px}
+ .site-header>.site-nav{display:none;order:4;flex:0 0 100%;width:100%;padding:10px 2px 5px;border-top:1px solid var(--line);align-items:stretch;flex-direction:column;gap:2px}
+ .site-header>.site-nav.mobile-open{display:flex}
+ .site-header>.site-nav a{display:block;padding:11px 12px;border-radius:6px;font-size:11px}
+ .hero-modern{min-height:560px;padding:76px 6vw}
+ .hero-copy{max-width:620px}
+ .hero-copy h1{font-size:clamp(44px,7vw,66px)}
+ .content-section{padding:64px 5vw}
+ .page-hero{padding:76px 6vw 64px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product-grid,.project-grid,.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .dark-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dark-section .product-image{height:150px}
+ .about-layout,.contact-layout,.quote-layout{grid-template-columns:1fr 1fr;gap:22px}
+ .site-footer{grid-template-columns:1.5fr 1fr 1fr;gap:22px;padding:44px 5vw 22px}
+ .journey-steps{gap:10px}
+ .journey-step{padding:20px 16px}
+}
+@media(max-width:560px){
+ .site-header{padding:9px 12px}
+ .site-header>.brand{max-width:calc(100% - 48px)}
+ .site-header>.brand small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .site-header>.header-actions{max-width:100%;gap:4px}
+ .theme-switcher button{padding:5px 5px;font-size:8px}
+ .ig-language-select{min-width:68px;max-width:82px}
+ .hero-modern{min-height:500px;padding:62px 20px 54px}
+ .hero-copy h1{font-size:clamp(38px,10vw,52px)}
+ .hero-copy p{font-size:14px;line-height:1.75}
+ .hero-buttons{gap:8px}
+ .hero-buttons .button,.quote-banner .button{padding:11px 13px;font-size:10px}
+ .content-section{padding:52px 18px}
+ .page-hero{padding:62px 20px 50px}
+ .page-content{padding:48px 18px}
+ .page-content h1{font-size:clamp(34px,9vw,43px)}
+ .section-heading{gap:12px}
+ .service-grid,.expanded,.product-grid,.project-grid,.catalogue-grid,.about-layout,.contact-layout,.account-grid,.quote-layout{grid-template-columns:minmax(0,1fr)}
+ .dark-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dark-section .product-image{height:clamp(112px,34vw,155px)}
+ .dark-section .product-info{padding:10px}
+ .dark-section .product-info h3{font-size:15px}
+ .dark-section .product-info p{font-size:10px;line-height:1.5}
+ .project-card img,.catalogue-card img{height:190px}
+ .about-layout,.contact-layout{gap:24px}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-grid .full{grid-column:1}
+ .quote-line-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .quote-line-item label,.quote-line-item input{min-width:0}
+ .site-footer{grid-template-columns:1fr 1fr;gap:24px 16px;padding:38px 20px 20px}
+ .site-footer>div:first-child{grid-column:1/-1}
+ .copyright{grid-column:1/-1}
+ .inbox-heading{align-items:flex-start}
+ .customer-quote-line{overflow-wrap:anywhere}
+ .overlay{padding:10px}
+ .product-dialog{padding:24px 18px}
+}
+@media(hover:none){
+ .pathway-card:hover,.inspiration-card:hover,.product-card:hover,.service-tile:hover,.catalogue-card:hover,.project-card:hover{transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-modern,.page-hero,.arrivals-showcase,.pathway-card,.inspiration-card,.product-card,.service-tile,.catalogue-card,.project-card{animation:none!important}
+}
