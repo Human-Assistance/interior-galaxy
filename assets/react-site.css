@@ -1218,3 +1218,20 @@ button,input,select,textarea{max-width:100%}
 #root .ig-hero-dots button.active{width:25px;background:#D4AF37}
 @media(max-width:760px){#root .ig-hero-slider{width:calc(100% - 24px);margin:14px auto 20px}#root .ig-hero-slide{grid-template-columns:1fr;gap:4px;min-height:0;padding:30px 25px 48px;text-align:center}#root .ig-hero-copy{max-width:none}#root .ig-hero-kicker{font-size:9px;margin-bottom:12px}#root .ig-hero-copy h1{font-size:clamp(27px,7vw,40px)!important}#root .ig-hero-copy p{margin:0 auto 17px;font-size:13px}#root .ig-hero-visual{height:170px;margin-top:10px}#root .ig-hero-arrow{width:34px;height:34px;font-size:24px;opacity:1}#root .ig-hero-prev{left:7px}#root .ig-hero-next{right:7px}#root .ig-hero-dots{bottom:13px}}
 @media(prefers-reduced-motion:reduce){#root .ig-hero-track{transition:none}}
+
+/* Homepage-only animated announcement ribbon: immediately below navigation */
+#root .ig-global-announcement,#root .ig-home-offers{position:relative;display:block;min-height:48px;overflow:hidden;padding:0 12px!important;border:0;border-bottom:1px solid #D4AF37;background:linear-gradient(105deg,#17120b 0%,#3a2a12 28%,#20180d 55%,#493518 78%,#17120b 100%);color:#fff;text-align:left}
+#root .ig-global-announcement:after,#root .ig-home-offers:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff1 50%,transparent 65%);transform:translateX(-100%);animation:ig-announcement-shine 5s ease-in-out infinite}
+#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{position:relative;z-index:1;display:flex;width:max-content;min-height:48px;align-items:center;justify-content:flex-start;gap:18px;padding:0 12px;white-space:nowrap;animation:ig-announcement-travel 22s linear infinite;will-change:transform}
+#root .ig-global-announcement:hover .ig-announcement-marquee,#root .ig-home-offers:hover .ig-announcement-marquee{animation-play-state:paused}
+#root .ig-global-announcement-label,#root .ig-home-offers .offers-ribbon-label{width:auto!important;flex:0 0 auto;color:#f5d783!important;font-size:10px;font-weight:900;letter-spacing:2px;text-align:left;text-shadow:0 0 12px #d4af3780}
+#root .ig-global-announcement strong,#root .ig-home-offers .announcement-message{flex:0 0 auto;color:#fff!important;font-size:13px;font-weight:700;letter-spacing:.35px}
+#root .ig-global-announcement a,#root .ig-home-offers a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:30px;padding:0 13px;border:1px solid #D4AF37;border-radius:30px;background:#D4AF371a;color:#ffe6a0!important;font-size:11px;font-weight:800;text-decoration:none;transition:background .2s,box-shadow .2s}
+#root .ig-global-announcement a:hover,#root .ig-home-offers a:hover{background:#D4AF37;color:#121212!important;box-shadow:0 0 18px #D4AF3766}
+#root .ig-announcement-sparkle{color:#D4AF37;font-size:18px;filter:drop-shadow(0 0 5px #D4AF37)}
+#root .ig-home-offers .announcement-image{max-width:110px;max-height:34px;flex:0 0 auto}
+#root .ig-home-offers{justify-content:flex-start;flex-wrap:nowrap;gap:0}
+@keyframes ig-announcement-travel{0%{transform:translateX(-100%)}100%{transform:translateX(100vw)}}
+@keyframes ig-announcement-shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media(max-width:650px){#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{gap:13px;animation-duration:17s}#root .ig-global-announcement,#root .ig-home-offers{min-height:44px}#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{min-height:44px}#root .ig-global-announcement strong,#root .ig-home-offers .announcement-message{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee,#root .ig-global-announcement:after,#root .ig-home-offers:after{animation:none}#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{width:100%;justify-content:center;white-space:normal;flex-wrap:wrap}}
