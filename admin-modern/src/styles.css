@@ -422,3 +422,6 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .return-invoice-panel form{display:grid;gap:15px}
 .return-invoice-panel .primary{justify-self:start}
 @media(max-width:600px){.report-tools .form-actions button{flex:1 1 100%}.invoice-asset-preview{max-width:140px}}
+
+/* Homepage hero banner manager */
+.banner-admin-panel .banner-image-preview{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px}.banner-image-preview img{width:min(360px,70%);height:120px;object-fit:cover;border-radius:8px}.banner-admin-list{margin-top:26px}.banner-admin-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.banner-admin-row>img{width:132px;height:78px;object-fit:cover;border-radius:9px;background:#222}.banner-admin-copy{flex:1;min-width:160px}.banner-admin-copy p{margin:5px 0;font-size:13px}.banner-admin-copy small{color:var(--muted);font-size:10px;letter-spacing:.7px}.banner-admin-actions{display:flex;gap:6px;flex-wrap:wrap}.banner-admin-actions button{min-height:34px}@media(max-width:700px){.banner-admin-row{align-items:flex-start;flex-wrap:wrap}.banner-admin-row>img{width:100%;height:140px}.banner-admin-copy{flex:1 1 100%}.banner-admin-actions{width:100%}}
