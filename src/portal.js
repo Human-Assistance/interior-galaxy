@@ -87,7 +87,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
             h('div',{className:'pt-action-grid'},
               card('customer','♙','Customer Login','View your requests, quotations and messages',()=>{setPortalType('customer');switchMode('login')}),card('customer-register','＋','Create Account','Register a new customer account',()=>{setPortalType('customer');switchMode('register')}))),
           h('button',{type:'button',className:'pt-track-link',onClick:()=>switchMode('track')},'Track an existing request →')),
-        mode==='login'&&h(React.Fragment,null,
+        (mode==='login'||mode==='register')&&h(React.Fragment,null,
           back,
           h('div',{className:'pt-login-eyebrow'},portalType==='authority'?'INTERIOR GALAXY · AUTHORITY PORTAL':'INTERIOR GALAXY · CUSTOMER PORTAL'),
           h('h2',null,portalType==='authority'?'Authority sign in':login?'Welcome back':'Create your account'),
