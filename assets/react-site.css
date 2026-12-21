@@ -1529,3 +1529,27 @@ button,input,select,textarea{max-width:100%}
 @media(max-width:600px){#root .project-image-lightbox{padding:18px}#root .project-image-lightbox img{max-width:96vw;max-height:84vh}}
 #root .project-detail-gallery .project-gallery-zoom-trigger{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--panel2)}
 #root .project-detail-gallery .project-gallery-zoom-trigger:hover img{transform:scale(1.04)}
+
+
+/* Past Projects: clear, mobile-friendly single-photo viewer. */
+#root .project-image-lightbox{position:fixed;z-index:100000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:clamp(14px,3vw,34px);background:rgba(8,9,10,.97);overscroll-behavior:contain;touch-action:pan-y}
+#root .project-image-lightbox>img{display:block;width:auto;height:auto;max-width:min(88vw,1200px);max-height:76vh;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px #0008;user-select:none;-webkit-user-drag:none}
+#root .project-image-viewer-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;width:min(100%,1000px);color:#fff;font-size:12px;letter-spacing:.08em}
+#root .project-image-viewer-toolbar span:first-child{color:#e6c78e;font-weight:800}
+#root .project-image-lightbox-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:2;width:44px;height:44px;border:1px solid #ffffff70;border-radius:50%;background:#17191be8;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+#root .project-image-viewer-arrow{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:48px;height:58px;border:1px solid #ffffff55;border-radius:12px;background:#17191bd9;color:#fff;font-size:38px;line-height:1;transform:translateY(-50%);cursor:pointer}
+#root .project-image-viewer-prev{left:max(12px,env(safe-area-inset-left))}
+#root .project-image-viewer-next{right:max(12px,env(safe-area-inset-right))}
+#root .project-image-viewer-arrow:disabled{opacity:.28;cursor:default}
+#root .project-drive-open-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 17px;border:1px solid #d8b879;border-radius:999px;color:#f3d69f;font-size:12px;font-weight:700}
+#root .project-image-viewer-hint{color:#c8c4bc;font-size:11px;text-align:center}
+@media(max-width:600px){
+ #root .project-image-lightbox{gap:12px;padding:calc(58px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
+ #root .project-image-lightbox>img{max-width:100%;max-height:66vh;border-radius:5px}
+ #root .project-image-viewer-toolbar{width:100%;padding:0 4px;font-size:10px}
+ #root .project-image-viewer-arrow{top:48%;width:38px;height:48px;font-size:30px;background:#101214e8}
+ #root .project-image-viewer-prev{left:6px}
+ #root .project-image-viewer-next{right:6px}
+ #root .project-drive-open-link{width:100%;max-width:320px}
+ #root .project-image-viewer-hint{max-width:300px;font-size:10px}
+}
