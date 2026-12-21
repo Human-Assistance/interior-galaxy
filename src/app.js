@@ -12,7 +12,7 @@ async function api(path,options={},token=''){const method=String(options.method|
 function reportClientError(level,message,details=''){try{fetch(API+'/api/client-errors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level,source:'CUSTOMER_SITE',message:String(message||'Unknown browser error').slice(0,600),details:String(details||'').slice(0,5000)})}).catch(()=>{})}catch{}}
 function Language(){
  const [language,setLanguage]=useState(()=>storage.getItem('ig_language')||'en');
- const labels={en:'EN',hi:'HI',bn:'BN',lus:'MIZ'};
+ const labels={en:'EN',hi:'HI',bn:'বাংলা',lus:'Mizo'};
  useEffect(()=>{
   const apply=()=>{const combo=document.querySelector('.goog-te-combo');if(!combo)return false;if(combo.value!==language){combo.value=language;combo.dispatchEvent(new Event('change',{bubbles:true}))}return true};
   const initialise=()=>{if(!window.google?.translate?.TranslateElement)return;if(!document.querySelector('.goog-te-combo'))new window.google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,hi,bn,lus',autoDisplay:false},'google_translate_element');setTimeout(apply,350)};
