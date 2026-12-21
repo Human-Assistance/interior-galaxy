@@ -81,7 +81,7 @@ app.get('/api/public/drive-folder-images',asyncRoute(async(req,res)=>{
   if(!apiKey)return res.status(503).json({error:'Google Drive folder import is not configured. Add GOOGLE_DRIVE_API_KEY to the backend environment.'});
   const files=[];let pageToken='';
   do{
-    const params=new URLSearchParams({q:"'"+folderId+"' in parents and trashed = false",key:apiKey,pageSize:'100',orderBy:'name',fields:'nextPageToken,files(id,name,mimeType)'});
+    const params=new URLSearchParams({q:"'"+folderId+"' in parents and trashed = false",key:apiKey,pageSize:'100',orderBy:'name',supportsAllDrives:'true',includeItemsFromAllDrives:'true',fields:'nextPageToken,files(id,name,mimeType)'});
     if(pageToken)params.set('pageToken',pageToken);
     const response=await fetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
     const data=await response.json().catch(()=>({}));
