@@ -1235,3 +1235,26 @@ button,input,select,textarea{max-width:100%}
 @keyframes ig-announcement-shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @media(max-width:650px){#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{gap:13px;animation-duration:17s}#root .ig-global-announcement,#root .ig-home-offers{min-height:44px}#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{min-height:44px}#root .ig-global-announcement strong,#root .ig-home-offers .announcement-message{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee,#root .ig-global-announcement:after,#root .ig-home-offers:after{animation:none}#root .ig-global-announcement .ig-announcement-marquee,#root .ig-home-offers .ig-announcement-marquee{width:100%;justify-content:center;white-space:normal;flex-wrap:wrap}}
+
+/* Full-image homepage hero: preserve the complete uploaded banner and keep its link on the image. */
+#root .ig-hero-slider{width:100%;max-width:none;margin:0 auto 22px;border-radius:0;box-shadow:none;background:#101010}
+#root .ig-hero-track{align-items:stretch}
+#root .ig-hero-slide{display:block;min-height:0;height:auto;padding:0;aspect-ratio:16/6;background:#101010}
+#root .ig-hero-image-link{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#101010}
+#root .ig-hero-image-link img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;filter:none;border-radius:0}
+#root .ig-hero-link{position:absolute;right:clamp(16px,5vw,64px);bottom:clamp(14px,3vw,34px);display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 22px;border:1px solid rgba(255,255,255,.72);border-radius:3px;background:rgba(15,15,15,.72);color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;backdrop-filter:blur(8px);transition:background .2s ease,color .2s ease}
+#root .ig-hero-image-link:hover .ig-hero-link{background:#D4AF37;color:#111;border-color:#D4AF37}
+#root .ig-hero-slider .ig-hero-arrow,#root .ig-hero-slider .ig-hero-dots{display:none!important}
+#root .ig-section-hero{position:relative;display:flex;align-items:center;min-height:250px;padding:clamp(32px,5vw,62px) clamp(22px,8vw,120px);overflow:hidden;background-color:#191919;background-position:center;background-size:cover;color:#fff;isolation:isolate}
+#root .ig-section-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,9,9,.9),rgba(8,9,9,.58) 58%,rgba(8,9,9,.2))}
+#root .ig-products-hero{background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85')}
+#root .ig-catalogue-hero{background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85')}
+#root .ig-projects-hero{background-image:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85')}
+#root .ig-section-hero-copy{position:relative;z-index:1;max-width:720px}
+#root .ig-section-hero-copy small{display:inline-block;margin-bottom:8px;color:#e8c986;font-size:10px;font-weight:800;letter-spacing:2px}
+#root .ig-section-hero-copy h1{margin:0 0 10px!important;color:#fff!important;font-size:clamp(30px,4.5vw,52px)!important;line-height:1.08!important}
+#root .ig-section-hero-copy p{max-width:570px;margin:0 0 16px;color:rgba(255,255,255,.88);font-size:14px;line-height:1.65}
+#root .ig-section-hero-link{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid rgba(232,201,134,.8);border-radius:3px;color:#f4d99e;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+#root .ig-section-hero-link:hover{background:#D4AF37;border-color:#D4AF37;color:#111}
+@media(max-width:760px){#root .ig-hero-slider{margin-bottom:14px}#root .ig-hero-slide{aspect-ratio:4/3}#root .ig-hero-link{right:12px;bottom:12px;min-height:34px;padding:0 13px;font-size:9px}#root .ig-section-hero{min-height:190px;padding:28px 20px}#root .ig-section-hero-copy h1{font-size:clamp(28px,8vw,40px)!important}#root .ig-section-hero-copy p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#root .ig-hero-track{transition:none}}
