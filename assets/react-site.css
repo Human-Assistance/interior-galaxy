@@ -1383,3 +1383,27 @@ button,input,select,textarea{max-width:100%}
 @media(max-width:760px){#root .project-card-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#root .project-card-gallery .project-image-open img{height:clamp(135px,34vw,220px)}}
 :root[data-theme="light"] #root .project-image-open{background:#eee9df}
 :root[data-theme="dark"] #root .project-image-open{background:#1b1d1e}
+
+
+/* 2026-12-21: larger, clearly visible homepage hero on desktop and mobile. */
+#root .ig-hero-slider{width:100%!important;max-width:none!important;margin:0 auto 24px!important;overflow:hidden!important;background:#101010!important}
+#root .ig-hero-track{display:flex!important;align-items:stretch!important;width:100%!important}
+#root .ig-hero-slide{display:block!important;flex:0 0 100%!important;width:100%!important;height:clamp(460px,48vw,680px)!important;max-height:78vh!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important;background:#101010!important}
+#root .ig-hero-image-link{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#101010!important}
+#root .ig-hero-image-link img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center!important}
+#root .ig-hero-link{left:auto!important;right:clamp(20px,5vw,72px)!important;bottom:clamp(20px,3vw,42px)!important;transform:none!important;min-height:46px!important;padding:0 24px!important;font-size:11px!important}
+#root .ig-hero-image-link:hover .ig-hero-link{transform:none!important}
+@media(min-width:761px) and (max-width:1100px){
+ #root .ig-hero-slide{height:clamp(390px,52vw,540px)!important;max-height:70vh!important}
+}
+@media(max-width:760px){
+ #root .ig-hero-slider{margin:0 auto 18px!important}
+ #root .ig-hero-slide{height:clamp(290px,76vw,430px)!important;max-height:62vh!important}
+ #root .ig-hero-image-link img{object-fit:contain!important;object-position:center!important}
+ #root .ig-hero-link{right:50%!important;bottom:14px!important;transform:translateX(50%)!important;min-height:38px!important;padding:0 18px!important;font-size:10px!important}
+ #root .ig-hero-image-link:hover .ig-hero-link{transform:translateX(50%)!important}
+}
+@media(max-width:420px){
+ #root .ig-hero-slide{height:clamp(270px,82vw,350px)!important;max-height:58vh!important}
+ #root .ig-hero-link{bottom:10px!important;min-height:34px!important;font-size:9px!important}
+}
