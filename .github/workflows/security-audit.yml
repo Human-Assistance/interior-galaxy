@@ -37,9 +37,10 @@ jobs:
         with:
           node-version: 22
       - name: Generate lockfile for audit
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Apply non-breaking security updates
-        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+        run: npm audit fix --ignore-scripts --no-fund
+        continue-on-error: true
       - name: Check dependencies for high and critical vulnerabilities
         run: npm audit --audit-level=high
 
