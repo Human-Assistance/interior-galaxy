@@ -291,7 +291,7 @@ const billSchema=z.object({
   gstRateBasisPoints:z.number().int().min(0).max(2800).optional(),
   notes:z.string().max(2000).optional()
 });
-app.get('/api/admin/bills', asyncRoute(async (_req,res) => res.json({bills:await prisma.bill.findMany({orderBy:{createdAt:'desc'},take:100})})));
+app.get('/api/admin/bills', asyncRoute(async (_req,res) => res.json({bills:await prisma.bill.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/bills', asyncRoute(async (req,res) => {
   const parsed=billSchema.safeParse(req.body);
   if(!parsed.success) return res.status(400).json({error:'Check customer and bill details',details:parsed.error.flatten()});
