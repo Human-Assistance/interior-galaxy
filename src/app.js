@@ -48,7 +48,7 @@ function App(){
  const [announcement,setAnnouncement]=useState(null);
  const [socialLinks,setSocialLinks]=useState({});
  const adminToken=storage.getItem('ig_admin_token')||'';
- const [theme,setTheme]=useState(()=>storage.getItem('ig_theme')==='dark'?'dark':'light');useEffect(()=>{document.documentElement.dataset.theme=theme;storage.setItem('ig_theme',theme)},[theme]);const chooseTheme=()=>setTheme(mode=>mode==='dark'?'light':'dark');
+ const [theme,setTheme]=useState(()=>storage.getItem('ig_theme')==='dark'?'dark':'light');useEffect(()=>{document.documentElement.dataset.theme=theme;storage.setItem('ig_theme',theme)},[theme]);const chooseTheme=()=>setTheme(mode=>mode==='dark'?'light':'dark');useEffect(()=>{if(zoomedProjectImage<0)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[zoomedProjectImage]);
  useEffect(()=>{api('/api/announcements').then(d=>setAnnouncement(d.announcement||null)).catch(()=>setAnnouncement(null));},[]);
  useEffect(()=>{fetch(CATALOGUE_API+'/api/public/site-data').then(r=>r.ok?r.json():Promise.reject()).then(d=>setSocialLinks(d.social||{})).catch(()=>setSocialLinks({}));},[]);
   useEffect(()=>{api('/api/products').then(d=>setProducts(d.products||[])).catch(e=>setNotice(e.message));if(path==='/'||path==='/index.html')api('/api/products/coming-soon').then(d=>setComingSoon(d.products||[])).catch(()=>setComingSoon([]));if(path==='/projects.html'||path==='/'||path==='/index.html')api('/api/projects').then(d=>setProjects(d.projects||[])).catch(()=>setProjects([]));if(path==='/catalogue.html')api('/api/catalogues').then(d=>setCatalogues(d.catalogues||[])).catch(e=>setNotice(e.message));},[path]);
