@@ -1527,3 +1527,5 @@ button,input,select,textarea{max-width:100%}
 #root .project-image-lightbox>span{color:#fff;font-size:12px}
 #root .project-image-lightbox-close{position:absolute;top:18px;right:20px;width:44px;height:44px;border:1px solid #ffffff70;border-radius:50%;background:#171717;color:#fff;font-size:28px;cursor:pointer}
 @media(max-width:600px){#root .project-image-lightbox{padding:18px}#root .project-image-lightbox img{max-width:96vw;max-height:84vh}}
+#root .project-detail-gallery .project-gallery-zoom-trigger{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--panel2)}
+#root .project-detail-gallery .project-gallery-zoom-trigger:hover img{transform:scale(1.04)}
