@@ -1349,3 +1349,13 @@ button,input,select,textarea{max-width:100%}
  #root .ig-hero-image-link img{height:100%!important;object-fit:contain!important;object-position:center!important}
  #root .ig-hero-link{bottom:12px!important;min-height:34px!important;padding:0 16px!important;font-size:10px!important}
 }
+
+
+/* 2026-12-21: further compact desktop hero; tablet/mobile rules remain unchanged. */
+@media(min-width:1025px){
+ #root .ig-hero-slider{max-width:100%!important}
+ #root .ig-hero-slide{height:clamp(170px,17vw,235px)!important;max-height:34vh!important}
+ #root .ig-hero-image-link{height:100%!important}
+ #root .ig-hero-image-link img{height:100%!important;object-fit:contain!important;object-position:center!important}
+ #root .ig-hero-link{bottom:10px!important;min-height:32px!important;padding:0 15px!important;font-size:9px!important}
+}
