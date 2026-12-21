@@ -60,7 +60,8 @@ const projectSchema = z.object({
   imageUrl:z.string().max(450_000).optional().or(z.literal('')),
   imageUrls:z.array(projectImageSchema).min(1).max(10).optional()
 });
-const normalizeProjectImageUrl=value=>{if(typeof value!=='string')return '';try{const u=new URL(value);if(/(^|\\.)drive\\.google\\.com$/i.test(u.hostname)){const id=u.pathname.match(/\\/file\\/d\\/([^/]+)/)?.[1]||u.searchParams.get('id');if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600'}}catch{}return value};\nconst projectImagesFromRecord=value=>{if(!value)return [];let list=[value];if(typeof value==='string'&&value.startsWith('[')){try{const parsed=JSON.parse(value);if(Array.isArray(parsed))list=parsed.filter(v=>typeof v==='string')}catch{}}return list.map(normalizeProjectImageUrl).filter(Boolean)};
+const normalizeProjectImageUrl=value=>{if(typeof value!=='string')return '';try{const u=new URL(value);if(u.hostname==='drive.google.com'||u.hostname.endsWith('.drive.google.com')){const parts=u.pathname.split('/');const fileIndex=parts.indexOf('file');const id=(fileIndex>=0?parts[fileIndex+2]:null)||u.searchParams.get('id');if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600'}}catch{}return value};
+const projectImagesFromRecord=value=>{if(!value)return [];let list=[value];if(typeof value==='string'&&value.startsWith('[')){try{const parsed=JSON.parse(value);if(Array.isArray(parsed))list=parsed.filter(v=>typeof v==='string')}catch{}}return list.map(normalizeProjectImageUrl).filter(Boolean)};
 const projectForApi=project=>({...project,imageUrls:projectImagesFromRecord(project.imageUrl),imageUrl:projectImagesFromRecord(project.imageUrl)[0]||''});
 const projectForDatabase=data=>{const {imageUrls,...rest}=data;if(Array.isArray(imageUrls))rest.imageUrl=JSON.stringify(imageUrls);return rest};
 const catalogueSchema = z.object({
