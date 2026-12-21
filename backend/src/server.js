@@ -81,7 +81,7 @@ app.get('/api/public/drive-folder-images',asyncRoute(async(req,res)=>{
   if(!apiKey)return res.status(503).json({error:'Google Drive folder import is not configured. Add GOOGLE_DRIVE_API_KEY to the backend environment.'});
   const files=[];let pageToken='';
   do{
-    const params=new URLSearchParams({q:"'"+folderId+"' in parents and trashed = false",key:apiKey,pageSize:'100',orderBy:'name',fields:'nextPageToken,files(id,name,mimeType)'});
+    const params=new URLSearchParams({q:"'"+folderId+"' in parents and trashed = false",key:apiKey,pageSize:'100',orderBy:'name',supportsAllDrives:'true',includeItemsFromAllDrives:'true',fields:'nextPageToken,files(id,name,mimeType)'});
     if(pageToken)params.set('pageToken',pageToken);
     const response=await fetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
     const data=await response.json().catch(()=>({}));
@@ -129,7 +129,7 @@ const customerLoginSchema=z.object({email:z.string().email(),password:z.string()
 const customerToken=customer=>jwt.sign({sub:customer.id,email:customer.email,role:'customer'},jwtSecret,{expiresIn:'30d'});
 const customerSafe=customer=>({id:customer.id,name:customer.name,email:customer.email,phone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode});
 app.post('/api/customer/register',asyncRoute(async(req,res)=>{const p=customerRegisterSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please complete the required details'});const email=p.data.email.toLowerCase();if(await prisma.customer.findUnique({where:{email}}))return res.status(409).json({error:'An account with this email already exists. Please sign in.'});const {password,...profile}=p.data;const passwordHash=await bcrypt.hash(password,12);const customer=await prisma.customer.create({data:{...profile,email,passwordHash}});res.status(201).json({token:customerToken(customer),customer:customerSafe(customer)});}));
-app.post('/api/customer/login',asyncRoute(async(req,res)=>{const p=customerLoginSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Enter a valid email and password'});const customer=await prisma.customer.findUnique({where:{email:p.data.email.toLowerCase()}});if(!customer||!(await bcrypt.compare(p.data.password,customer.passwordHash)))return res.status(401).json({error:'Email or password is incorrect'});res.json({token:customerToken(customer),customer:customerSafe(customer)});}));
+app.post('/api/customer/login',rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{const p=customerLoginSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Enter a valid email and password'});const customer=await prisma.customer.findUnique({where:{email:p.data.email.toLowerCase()}});if(!customer||!(await bcrypt.compare(p.data.password,customer.passwordHash)))return res.status(401).json({error:'Email or password is incorrect'});res.json({token:customerToken(customer),customer:customerSafe(customer)});}));
 app.get('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const customer=await prisma.customer.findUnique({where:{id:req.customer.sub}});if(!customer)return res.status(401).json({error:'Account not found'});res.json({customer:customerSafe(customer)});}));
 app.post('/api/customer/change-password',customerAuth,asyncRoute(async(req,res)=>{const p=z.object({currentPassword:z.string().min(1).max(200),newPassword:z.string().min(8).max(200)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'New password must contain at least 8 characters'});const customer=await prisma.customer.findUnique({where:{id:req.customer.sub}});if(!customer||!(await bcrypt.compare(p.data.currentPassword,customer.passwordHash)))return res.status(400).json({error:'Current password is incorrect'});const passwordHash=await bcrypt.hash(p.data.newPassword,12);await prisma.customer.update({where:{id:customer.id},data:{passwordHash}});res.json({ok:true});}));
 app.patch('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const p=customerRegisterSchema.omit({password:true,email:true}).partial().safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please check your profile details'});const customer=await prisma.customer.update({where:{id:req.customer.sub},data:p.data});res.json({customer:customerSafe(customer)});}));
@@ -174,7 +174,7 @@ app.get('/api/products', asyncRoute(async (_req,res) => {
   res.json({ products });
 }));
 app.get('/api/products/coming-soon',asyncRoute(async(_req,res)=>{const products=await prisma.product.findMany({where:{active:true,isComingSoon:true},orderBy:{updatedAt:'desc'},take:6});res.json({products});}));
-app.post('/api/client-errors',asyncRoute(async(req,res)=>{const p=z.object({level:z.enum(['ERROR','WARN']).default('ERROR'),source:z.string().max(80).default('CUSTOMER_SITE'),message:z.string().trim().min(1).max(600),details:z.string().max(5000).optional()}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Invalid error report'});await prisma.systemLog.create({data:{id:randomUUID(),...p.data,details:p.data.details||''}});res.status(201).json({received:true});}));
+app.post('/api/client-errors',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{const p=z.object({level:z.enum(['ERROR','WARN']).default('ERROR'),source:z.string().max(80).default('CUSTOMER_SITE'),message:z.string().trim().min(1).max(600),details:z.string().max(5000).optional()}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Invalid error report'});await prisma.systemLog.create({data:{id:randomUUID(),...p.data,details:p.data.details||''}});res.status(201).json({received:true});}));
 app.post('/api/enquiries', asyncRoute(async (req,res) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Please check the enquiry details', details:parsed.error.flatten() });
@@ -272,7 +272,7 @@ app.post('/api/admin/products', asyncRoute(async (req,res) => {
   const p=productSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product',details:p.error.flatten()});
   let productCode=p.data.productCode?.trim(); if(!productCode){const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`;productCode='IG-'+String(sequence.value).padStart(6,'0');}
   if(await prisma.product.findUnique({where:{productCode}}))return res.status(409).json({error:'That product code is already in use. Enter a unique code.'});
-  const {productCode:customCode,...data}=p.data;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
+  const data={...p.data};delete data.productCode;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
 }));
 app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
   const p=productSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product'});
@@ -291,7 +291,7 @@ const billSchema=z.object({
   gstRateBasisPoints:z.number().int().min(0).max(2800).optional(),
   notes:z.string().max(2000).optional()
 });
-app.get('/api/admin/bills', asyncRoute(async (_req,res) => res.json({bills:await prisma.bill.findMany({orderBy:{createdAt:'desc'},take:100})})));
+app.get('/api/admin/bills', asyncRoute(async (_req,res) => res.json({bills:await prisma.bill.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/bills', asyncRoute(async (req,res) => {
   const parsed=billSchema.safeParse(req.body);
   if(!parsed.success) return res.status(400).json({error:'Check customer and bill details',details:parsed.error.flatten()});
@@ -336,24 +336,31 @@ const returnSchema=z.object({originalBillId:z.string().min(1),productCode:z.stri
 app.get('/api/admin/returns', asyncRoute(async (_req,res) => res.json({returns:await prisma.goodsReturn.findMany({orderBy:{createdAt:'desc'},take:200})})));
 app.post('/api/admin/returns', asyncRoute(async (req,res) => {
  const parsed=returnSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Check return details',details:parsed.error.flatten()});
- const input=parsed.data;const bill=await prisma.bill.findUnique({where:{id:input.originalBillId}});
- if(!bill)return res.status(404).json({error:'Original invoice was not found'});
- const original=(Array.isArray(bill.items)?bill.items:[]).find(item=>item.productCode===input.productCode);
- if(!original)return res.status(400).json({error:'Product is not part of the selected invoice'});
+ const input=parsed.data;
  try{
   const returnRecord=await prisma.$transaction(async tx=>{
+   const bill=await tx.bill.findUnique({where:{id:input.originalBillId}});
+   if(!bill){const e=new Error('Original invoice was not found');e.code='BILL_NOT_FOUND';throw e;}
+   const original=(Array.isArray(bill.items)?bill.items:[]).find(item=>item.productCode===input.productCode);
+   if(!original){const e=new Error('Product is not part of the selected invoice');e.code='RETURN_PRODUCT_MISSING';throw e;}
    const previous=await tx.goodsReturn.findMany({where:{originalBillId:bill.id}});
    const already=previous.reduce((sum,r)=>sum+(Array.isArray(r.items)?r.items.filter(i=>i.productCode===input.productCode).reduce((n,i)=>n+i.quantity,0):0),0);
    if(input.quantity>original.quantity-already){const e=new Error('Return quantity exceeds the remaining quantity on this invoice');e.code='RETURN_LIMIT';throw e;}
    const product=await tx.product.findUnique({where:{productCode:input.productCode}});
-   if(!product)throw new Error('The original product no longer exists in inventory');
+   if(!product){const e=new Error('The original product no longer exists in inventory');e.code='RETURN_PRODUCT_MISSING';throw e;}
    await tx.product.update({where:{id:product.id},data:{stock:{increment:input.quantity}}});
    const unitPricePaise=Number(original.unitPricePaise)||0;
    const lineTotalPaise=unitPricePaise*input.quantity;
    return tx.goodsReturn.create({data:{returnNumber:'IG-RET-'+Date.now()+'-'+randomUUID().slice(0,4).toUpperCase(),originalBillId:bill.id,originalInvoiceNumber:bill.invoiceNumber,customerName:bill.customerName,items:[{productCode:original.productCode,name:original.name,category:original.category||'',quantity:input.quantity,unitPricePaise,lineTotalPaise}],totalPaise:lineTotalPaise,reason:input.reason||''}});
-  });
+  },{isolationLevel:'Serializable'});
   res.status(201).json({returnRecord,inventoryUpdated:true});
- }catch(error){if(error.code==='RETURN_LIMIT')return res.status(409).json({error:error.message});throw error;}
+ }catch(error){
+  if(error.code==='RETURN_LIMIT')return res.status(409).json({error:error.message});
+  if(error.code==='BILL_NOT_FOUND')return res.status(404).json({error:error.message});
+  if(error.code==='RETURN_PRODUCT_MISSING')return res.status(400).json({error:error.message});
+  if(error.code==='P2034')return res.status(409).json({error:'Another return was processed at the same time. Refresh the invoice and try again.'});
+  throw error;
+ }
 }));
 app.get('/api/admin/catalogues', asyncRoute(async (_req,res) => res.json({catalogues:await prisma.catalogue.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/catalogues', asyncRoute(async (req,res) => {

@@ -60,7 +60,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('span',{className:'pt-action-icon','aria-hidden':'true'},icon),
     h('span',{className:'pt-action-copy'},h('b',null,title),h('small',null,description)),
     h('span',{className:'pt-action-arrow','aria-hidden':'true'},'→'));
-  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode('choice');setTracked(null);setTrackError('')}},'← Back to login selection');
+  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode(mode==='customer'?'choice':portalType==='customer'?'customer':'choice');setTracked(null);setTrackError('')}},'← Back');
   const statusText=s=>String(s||'Received').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   return h('section',{className:'pt-scope pt-auth'},
     h('div',{className:'pt-auth-brand'},
@@ -74,19 +74,26 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('div',{className:'pt-auth-panel'},
       h('div',{className:'pt-auth-card'},
         mode==='choice'&&h(React.Fragment,null,
-          h('h2',{className:'pt-choice-title'},'How can we help you?'),
-          h('p',{className:'pt-sub'},'Sign in to see your quotations and messages.'),
+          h('h2',{className:'pt-choice-title'},'Choose your portal'),
+          h('p',{className:'pt-sub'},'Select how you would like to continue.'),
           h('section',{className:'pt-admin-portals'},
             h('h3',{className:'pt-portal-section-title'},'ADMIN LOGIN'),
-            h('p',{className:'pt-sub'},'Choose which Interior Galaxy system you want to manage.'),
+            h('p',{className:'pt-sub'},'Sign in to manage the main Interior Galaxy website and admin workspace.'),
             h('div',{className:'pt-action-grid'},
               card('authority','▣','Interior Galaxy Admin','Manage the main Interior Galaxy website',()=>{window.location.href=url('/admin-modern/')}),
-              card('catalogue','▦','Catalogue Admin','Manage catalogue products and collections',()=>{window.location.href='https://human-assistance.github.io/catalogue/admin.html'}))),
+              )),
           h('div',{className:'pt-customer-login'},
             h('h3',{className:'pt-portal-section-title'},'CUSTOMER'),
             h('div',{className:'pt-action-grid'},
-              card('customer','♙','Customer Login','View your requests, quotations and messages',()=>{setPortalType('customer');switchMode('login')}),card('customer-register','＋','Create Account','Register a new customer account',()=>{setPortalType('customer');switchMode('register')}))),
-          h('button',{type:'button',className:'pt-track-link',onClick:()=>switchMode('track')},'Track an existing request →')),
+              card('customer','♙','Customer','Sign in or create a customer account',()=>{setPortalType('customer');switchMode('customer')})))),
+        mode==='customer'&&h(React.Fragment,null,
+          back,
+          h('div',{className:'pt-login-eyebrow'},'INTERIOR GALAXY · CUSTOMER PORTAL'),
+          h('h2',null,'Customer account'),
+          h('p',{className:'pt-sub'},'Choose one of the two options below.'),
+          h('div',{className:'pt-action-grid'},
+            card('customer-login','♙','Sign in','View your requests, quotations and messages',()=>switchMode('login')),
+            card('customer-register','＋','Create account','Register a new customer account',()=>switchMode('register')))),
         (mode==='login'||mode==='register')&&h(React.Fragment,null,
           back,
           h('div',{className:'pt-login-eyebrow'},portalType==='authority'?'INTERIOR GALAXY · AUTHORITY PORTAL':'INTERIOR GALAXY · CUSTOMER PORTAL'),
@@ -185,7 +192,6 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup('requests');window.scrollTo({top:0})};
   const navGroups=[{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]}];
   const currentLabel=tab==='dashboard'?'Overview':tab==='quotations'?'Quotations':tab==='messages'?'Messages':'My account';
-  const breadcrumbGroup=tab==='profile'?'Account settings':tab==='dashboard'?'':'My requests';
 
   const dashboard=h('div',{className:'pt-stack'},
     h('header',{className:'pt-head'},h('h1',null,greeting+', '+first),h('p',{className:'pt-sub'},quotes.length?'Here is where your requests stand.':'Request a quotation and our team will reply here.')),

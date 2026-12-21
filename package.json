@@ -28,5 +28,9 @@
     "@angular/compiler-cli": "^20.3.0",
     "typescript": "~5.9.2",
     "esbuild": "^0.25.0"
+  },
+  "overrides": {
+    "vite": "7.3.8",
+    "tar": "^8.0.0"
   }
 }
