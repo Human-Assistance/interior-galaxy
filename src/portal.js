@@ -185,7 +185,6 @@ export function AccountPortal({customer,quotes,token,api,url,wa,storage,logout,s
   const go=(t,id='')=>{setTab(t);setOpenId(id);setExpandedGroup('requests');window.scrollTo({top:0})};
   const navGroups=[{id:'requests',label:'My requests',icon:'▤',items:[['quotations','Quotations',quotes.length||null],['messages','Messages',unread||null]]}];
   const currentLabel=tab==='dashboard'?'Overview':tab==='quotations'?'Quotations':tab==='messages'?'Messages':'My account';
-  const breadcrumbGroup=tab==='profile'?'Account settings':tab==='dashboard'?'':'My requests';
 
   const dashboard=h('div',{className:'pt-stack'},
     h('header',{className:'pt-head'},h('h1',null,greeting+', '+first),h('p',{className:'pt-sub'},quotes.length?'Here is where your requests stand.':'Request a quotation and our team will reply here.')),
