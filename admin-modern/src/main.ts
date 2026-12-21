@@ -216,8 +216,8 @@ class AppComponent implements OnInit {
 }
  loadProjects(){this.http.get<any>(API+'/api/admin/projects',{headers:this.headers()}).subscribe({next:d=>this.projects=d.projects||[],error:e=>this.fail(e)})}
  isProjectPdf(value:string){return typeof value==='string'&&value.startsWith('pdf:')} projectPdfUrl(value:string){return this.isProjectPdf(value)?value.slice(4):value}
- projectDriveId(value:string){try{const u=new URL(value),host=u.hostname.toLowerCase(),parts=u.pathname.split('/').filter(Boolean);if(host==='drive.google.com'||host.endsWith('.drive.google.com')){const fi=parts.indexOf('file');return (fi>=0&&parts[fi+1]==='d'?parts[fi+2]:(parts[0]==='d'?parts[1]:''))||u.searchParams.get('id')||''}if(host==='googleusercontent.com'||host.endsWith('.googleusercontent.com')){const di=parts.indexOf('d');return di>=0?parts[di+1]||'':''}}catch{}return ''}
- projectImageCandidates(value:string){const id=this.projectDriveId(value);return id?['https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w1600','https://drive.google.com/uc?export=view&id='+encodeURIComponent(id),'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600']:[value]}
+ projectDriveId(value:string){try{const u=new URL(value),host=u.hostname.toLowerCase(),parts=u.pathname.split('/').filter(Boolean);if(host==='drive.google.com'||host.endsWith('.drive.google.com')||host==='docs.google.com'||host.endsWith('.docs.google.com')){const fi=parts.indexOf('file'),di=parts.indexOf('d');return (fi>=0&&parts[fi+1]==='d'?parts[fi+2]:(di>=0?parts[di+1]:''))||u.searchParams.get('id')||''}if(host==='googleusercontent.com'||host.endsWith('.googleusercontent.com')){const di=parts.indexOf('d');return di>=0?parts[di+1]||'':''}}catch{}return ''}
+ projectImageCandidates(value:string){const id=this.projectDriveId(value);return id?['https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600','https://drive.google.com/uc?export=view&id='+encodeURIComponent(id),'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w1600']:[value]}
  fallbackProjectImage(event:Event,value:string){const img=event.target as HTMLImageElement,candidates=this.projectImageCandidates(value),current=Number(img.dataset['fallbackIndex']||0);if(current+1<candidates.length){img.dataset['fallbackIndex']=String(current+1);img.src=candidates[current+1]}else img.classList.add('project-image-unavailable')}
  async addProjectImageLink(){
   const raw=String(this.projectImageLink||'').trim();if(!raw)return;
@@ -235,8 +235,8 @@ class AppComponent implements OnInit {
      continue;
     }
     let value=link;
-    if(this.projectLinkType==='pdf'){const id=isDrive?this.projectDriveId(link):'';if(id)value='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview';value='pdf:'+value;if(images.filter(x=>!this.isProjectPdf(x)).length===0)throw new Error('Add at least one photo before adding PDF documents.');}
-    else if(isDrive){const id=this.projectDriveId(link);if(!id)throw new Error('Could not find a file ID in this Google Drive link.');value='https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}
+    if(this.projectLinkType==='pdf'){const id=this.projectDriveId(link);if((isDrive||host==='docs.google.com'||host.endsWith('.docs.google.com'))&&!id)throw new Error('Could not find a file ID in this Google Drive or Google Docs link.');if(id)value='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview';if(isDrive&&parts.includes('folders'))throw new Error('For a Drive folder, choose Photo / image. PDFs must be added as individual file links.');value='pdf:'+value;if(images.filter(x=>!this.isProjectPdf(x)).length===0)throw new Error('Add at least one photo before adding PDF documents.');}
+    else if(isDrive||host==='docs.google.com'||host.endsWith('.docs.google.com')){const id=this.projectDriveId(link);if(!id)throw new Error('Could not find a file ID in this Google Drive link. Use a shared file link, not a folder or document editor link.');value='https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}
     if(!images.includes(value)){images.push(value);added++}
    }
    if(!added){this.show('No new items were added. Check sharing and duplicate links.');return}
