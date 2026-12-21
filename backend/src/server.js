@@ -51,7 +51,7 @@ const enquirySchema = z.object({
   name:z.string().trim().min(2).max(120), email:z.string().email(), phone:z.string().max(30).optional(),
   service:z.string().trim().min(2).max(100), message:z.string().trim().min(5).max(5000)
 });
-const projectImageSchema=z.string().max(450_000).refine(v=>/^data:image\/(jpeg|png|webp);base64,/i.test(v)||/^https?:\/\//i.test(v),'Use a public image URL or upload a JPG, PNG or WebP image');
+const projectImageSchema=z.string().max(450_000).refine(v=>/^data:image\/(jpeg|png|webp);base64,/i.test(v)||/^https?:\/\//i.test(v)||/^pdf:https?:\/\//i.test(v),'Use a public image or PDF link, or upload a JPG, PNG or WebP image');
 const projectSchema = z.object({
   title:z.string().trim().min(2).max(160), clientName:z.string().max(120).optional(),
   description:z.string().max(5000).optional(), service:z.string().max(100).optional(), spaceType:z.string().max(80).optional(),
