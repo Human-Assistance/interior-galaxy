@@ -55,7 +55,7 @@ function App(){
  useEffect(()=>{if(token&&path==='/account.html'){const refresh=()=>api('/api/customer/quotations',{},token).then(d=>setQuotes(d.quotations||[])).catch(e=>setNotice(e.message));refresh();const timer=setInterval(refresh,20000);return ()=>clearInterval(timer)}},[token,path]);
  const goQuote=p=>{if(p){storage.setItem('ig_quote_item',JSON.stringify({productCode:p.productCode,name:p.name,category:p.category,quantity:1}));setQuoteItem({productCode:p.productCode,name:p.name,category:p.category,quantity:1})}location.href=url('/quote.html')};
  const logout=()=>{storage.removeItem('ig_customer_token');setToken('');setCustomer(null);setQuotes([])};const deleteQuote=async id=>{if(!confirm('Delete this quotation request from your account?'))return;try{await api('/api/customer/quotations/'+id,{method:'DELETE'},token);setQuotes(old=>old.filter(q=>q.id!==id));setNotice('Quotation request deleted.')}catch(e){setNotice(e.message)}};
- const links=[['Home','/'],['Products','/products.html'],['Catalogue','/catalogue.htm'],['Past Projects','/projects.html'],['Services','/services.html'],['About','/about.html'],['Contact Us','/contact.html']];
+ const links=[['Home','/'],['Products','/products.html'],['Catalogue','/catalogue.html'],['Past Projects','/projects.html'],['Services','/services.html'],['About','/about.html'],['Contact Us','/contact.html']];
  const linkHref=p=>p.startsWith('http')?p:url(p);
  const accountInitial=customer?.name?String(customer.name).trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase():'U';
  const accountMenu=h('div',{className:'header-account-menu'},
