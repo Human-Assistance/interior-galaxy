@@ -184,7 +184,7 @@ app.post('/api/enquiries', asyncRoute(async (req,res) => {
 
 // Public completed-project showcase
 app.get('/api/projects', asyncRoute(async (_req,res) => {
-  const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,status:true,imageUrl:true,createdAt:true } });
+  const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,spaceType:true,status:true,imageUrl:true,createdAt:true } });
   res.json({ projects:projects.map(projectForApi) });
 }));
 
