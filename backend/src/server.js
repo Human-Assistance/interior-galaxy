@@ -51,12 +51,18 @@ const enquirySchema = z.object({
   name:z.string().trim().min(2).max(120), email:z.string().email(), phone:z.string().max(30).optional(),
   service:z.string().trim().min(2).max(100), message:z.string().trim().min(5).max(5000)
 });
+const projectImageSchema=z.string().max(450_000).refine(v=>/^data:image\/(jpeg|png|webp);base64,/i.test(v)||/^https?:\/\//i.test(v),'Use a public image URL or upload a JPG, PNG or WebP image');
 const projectSchema = z.object({
   title:z.string().trim().min(2).max(160), clientName:z.string().max(120).optional(),
   description:z.string().max(5000).optional(), service:z.string().max(100).optional(),
   status:z.enum(['LEAD','PLANNING','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED']).optional(),
-  budgetPaise:z.number().int().nonnegative().optional(), imageUrl:z.string().url().max(2000).optional().or(z.literal(''))
+  budgetPaise:z.number().int().nonnegative().optional(),
+  imageUrl:z.string().max(450_000).optional().or(z.literal('')),
+  imageUrls:z.array(projectImageSchema).min(1).max(10).optional()
 });
+const projectImagesFromRecord=value=>{if(!value)return [];if(typeof value==='string'&&value.startsWith('[')){try{const parsed=JSON.parse(value);if(Array.isArray(parsed))return parsed.filter(v=>typeof v==='string')}catch{}}return [value]};
+const projectForApi=project=>({...project,imageUrls:projectImagesFromRecord(project.imageUrl),imageUrl:projectImagesFromRecord(project.imageUrl)[0]||''});
+const projectForDatabase=data=>{const {imageUrls,...rest}=data;if(Array.isArray(imageUrls))rest.imageUrl=JSON.stringify(imageUrls);return rest};
 const catalogueSchema = z.object({
   title:z.string().trim().min(2).max(160), category:z.string().trim().min(2).max(80),
   description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>/drive\.google\.com|docs\.google\.com/i.test(v),'Use a Google Drive share link'),
@@ -161,7 +167,7 @@ app.post('/api/enquiries', asyncRoute(async (req,res) => {
 // Public completed-project showcase
 app.get('/api/projects', asyncRoute(async (_req,res) => {
   const projects = await prisma.project.findMany({ where:{ status:'COMPLETED' }, orderBy:{ createdAt:'desc' }, select:{ id:true,title:true,description:true,service:true,status:true,imageUrl:true,createdAt:true } });
-  res.json({ projects });
+  res.json({ projects:projects.map(projectForApi) });
 }));
 
 
@@ -350,14 +356,24 @@ app.patch('/api/admin/enquiries/:id/status', asyncRoute(async (req,res) => {
   if(!status.success) return res.status(400).json({error:'Invalid enquiry status'});
   const enquiry=await prisma.enquiry.update({where:{id:idSchema.parse(req.params.id)},data:{status:status.data}}); res.json({enquiry});
 }));
-app.get('/api/admin/projects', asyncRoute(async (_req,res) => res.json({projects:await prisma.project.findMany({orderBy:{createdAt:'desc'}})})));
+app.get('/api/admin/projects', asyncRoute(async (_req,res) => {
+  const projects=await prisma.project.findMany({orderBy:{createdAt:'desc'}});
+  res.json({projects:projects.map(projectForApi)});
+}));
 app.post('/api/admin/projects', asyncRoute(async (req,res) => {
-  const p=projectSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid project',details:p.error.flatten()});
-  const project=await prisma.project.create({data:p.data}); res.status(201).json({project});
+  const p=projectSchema.safeParse(req.body);
+  if(!p.success) return res.status(400).json({error:'Invalid project',details:p.error.flatten()});
+  const images=p.data.imageUrls|| (p.data.imageUrl?[p.data.imageUrl]:[]);
+  if(images.length<1||images.length>10)return res.status(400).json({error:'Add at least 1 and no more than 10 project images.'});
+  const project=await prisma.project.create({data:projectForDatabase({...p.data,imageUrls:images})});
+  res.status(201).json({project:projectForApi(project)});
 }));
 app.patch('/api/admin/projects/:id', asyncRoute(async (req,res) => {
-  const p=projectSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid project'});
-  const project=await prisma.project.update({where:{id:idSchema.parse(req.params.id)},data:p.data}); res.json({project});
+  const p=projectSchema.partial().safeParse(req.body);
+  if(!p.success) return res.status(400).json({error:'Invalid project',details:p.error.flatten()});
+  if(p.data.imageUrls&&(p.data.imageUrls.length<1||p.data.imageUrls.length>10))return res.status(400).json({error:'Add at least 1 and no more than 10 project images.'});
+  const project=await prisma.project.update({where:{id:idSchema.parse(req.params.id)},data:projectForDatabase(p.data)});
+  res.json({project:projectForApi(project)});
 }));
 app.delete('/api/admin/projects/:id', asyncRoute(async (req,res) => { await prisma.project.delete({where:{id:idSchema.parse(req.params.id)}}); res.status(204).end(); }));
 
