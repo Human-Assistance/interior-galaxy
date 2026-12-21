@@ -6,7 +6,7 @@
 
 ## Local setup
 1. From this folder, install dependencies: `npm install`.
-2. Copy `.env.example` to `.env` and set a strong, unique `JWT_SECRET`, PostgreSQL `DATABASE_URL`, and admin credentials. Use an admin password of at least 12 characters.
+2. Copy `.env.example` to `.env` and set a strong, unique `JWT_SECRET`, PostgreSQL `DATABASE_URL`, and admin credentials. Use an admin password of at least 12 characters. To import photos from shared Google Drive folders in Past Projects, enable the Google Drive API in Google Cloud, create an API key restricted to that API, and set `GOOGLE_DRIVE_API_KEY` in the backend environment. Individual shared file links do not require this key.
 3. Create the PostgreSQL database named `interior_galaxy`.
 4. Run `npm run db:generate`.
 5. Run `npm run db:migrate -- --name init`.
@@ -16,7 +16,7 @@
 Open `../admin/index.html` through a local static server. If the API is hosted elsewhere, set the browser local storage key `ig_api_url` to the API base URL before opening the dashboard. Configure `CORS_ORIGIN` to the exact admin website origin.
 
 ## Admin dashboard
-Open the admin page and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The dashboard supports product photo uploads, product removal, enquiry status changes and project creation. Product photos are stored as image data URLs in the database; use compressed images under 5 MB.
+Open the admin page and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Past Projects accepts individual Google Drive image links and PDF links; importing all images from a Drive folder requires `GOOGLE_DRIVE_API_KEY` and the folder must be shared as Anyone with the link — Viewer. Shared-drive folders are supported. The dashboard also supports product photo uploads, product removal, enquiry status changes and project creation. Product photos are stored as image data URLs in the database; use compressed images under 5 MB.
 
 ## API overview
 - `GET /api/health`
