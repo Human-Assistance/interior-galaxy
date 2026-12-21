@@ -207,28 +207,33 @@ class AppComponent implements OnInit {
 }
  loadProjects(){this.http.get<any>(API+'/api/admin/projects',{headers:this.headers()}).subscribe({next:d=>this.projects=d.projects||[],error:e=>this.fail(e)})}
  isProjectPdf(value:string){return typeof value==='string'&&value.startsWith('pdf:')} projectPdfUrl(value:string){return this.isProjectPdf(value)?value.slice(4):value}
+ projectDriveId(value:string){try{const u=new URL(value),host=u.hostname.toLowerCase(),parts=u.pathname.split('/').filter(Boolean);if(host==='drive.google.com'||host.endsWith('.drive.google.com')){const fi=parts.indexOf('file');return (fi>=0&&parts[fi+1]==='d'?parts[fi+2]:(parts[0]==='d'?parts[1]:''))||u.searchParams.get('id')||''}if(host==='googleusercontent.com'||host.endsWith('.googleusercontent.com')){const di=parts.indexOf('d');return di>=0?parts[di+1]||'':''}}catch{}return ''}
+ projectImageCandidates(value:string){const id=this.projectDriveId(value);return id?['https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w1600','https://drive.google.com/uc?export=view&id='+encodeURIComponent(id),'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600']:[value]}
+ fallbackProjectImage(event:Event,value:string){const img=event.target as HTMLImageElement,candidates=this.projectImageCandidates(value),current=Number(img.dataset['fallbackIndex']||0);if(current+1<candidates.length){img.dataset['fallbackIndex']=String(current+1);img.src=candidates[current+1]}else img.classList.add('project-image-unavailable')}
  async addProjectImageLink(){
   const raw=String(this.projectImageLink||'').trim();if(!raw)return;
+  const links=raw.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean),images=[...(this.projectDraft.imageUrls||[])];let added=0;
+  this.busy=true;
   try{
-   const u=new URL(raw);if(!['http:','https:'].includes(u.protocol))throw new Error();
-   const host=u.hostname.toLowerCase(),parts=u.pathname.split('/').filter(Boolean),isDrive=host==='drive.google.com'||host.endsWith('.drive.google.com');
-   const images=[...(this.projectDraft.imageUrls||[])];
-   if(this.projectLinkType==='image'&&isDrive&&parts.includes('folders')){
-    const folderId=parts[parts.indexOf('folders')+1];if(!folderId)throw new Error();if(images.length>=10){this.show('This project already has 10 items.');return}
-    this.busy=true;
-    this.http.get<any>(API+'/api/public/drive-folder-images',{params:{folderId}}).subscribe({
-     next:data=>{this.busy=false;const found=(data.files||[]).map((file:any)=>file.url).filter(Boolean);const unique=found.filter((value:string)=>!images.includes(value));const added=unique.slice(0,10-images.length);if(!added.length){this.show('No new image files were found. Check folder sharing and that it contains images.');return}this.projectDraft.imageUrls=[...images,...added];this.projectImageLink='';this.show(added.length+' folder image(s) added. The first photo remains the cover thumbnail.')},
-     error:e=>{this.busy=false;this.fail(e)}
-    });return;
+   for(const link of links){
+    if(images.length>=10)break;
+    const u=new URL(link);if(!['http:','https:'].includes(u.protocol))throw new Error('Only public web links are supported.');
+    const host=u.hostname.toLowerCase(),parts=u.pathname.split('/').filter(Boolean),isDrive=host==='drive.google.com'||host.endsWith('.drive.google.com');
+    if(this.projectLinkType==='image'&&isDrive&&parts.includes('folders')){
+     const folderId=parts[parts.indexOf('folders')+1];if(!folderId)throw new Error('The Google Drive folder link is incomplete.');
+     const data=await firstValueFrom(this.http.get<any>(API+'/api/public/drive-folder-images',{params:{folderId}}));
+     for(const file of (data.files||[])){const id=this.projectDriveId(file.url||''),value=id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000':file.url;if(value&&images.length<10&&!images.includes(value)){images.push(value);added++}}
+     continue;
+    }
+    let value=link;
+    if(this.projectLinkType==='pdf'){const id=isDrive?this.projectDriveId(link):'';if(id)value='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview';value='pdf:'+value;if(images.filter(x=>!this.isProjectPdf(x)).length===0)throw new Error('Add at least one photo before adding PDF documents.');}
+    else if(isDrive){const id=this.projectDriveId(link);if(!id)throw new Error('Could not find a file ID in this Google Drive link.');value='https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}
+    if(!images.includes(value)){images.push(value);added++}
    }
-   let value=raw;
-   if(this.projectLinkType==='pdf'){if(isDrive){const fileIndex=parts.indexOf('file');const id=(fileIndex>=0&&parts[fileIndex+1]==='d'?parts[fileIndex+2]:(parts[0]==='d'?parts[1]:''))||u.searchParams.get('id');if(id)value='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'}value='pdf:'+value}
-   else if(isDrive){const fileIndex=parts.indexOf('file');const id=(fileIndex>=0&&parts[fileIndex+1]==='d'?parts[fileIndex+2]:(parts[0]==='d'?parts[1]:''))||u.searchParams.get('id');if(id)value='https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}
-   if(this.projectLinkType==='pdf'&&images.length===0){this.show('Add a cover photo first. Then add PDF documents as supporting files.');return}
-   if(images.length>=10){this.show('A project can have up to 10 photos or documents.');return}
-   if(images.includes(value)){this.show('This link has already been added.');return}
-   this.projectDraft.imageUrls=[...images,value];this.projectImageLink='';this.projectLinkType='image';this.show('Link added. The first photo is used as the project thumbnail.');
-  }catch{this.show('Enter a valid public Google Drive file/folder or image link.');}
+   if(!added){this.show('No new items were added. Check sharing and duplicate links.');return}
+   this.projectDraft.imageUrls=images;this.projectImageLink='';this.projectLinkType='image';this.show(added+' item(s) added. Check the cover preview before publishing.');
+  }catch(e:any){this.show(e?.error?.error||e?.message||'Could not read the link. Set Drive access to Anyone with the link — Viewer.')}
+  finally{this.busy=false}
  }
  async compressProjectImage(file:File):Promise<string>{if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Use JPG, PNG or WebP images.');if(file.size>12*1024*1024)throw new Error('Each original image must be under 12 MB.');const source=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});const image=await new Promise<HTMLImageElement>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Invalid image file'));img.src=source});let maxEdge=1400,quality=.76,result='';for(let pass=0;pass<4;pass++){const scale=Math.min(1,maxEdge/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image processing is unavailable');ctx.drawImage(image,0,0,canvas.width,canvas.height);result=canvas.toDataURL('image/jpeg',quality);if(result.length<=420000)break;maxEdge=Math.round(maxEdge*.82);quality=Math.max(.48,quality-.08)}if(result.length>450000)throw new Error('This image is still too large after compression. Please choose a smaller image.');return result}
  async readProjectImages(event:Event){const input=event.target as HTMLInputElement;const files=Array.from(input.files||[]);if(this.projectDraft.imageUrls.length+files.length>10){this.show('You can add a maximum of 10 images per project.');input.value='';return}try{for(const file of files){const image=await this.compressProjectImage(file);this.projectDraft.imageUrls=[...this.projectDraft.imageUrls,image]}this.show(files.length+' project image(s) added')}catch(e:any){this.show(e.message||'Could not upload project images')}finally{input.value=''}}
