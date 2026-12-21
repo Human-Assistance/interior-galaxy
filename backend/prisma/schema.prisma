@@ -66,6 +66,7 @@ model Project {
   clientName  String?
   description String        @default("")
   service     String        @default("Interior Design")
+  spaceType   String        @default("Other")
   status      ProjectStatus @default(LEAD)
   budgetPaise Int?
   startDate   DateTime?
