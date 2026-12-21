@@ -60,7 +60,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('span',{className:'pt-action-icon','aria-hidden':'true'},icon),
     h('span',{className:'pt-action-copy'},h('b',null,title),h('small',null,description)),
     h('span',{className:'pt-action-arrow','aria-hidden':'true'},'→'));
-  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode('choice');setTracked(null);setTrackError('')}},'← Back to login selection');
+  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode(portalType==='customer'?'customer':'choice');setTracked(null);setTrackError('')}},'← Back');
   const statusText=s=>String(s||'Received').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   return h('section',{className:'pt-scope pt-auth'},
     h('div',{className:'pt-auth-brand'},
@@ -74,8 +74,8 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('div',{className:'pt-auth-panel'},
       h('div',{className:'pt-auth-card'},
         mode==='choice'&&h(React.Fragment,null,
-          h('h2',{className:'pt-choice-title'},'How can we help you?'),
-          h('p',{className:'pt-sub'},'Sign in to see your quotations and messages.'),
+          h('h2',{className:'pt-choice-title'},'Choose your portal'),
+          h('p',{className:'pt-sub'},'Select how you would like to continue.'),
           h('section',{className:'pt-admin-portals'},
             h('h3',{className:'pt-portal-section-title'},'ADMIN LOGIN'),
             h('p',{className:'pt-sub'},'Sign in to manage the main Interior Galaxy website and admin workspace.'),
@@ -85,8 +85,15 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           h('div',{className:'pt-customer-login'},
             h('h3',{className:'pt-portal-section-title'},'CUSTOMER'),
             h('div',{className:'pt-action-grid'},
-              card('customer','♙','Customer Login','View your requests, quotations and messages',()=>{setPortalType('customer');switchMode('login')}),card('customer-register','＋','Create Account','Register a new customer account',()=>{setPortalType('customer');switchMode('register')}))),
-          h('button',{type:'button',className:'pt-track-link',onClick:()=>switchMode('track')},'Track an existing request →')),
+              card('customer','♙','Customer','Sign in or create a customer account',()=>{setPortalType('customer');switchMode('customer')}))),
+        mode==='customer'&&h(React.Fragment,null,
+          back,
+          h('div',{className:'pt-login-eyebrow'},'INTERIOR GALAXY · CUSTOMER PORTAL'),
+          h('h2',null,'Customer account'),
+          h('p',{className:'pt-sub'},'Choose one of the two options below.'),
+          h('div',{className:'pt-action-grid'},
+            card('customer-login','♙','Sign in','View your requests, quotations and messages',()=>switchMode('login')),
+            card('customer-register','＋','Create account','Register a new customer account',()=>switchMode('register')))),
         (mode==='login'||mode==='register')&&h(React.Fragment,null,
           back,
           h('div',{className:'pt-login-eyebrow'},portalType==='authority'?'INTERIOR GALAXY · AUTHORITY PORTAL':'INTERIOR GALAXY · CUSTOMER PORTAL'),
