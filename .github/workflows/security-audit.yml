@@ -79,5 +79,10 @@ jobs:
         run: npm run check:admin
       - name: Build public website
         run: npm run build:site
+      - name: Install backend dependencies and generate Prisma Client
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/interior_galaxy
+        run: npm install --no-audit --no-fund
       - name: Check backend JavaScript syntax
         run: node --check backend/src/server.js
