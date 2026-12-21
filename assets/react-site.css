@@ -1365,3 +1365,21 @@ button,input,select,textarea{max-width:100%}
 #root .project-card-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:hidden}
 #root .project-card-gallery img{display:block;width:100%;height:100%;min-height:120px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
 #root .project-card-gallery img:only-child{grid-column:1/-1;max-height:360px;aspect-ratio:16/10}
+
+
+/* Desktop hero banner: fill the banner area instead of letterboxing the image. */
+@media(min-width:761px){
+ #root .ig-hero-slider{width:100%;max-width:none;margin:0 auto 28px;border-radius:0;overflow:hidden}
+ #root .ig-hero-slide{display:block;aspect-ratio:unset;height:clamp(430px,52vw,720px);min-height:0;padding:0}
+ #root .ig-hero-image-link{display:block;width:100%;height:100%;overflow:hidden}
+ #root .ig-hero-image-link img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+ #root .ig-hero-link{right:clamp(24px,6vw,88px);bottom:clamp(24px,4vw,54px);min-height:48px;padding:0 26px;font-size:12px}
+}
+#root .project-card-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;overflow:hidden}
+#root .project-image-open{display:block;min-width:0;overflow:hidden;border-radius:3px;background:#e9e4dc}
+#root .project-card-gallery .project-image-open img{display:block;width:100%;height:clamp(180px,22vw,310px);object-fit:cover;transition:transform .35s ease}
+#root .project-image-open:hover img{transform:scale(1.035)}
+#root .project-card-gallery .project-image-unavailable{opacity:.35;object-fit:contain;background:#eee8dc}
+@media(max-width:760px){#root .project-card-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#root .project-card-gallery .project-image-open img{height:clamp(135px,34vw,220px)}}
+:root[data-theme="light"] #root .project-image-open{background:#eee9df}
+:root[data-theme="dark"] #root .project-image-open{background:#1b1d1e}

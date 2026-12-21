@@ -436,3 +436,72 @@ tr:hover td{background:rgba(185,145,90,.045)}
 .project-image-list img{display:block;width:100%;height:90px;object-fit:cover;border-radius:5px}
 .project-image-list button{margin-top:4px;padding:4px 0}
 @media(max-width:560px){.project-image-link-row{grid-template-columns:1fr}.project-image-link-row .secondary{width:100%}}
+
+
+/* Theme consistency pass: admin modules follow the selected appearance. */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app-shell,
+:root[data-theme="light"] .main{background:#f4f2ed!important;color:#292722!important}
+:root[data-theme="light"] .product-form,
+:root[data-theme="light"] .quote-reply-form,
+:root[data-theme="light"] .customer-file-form,
+:root[data-theme="light"] .dashboard-tools,
+:root[data-theme="light"] .insight-panel,
+:root[data-theme="light"] .banner-admin-row,
+:root[data-theme="light"] .banner-image-preview,
+:root[data-theme="light"] .project-image-list>div,
+:root[data-theme="light"] .service-gallery-card,
+:root[data-theme="light"] .health-summary,
+:root[data-theme="light"] .health-check,
+:root[data-theme="light"] .system-log-row,
+:root[data-theme="light"] .activity-popover,
+:root[data-theme="light"] .profile-popover,
+:root[data-theme="light"] .account-dialog{background:#fff!important;color:#292722!important;border-color:#ddd5c8!important}
+:root[data-theme="light"] .product-form h3,
+:root[data-theme="light"] .quote-reply-form h4,
+:root[data-theme="light"] .banner-admin-copy b,
+:root[data-theme="light"] .service-gallery-card b,
+:root[data-theme="light"] .health-check b,
+:root[data-theme="light"] .system-log-row p,
+:root[data-theme="light"] .profile-popover b,
+:root[data-theme="light"] .account-dialog h2{color:#292722!important}
+:root[data-theme="light"] .product-form small,
+:root[data-theme="light"] .quote-reply-form small,
+:root[data-theme="light"] .banner-admin-copy p,
+:root[data-theme="light"] .banner-admin-copy small,
+:root[data-theme="light"] .service-gallery-card small,
+:root[data-theme="light"] .health-check p,
+:root[data-theme="light"] .system-log-meta,
+:root[data-theme="light"] .profile-popover small,
+:root[data-theme="light"] .account-dialog p{color:#625e57!important}
+:root[data-theme="light"] .quote-reply-form label,
+:root[data-theme="light"] .quote-reply-form input,
+:root[data-theme="light"] .quote-reply-form select,
+:root[data-theme="light"] .quote-reply-form textarea,
+:root[data-theme="light"] .customer-file-form input,
+:root[data-theme="light"] .customer-file-form textarea{background:#fff!important;color:#292722!important;border-color:#cfc7b9!important}
+:root[data-theme="light"] .conversation-thread,
+:root[data-theme="light"] .conversation-message,
+:root[data-theme="light"] .quote-conversation{background:#f5f2ec!important;color:#292722!important;border-color:#ddd5c8!important}
+:root[data-theme="light"] .conversation-message p,
+:root[data-theme="light"] .conversation-message b,
+:root[data-theme="light"] .conversation-title b{color:#292722!important}
+:root[data-theme="light"] .admin-account-menu,
+:root[data-theme="light"] .profile-popover{background:#fff!important;color:#292722!important;border-color:#ddd5c8!important}
+:root[data-theme="light"] .admin-account-menu button,
+:root[data-theme="light"] .profile-popover button{color:#292722!important}
+:root[data-theme="dark"] .product-form,
+:root[data-theme="dark"] .quote-reply-form,
+:root[data-theme="dark"] .customer-file-form,
+:root[data-theme="dark"] .dashboard-tools,
+:root[data-theme="dark"] .insight-panel,
+:root[data-theme="dark"] .banner-admin-row,
+:root[data-theme="dark"] .banner-image-preview,
+:root[data-theme="dark"] .project-image-list>div,
+:root[data-theme="dark"] .service-gallery-card,
+:root[data-theme="dark"] .health-summary,
+:root[data-theme="dark"] .health-check,
+:root[data-theme="dark"] .system-log-row,
+:root[data-theme="dark"] .activity-popover,
+:root[data-theme="dark"] .profile-popover,
+:root[data-theme="dark"] .account-dialog{color:#f4f0e8}
