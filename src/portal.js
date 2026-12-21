@@ -60,7 +60,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
     h('span',{className:'pt-action-icon','aria-hidden':'true'},icon),
     h('span',{className:'pt-action-copy'},h('b',null,title),h('small',null,description)),
     h('span',{className:'pt-action-arrow','aria-hidden':'true'},'→'));
-  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode(portalType==='customer'?'customer':'choice');setTracked(null);setTrackError('')}},'← Back');
+  const back=h('button',{type:'button',className:'pt-back-link',onClick:()=>{switchMode(mode==='customer'?'choice':portalType==='customer'?'customer':'choice');setTracked(null);setTrackError('')}},'← Back');
   const statusText=s=>String(s||'Received').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   return h('section',{className:'pt-scope pt-auth'},
     h('div',{className:'pt-auth-brand'},
