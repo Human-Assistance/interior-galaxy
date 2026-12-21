@@ -505,3 +505,14 @@ tr:hover td{background:rgba(185,145,90,.045)}
 :root[data-theme="dark"] .activity-popover,
 :root[data-theme="dark"] .profile-popover,
 :root[data-theme="dark"] .account-dialog{color:#f4f0e8}
+
+
+/* Clear project cover/gallery upload hierarchy in the admin editor. */
+.project-image-link-row{grid-template-columns:minmax(0,1fr) minmax(150px,.42fr) auto;gap:12px;align-items:end}
+.project-image-link-row label{min-width:0}
+.project-image-list>div>small{display:block;min-height:22px;padding:2px 3px;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.7px}
+.project-image-list>div:first-child{border-color:var(--gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 20%,transparent)}
+.project-thumbnail-preview{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--gold);border-radius:9px;background:var(--panel)}
+.project-thumbnail-preview img{width:min(220px,45%);height:125px;object-fit:cover;border-radius:6px}
+.project-thumbnail-preview span{font-size:10px;font-weight:800;letter-spacing:.8px;color:var(--gold)}
+@media(max-width:700px){.project-image-link-row{grid-template-columns:1fr}.project-image-link-row .secondary{width:100%}.project-thumbnail-preview{align-items:flex-start;flex-direction:column}.project-thumbnail-preview img{width:100%;height:170px}}
