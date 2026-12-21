@@ -85,7 +85,7 @@ export function AuthScreen({api,url,wa,storage,setToken,setCustomer,setNotice}){
           h('div',{className:'pt-customer-login'},
             h('h3',{className:'pt-portal-section-title'},'CUSTOMER'),
             h('div',{className:'pt-action-grid'},
-              card('customer','♙','Customer','Sign in or create a customer account',()=>{setPortalType('customer');switchMode('customer')}))),
+              card('customer','♙','Customer','Sign in or create a customer account',()=>{setPortalType('customer');switchMode('customer')})))),
         mode==='customer'&&h(React.Fragment,null,
           back,
           h('div',{className:'pt-login-eyebrow'},'INTERIOR GALAXY · CUSTOMER PORTAL'),
