@@ -36,4 +36,4 @@ Product management with image/rate library, product code lookup, Coming Soon sel
 GitHub Actions builds the Angular admin and publishes the existing React/static site together to GitHub Pages on pushes to main. Render deploys the API from backend/.
 
 ## Notes
-The API Workbench is an in-admin HTTP client for testing API endpoints; it is not the official Postman desktop application. The modern Angular admin is the sole admin interface.
+The modern Angular admin is the sole admin interface.
