@@ -272,7 +272,7 @@ app.post('/api/admin/products', asyncRoute(async (req,res) => {
   const p=productSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product',details:p.error.flatten()});
   let productCode=p.data.productCode?.trim(); if(!productCode){const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`;productCode='IG-'+String(sequence.value).padStart(6,'0');}
   if(await prisma.product.findUnique({where:{productCode}}))return res.status(409).json({error:'That product code is already in use. Enter a unique code.'});
-  const {productCode:customCode,...data}=p.data;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
+  const data={...p.data};delete data.productCode;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
 }));
 app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
   const p=productSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product'});
