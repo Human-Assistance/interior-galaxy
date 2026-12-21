@@ -1317,3 +1317,26 @@ button,input,select,textarea{max-width:100%}
  #root .ig-hero-slide{height:clamp(175px,58vw,250px)}
  #root .ig-hero-link{bottom:9px;min-height:31px;padding:0 12px;font-size:8px}
 }
+
+
+/* 2026-12-21: compact homepage banner height */
+#root .ig-hero-slider{width:100%!important;margin:0 auto 16px!important;overflow:hidden!important}
+#root .ig-hero-track{align-items:stretch!important}
+#root .ig-hero-slide{height:clamp(220px,29vw,370px)!important;max-height:52vh!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important}
+#root .ig-hero-image-link{height:100%!important;min-height:0!important}
+#root .ig-hero-image-link img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+#root .ig-hero-link{left:50%!important;right:auto!important;bottom:16px!important;transform:translateX(-50%)!important;min-height:36px!important;padding:0 18px!important}
+#root .ig-hero-image-link:hover .ig-hero-link{transform:translateX(-50%)!important}
+@media(min-width:768px) and (max-width:1024px){
+ #root .ig-hero-slide{height:clamp(210px,30vw,300px)!important;max-height:42vh!important}
+ #root .ig-hero-link{bottom:12px!important;min-height:34px!important}
+}
+@media(max-width:767px){
+ #root .ig-hero-slider{margin-bottom:12px!important}
+ #root .ig-hero-slide{height:clamp(145px,37vw,235px)!important;max-height:38vh!important}
+ #root .ig-hero-link{bottom:9px!important;min-height:30px!important;padding:0 13px!important;font-size:9px!important}
+}
+@media(max-width:420px){
+ #root .ig-hero-slide{height:clamp(135px,36vw,185px)!important}
+ #root .ig-hero-link{bottom:7px!important;min-height:28px!important}
+}
