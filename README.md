@@ -30,7 +30,7 @@ npm run dev
 Configure DATABASE_URL, JWT_SECRET (at least 32 characters in production), CORS_ORIGIN, and initial admin environment variables in the Render service. Never commit secrets.
 
 ## Admin capabilities
-Product management with image/rate library, product code lookup, Coming Soon selection, deleted-product restore, atomic stock deduction on invoices, automatic catalogue quotations for product-coded requests, enquiries, billing, past projects, Google Drive catalogues, system health diagnostics and a Postman-style API Workbench.
+Product management with image/rate library, product code lookup, Coming Soon selection, deleted-product restore, atomic stock deduction on invoices, automatic catalogue quotations for product-coded requests, enquiries, billing, past projects, Google Drive catalogues, system health diagnostics, and website error reports.
 
 ## Deployment
 GitHub Actions builds the Angular admin and publishes the existing React/static site together to GitHub Pages on pushes to main. Render deploys the API from backend/.
