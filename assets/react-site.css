@@ -1340,3 +1340,12 @@ button,input,select,textarea{max-width:100%}
  #root .ig-hero-slide{height:clamp(135px,36vw,185px)!important}
  #root .ig-hero-link{bottom:7px!important;min-height:28px!important}
 }
+
+
+/* 2026-12-21: reduce homepage hero height on desktop only; mobile sizing stays unchanged. */
+@media(min-width:1025px){
+ #root .ig-hero-slide{height:clamp(210px,22vw,300px)!important;max-height:44vh!important}
+ #root .ig-hero-image-link{height:100%!important}
+ #root .ig-hero-image-link img{height:100%!important;object-fit:contain!important;object-position:center!important}
+ #root .ig-hero-link{bottom:12px!important;min-height:34px!important;padding:0 16px!important;font-size:10px!important}
+}
