@@ -54,7 +54,7 @@ const enquirySchema = z.object({
 const projectImageSchema=z.string().max(450_000).refine(v=>/^data:image\/(jpeg|png|webp);base64,/i.test(v)||/^https?:\/\//i.test(v),'Use a public image URL or upload a JPG, PNG or WebP image');
 const projectSchema = z.object({
   title:z.string().trim().min(2).max(160), clientName:z.string().max(120).optional(),
-  description:z.string().max(5000).optional(), service:z.string().max(100).optional(),
+  description:z.string().max(5000).optional(), service:z.string().max(100).optional(), spaceType:z.string().max(80).optional(),
   status:z.enum(['LEAD','PLANNING','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED']).optional(),
   budgetPaise:z.number().int().nonnegative().optional(),
   imageUrl:z.string().max(450_000).optional().or(z.literal('')),
