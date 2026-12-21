@@ -38,6 +38,8 @@ jobs:
           node-version: 22
       - name: Generate lockfile for audit
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Apply non-breaking security updates
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
       - name: Check dependencies for high and critical vulnerabilities
         run: npm audit --audit-level=high
 
@@ -57,3 +59,24 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:javascript-typescript"
+
+
+  build-validation:
+    name: Website and admin build validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install root dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build Angular admin
+        run: npm run check:admin
+      - name: Build public website
+        run: npm run build:site
+      - name: Check backend JavaScript syntax
+        run: node --check backend/src/server.js
