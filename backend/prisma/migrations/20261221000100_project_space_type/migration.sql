@@ -1,0 +1,1 @@
+ALTER TABLE "Project" ADD COLUMN "spaceType" TEXT NOT NULL DEFAULT 'Other';
