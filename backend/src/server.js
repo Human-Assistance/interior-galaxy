@@ -74,6 +74,23 @@ app.get('/api/announcements',asyncRoute(async(_req,res)=>{const item=await prism
 
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
 app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
+app.get('/api/public/drive-folder-images',asyncRoute(async(req,res)=>{
+  const folderId=String(req.query.folderId||'').trim();
+  if(!/^[A-Za-z0-9_-]{10,200}$/.test(folderId))return res.status(400).json({error:'Enter a valid Google Drive folder link.'});
+  const apiKey=process.env.GOOGLE_DRIVE_API_KEY;
+  if(!apiKey)return res.status(503).json({error:'Google Drive folder import is not configured. Add GOOGLE_DRIVE_API_KEY to the backend environment.'});
+  const files=[];let pageToken='';
+  do{
+    const params=new URLSearchParams({q:"'"+folderId+"' in parents and trashed = false",key:apiKey,pageSize:'100',orderBy:'name',fields:'nextPageToken,files(id,name,mimeType)'});
+    if(pageToken)params.set('pageToken',pageToken);
+    const response=await fetch('https://www.googleapis.com/drive/v3/files?'+params.toString());
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)return res.status(response.status===403?403:502).json({error:data?.error?.message||'Google Drive could not read this folder. Check folder sharing and API key.'});
+    for(const file of (data.files||[]))if(String(file.mimeType||'').startsWith('image/')&&file.id)files.push({id:file.id,name:file.name||'Project image',url:'https://drive.google.com/thumbnail?id='+encodeURIComponent(file.id)+'&sz=w1000'});
+    pageToken=data.nextPageToken||'';
+  }while(pageToken&&files.length<100);
+  res.json({files:files.slice(0,10)});
+}));
 app.post('/api/session/login', asyncRoute(async (req,res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Enter a valid email and password' });
