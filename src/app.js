@@ -14,6 +14,7 @@ function Language(){
  const [language,setLanguage]=useState(()=>storage.getItem('ig_language')||'en');
  const labels={en:'EN',hi:'HI',bn:'বাংলা',lus:'Mizo tawng'};
  useEffect(()=>{
+  if(language==='en'){document.cookie='googtrans=/en/en; path=/';document.cookie='googtrans=/en/en; path=/interior-galaxy'}
   const apply=()=>{const combo=document.querySelector('.goog-te-combo');if(!combo)return false;if(combo.value!==language){combo.value=language;combo.dispatchEvent(new Event('change',{bubbles:true}))}return true};
   const initialise=()=>{if(!window.google?.translate?.TranslateElement)return;if(!document.querySelector('.goog-te-combo'))new window.google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,hi,bn,lus',autoDisplay:false},'google_translate_element');setTimeout(apply,350)};
   window.googleTranslateInit=initialise;
