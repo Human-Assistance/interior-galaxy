@@ -1407,3 +1407,18 @@ button,input,select,textarea{max-width:100%}
  #root .ig-hero-slide{height:clamp(270px,82vw,350px)!important;max-height:58vh!important}
  #root .ig-hero-link{bottom:10px!important;min-height:34px!important;font-size:9px!important}
 }
+
+
+/* Final responsive hero sizing: large on desktop, comfortably tall on phones. */
+#root .ig-hero-slider{width:100%!important;max-width:none!important;margin:0 auto 24px!important;border-radius:0!important;overflow:hidden!important}
+#root .ig-hero-slide{height:clamp(560px,48vw,780px)!important;max-height:82vh!important;min-height:0!important;aspect-ratio:auto!important}
+#root .ig-hero-image-link{height:100%!important}
+#root .ig-hero-image-link img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+#root .project-card-gallery .project-image-cover{grid-column:1/-1!important}
+#root .project-card-gallery .project-image-cover img{height:clamp(240px,34vw,430px)!important;aspect-ratio:16/9!important;object-fit:cover!important}
+#root .project-card-gallery .project-image-open:not(.project-image-cover) img{height:clamp(130px,16vw,210px)!important}
+#root .project-thumbnail-preview{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--panel,#fff)}
+#root .project-thumbnail-preview img{display:block;width:150px;height:100px;object-fit:cover;border-radius:7px;background:#eee}
+#root .project-thumbnail-preview span{font-size:12px;font-weight:700;color:var(--muted,#666)}
+@media(max-width:760px){#root .ig-hero-slider{margin:0 auto 18px!important}#root .ig-hero-slide{height:clamp(360px,104vw,500px)!important;max-height:74vh!important}#root .ig-hero-image-link img{object-fit:contain!important}#root .ig-hero-link{right:50%!important;bottom:14px!important;transform:translateX(50%)!important}#root .project-card-gallery .project-image-cover img{height:clamp(220px,68vw,330px)!important}#root .project-thumbnail-preview img{width:116px;height:82px}}
+@media(max-width:420px){#root .ig-hero-slide{height:clamp(330px,98vw,420px)!important;max-height:70vh!important}}
