@@ -481,9 +481,9 @@ app.post('/api/admin/catalogues/upload', rateLimit({windowMs:15*60*1000,limit:10
   const boundary = 'ig-'+randomUUID();
   const metadata = JSON.stringify({name:safeName,mimeType:input.mimeType,description:'Interior Galaxy catalogue · '+input.category});
   const multipart = Buffer.concat([
-    Buffer.from('--'+boundary+'\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n'+metadata+'\\r\\n--'+boundary+'\\r\\nContent-Type: '+input.mimeType+'\\r\\n\\r\\n'),
+    Buffer.from('--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+metadata+'\r\n--'+boundary+'\r\nContent-Type: '+input.mimeType+'\r\n\r\n'),
     data,
-    Buffer.from('\\r\\n--'+boundary+'--')
+    Buffer.from('\r\n--'+boundary+'--')
   ]);
   const uploadResponse = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink', {
     method:'POST',
