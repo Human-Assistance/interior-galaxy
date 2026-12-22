@@ -1501,3 +1501,10 @@ button,input,select,textarea{max-width:100%}
 #root .ig-catalogue-search input{display:block;width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--cream);font:inherit;outline:none}
 #root .ig-catalogue-search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,104,.14)}
 #root .ig-catalogue-search input::placeholder{color:var(--muted)}
+
+/* Minimal catalogue card labels and image-overlay action. */
+#root .ig-catalogue-heading{display:none!important}
+#root .ig-catalogue-category-copy small{display:none!important}
+#root .ig-catalogue-thumb-link{position:relative}
+#root .ig-catalogue-image-action{position:absolute;right:10px;bottom:10px;padding:6px 10px;border:1px solid #ffffff80;border-radius:999px;background:rgba(15,15,15,.72);color:#fff;font-size:10px;font-weight:700;letter-spacing:.2px;pointer-events:none}
+#root .ig-catalogue-open{display:none!important}
