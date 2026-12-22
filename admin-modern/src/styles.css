@@ -510,3 +510,7 @@ tr:hover td{background:rgba(185,145,90,.045)}
  .project-add-link{width:100%}
  .project-table-wrap table{min-width:520px}
 }
+
+
+/* Past Projects publish validation and server feedback */
+.project-publish-feedback{width:100%;margin:16px 0;padding:14px 16px;border:1px solid #c98b78;border-left:4px solid #b85e43;border-radius:10px;background:rgba(184,94,67,.08);color:inherit;line-height:1.5}.project-publish-feedback b{display:block}.project-publish-feedback ul{margin:8px 0 0;padding-left:22px}.project-publish-feedback li{margin:4px 0}.project-form .form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
