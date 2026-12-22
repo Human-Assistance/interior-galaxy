@@ -56,7 +56,7 @@ const projectSchema = z.object({
   title:z.string().trim().min(2).max(160), clientName:z.string().max(120).optional(),
   description:z.string().max(5000).optional(), service:z.string().max(100).optional(), spaceType:z.string().max(80).optional(),
   status:z.enum(['LEAD','PLANNING','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED']).optional(),
-  budgetPaise:z.number().int().nonnegative().optional(),
+  budgetPaise:z.number().int().nonnegative().nullable().optional(),
   imageUrl:z.string().max(450_000).optional().or(z.literal('')),
   imageUrls:z.array(projectImageSchema).min(1).max(10).optional()
 });
