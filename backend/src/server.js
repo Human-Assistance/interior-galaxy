@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { randomUUID, createCipheriv, randomBytes } from 'node:crypto';
+import { randomUUID, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -22,7 +22,7 @@ if (!jwtSecret) console.warn('WARNING: Set JWT_SECRET in backend/.env before usi
 app.use(helmet());
 const allowedOrigins=[...new Set([...(process.env.CORS_ORIGIN||'http://localhost:5500').split(',').map(s=>s.trim()),'https://human-assistance.github.io'])];
 app.use(cors({ origin: (origin,callback) => !origin || allowedOrigins.includes(origin) ? callback(null,true) : callback(new Error('Origin not allowed by CORS')) }));
-app.use(express.json({ limit: '12mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: req => req.path === '/health' || req.path === '/ready' }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/session/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
@@ -38,6 +38,9 @@ const auth = (req, res, next) => {
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
 
+// Protect every admin API route centrally; individual handlers must not be public.
+app.use('/api/admin', auth);
+
 // Google Drive OAuth: refresh tokens are encrypted at rest with AES-256-GCM.
 const googleDriveRedirectUri = process.env.GOOGLE_REDIRECT_URI || 'https://interior-galaxy-api.onrender.com/api/auth/google-drive/callback';
 const googleDriveScopes = 'https://www.googleapis.com/auth/drive.file';
@@ -52,7 +55,54 @@ const encryptGoogleToken = value => {
   const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
   return { encryptedRefreshToken: encrypted.toString('base64'), tokenIv: iv.toString('base64'), tokenAuthTag: cipher.getAuthTag().toString('base64') };
 };
-app.get('/api/admin/google-drive/connect', auth, asyncRoute(async (req,res) => {
+const decryptGoogleToken = record => {
+  const decipher = createDecipheriv('aes-256-gcm', googleDriveEncryptionKey(), Buffer.from(record.tokenIv, 'base64'));
+  decipher.setAuthTag(Buffer.from(record.tokenAuthTag, 'base64'));
+  return Buffer.concat([decipher.update(Buffer.from(record.encryptedRefreshToken, 'base64')), decipher.final()]).toString('utf8');
+};
+const getGoogleDriveAccessToken = async adminId => {
+  const connection = await prisma.googleDriveConnection.findUnique({where:{adminId}});
+  if (!connection) {
+    const error = new Error('Connect Google Drive before uploading a catalogue.');
+    error.status = 409;
+    throw error;
+  }
+  const refreshToken = decryptGoogleToken(connection);
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({client_id:process.env.GOOGLE_CLIENT_ID||'',client_secret:process.env.GOOGLE_CLIENT_SECRET||'',refresh_token:refreshToken,grant_type:'refresh_token'})
+  });
+  const tokens = await response.json().catch(()=>({}));
+  if (!response.ok || !tokens.access_token) {
+    const error = new Error('Google Drive authorization expired or could not be refreshed. Reconnect Google Drive and try again.');
+    error.status = 502;
+    throw error;
+  }
+  if (tokens.refresh_token) {
+    const encrypted = encryptGoogleToken(tokens.refresh_token);
+    await prisma.googleDriveConnection.update({where:{adminId},data:encrypted});
+  }
+  return tokens.access_token;
+};
+const catalogueUploadSchema = z.object({
+  catalogueId:z.string().min(1).optional(),
+  title:z.string().trim().min(2).max(160),
+  category:z.string().trim().min(2).max(80),
+  fileName:z.string().trim().min(1).max(180),
+  mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),
+  dataBase64:z.string().min(1).max(14_000_000)
+});
+const validateCatalogueFile = (buffer,mimeType) => {
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) return false;
+  if (mimeType === 'application/pdf') return buffer.subarray(0,5).toString('ascii') === '%PDF-';
+  if (mimeType === 'image/jpeg') return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mimeType === 'image/png') return buffer.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  if (mimeType === 'image/webp') return buffer.subarray(0,4).toString('ascii') === 'RIFF' && buffer.subarray(8,12).toString('ascii') === 'WEBP';
+  return false;
+};
+
+app.get('/api/admin/google-drive/connect', asyncRoute(async (req,res) => {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return res.status(503).json({error:'Google OAuth credentials are not configured on the server'});
   try { googleDriveEncryptionKey(); } catch (error) { return res.status(503).json({error:error.message}); }
   const admin = await prisma.admin.findUnique({where:{id:req.admin.sub},select:{id:true}});
@@ -61,7 +111,7 @@ app.get('/api/admin/google-drive/connect', auth, asyncRoute(async (req,res) => {
   const params = new URLSearchParams({client_id:process.env.GOOGLE_CLIENT_ID,redirect_uri:googleDriveRedirectUri,response_type:'code',scope:googleDriveScopes,access_type:'offline',prompt:'consent',include_granted_scopes:'true',state});
   res.json({authorizationUrl:'https://accounts.google.com/o/oauth2/v2/auth?'+params.toString()});
 }));
-app.get('/api/admin/google-drive/status', auth, asyncRoute(async (req,res) => {
+app.get('/api/admin/google-drive/status', asyncRoute(async (req,res) => {
   const connection = await prisma.googleDriveConnection.findUnique({where:{adminId:req.admin.sub},select:{id:true,scope:true,createdAt:true,updatedAt:true}});
   res.json({connected:!!connection,connection:connection?{scope:connection.scope,connectedAt:connection.createdAt,updatedAt:connection.updatedAt}:null});
 }));
@@ -417,6 +467,54 @@ app.post('/api/admin/returns', asyncRoute(async (req,res) => {
   throw error;
  }
 }));
+
+app.post('/api/admin/catalogues/upload', rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}), asyncRoute(async (req,res) => {
+  const parsed = catalogueUploadSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({error:'Choose a category and a PDF, JPG, PNG or WebP file up to 10 MB.'});
+  const input = parsed.data;
+  const data = Buffer.from(input.dataBase64, 'base64');
+  if (data.toString('base64').replace(/=+$/,'') !== input.dataBase64.replace(/=+$/,'') || !validateCatalogueFile(data,input.mimeType)) {
+    return res.status(400).json({error:'The file content does not match its type, or the file exceeds the 10 MB limit.'});
+  }
+  const accessToken = await getGoogleDriveAccessToken(req.admin.sub);
+  const safeName = input.fileName.replace(/[\\/\\0\\r\\n]/g,'_').slice(0,180);
+  const boundary = 'ig-'+randomUUID();
+  const metadata = JSON.stringify({name:safeName,mimeType:input.mimeType,description:'Interior Galaxy catalogue · '+input.category});
+  const multipart = Buffer.concat([
+    Buffer.from('--'+boundary+'\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n'+metadata+'\\r\\n--'+boundary+'\\r\\nContent-Type: '+input.mimeType+'\\r\\n\\r\\n'),
+    data,
+    Buffer.from('\\r\\n--'+boundary+'--')
+  ]);
+  const uploadResponse = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink', {
+    method:'POST',
+    headers:{Authorization:'Bearer '+accessToken,'Content-Type':'multipart/related; boundary='+boundary},
+    body:multipart
+  });
+  const uploaded = await uploadResponse.json().catch(()=>({}));
+  if (!uploadResponse.ok || !uploaded.id) {
+    console.error('Google Drive catalogue upload failed:',uploadResponse.status,uploaded?.error?.message||'unknown error');
+    return res.status(502).json({error:'Google Drive could not upload this file. Check the Drive connection and try again.'});
+  }
+  const permissionResponse = await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id)+'/permissions?supportsAllDrives=true', {
+    method:'POST',
+    headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+    body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:false})
+  });
+  if (!permissionResponse.ok) {
+    await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id),{method:'DELETE',headers:{Authorization:'Bearer '+accessToken}}).catch(()=>{});
+    const permissionError = new Error('Google Drive uploaded the file but could not enable public viewer access. Check your Google Drive sharing policy and try again.');
+    permissionError.status = 502;
+    throw permissionError;
+  }
+  const driveUrl = uploaded.webViewLink || 'https://drive.google.com/file/d/'+uploaded.id+'/view';
+  const coverImageUrl = input.mimeType.startsWith('image/') ? 'https://drive.google.com/thumbnail?id='+encodeURIComponent(uploaded.id)+'&sz=w1000' : '';
+  const record = {title:input.title,category:input.category,description:'',driveUrl,coverImageUrl,active:true};
+  const catalogue = input.catalogueId
+    ? await prisma.catalogue.update({where:{id:input.catalogueId},data:record})
+    : await prisma.catalogue.create({data:record});
+  res.status(input.catalogueId?200:201).json({catalogue,uploadedFile:{id:uploaded.id,name:uploaded.name,mimeType:uploaded.mimeType}});
+}));
+
 app.get('/api/admin/catalogues', asyncRoute(async (_req,res) => res.json({catalogues:await prisma.catalogue.findMany({orderBy:{createdAt:'desc'}})})));
 app.post('/api/admin/catalogues', asyncRoute(async (req,res) => {
   const p=catalogueSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid catalogue details',details:p.error.flatten()});
@@ -461,6 +559,7 @@ app.use((err,_req,res,_next) => {
   console.error(err);
   prisma.systemLog.create({data:{id:randomUUID(),level:'ERROR',source:'BACKEND_API',message:String(err?.message||'Server error').slice(0,600),details:String(err?.stack||'').slice(0,5000)}}).catch(logError=>console.error('Could not save system error log:',logError));
   if (err?.code === 'P2025') return res.status(404).json({error:'Record not found'});
+  if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 600) return res.status(err.status).json({error:err.message});
   res.status(500).json({error:'Server error'});
 });
 async function bootstrapAdmin() {
