@@ -1495,3 +1495,9 @@ button,input,select,textarea{max-width:100%}
 #root .ig-catalogue-image-source{display:none!important}
 #root .ig-catalogue-thumb-link{cursor:pointer}
 #root .ig-catalogue-thumb-link img{background:linear-gradient(135deg,#242522,#5b513e)}
+
+/* Catalogue home search */
+#root .ig-catalogue-search{max-width:520px;margin:0 0 24px}
+#root .ig-catalogue-search input{display:block;width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--cream);font:inherit;outline:none}
+#root .ig-catalogue-search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,104,.14)}
+#root .ig-catalogue-search input::placeholder{color:var(--muted)}
