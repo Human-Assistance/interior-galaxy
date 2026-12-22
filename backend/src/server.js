@@ -505,7 +505,7 @@ app.post('/api/admin/catalogues/upload-chunk',rateLimit({windowMs:15*60*1000,lim
  const parsed=catalogueChunkSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Invalid catalogue upload chunk.'});
  const input=parsed.data;if(!safeDriveUploadSession(input.sessionUrl))return res.status(400).json({error:'Invalid or expired Google Drive upload session.'});
  const chunk=Buffer.from(input.dataBase64,'base64');
- if(!chunk.length||chunk.length>512*1024||chunk.toString('base64').replace(/=+$/,'')!==input.dataBase64.replace(/=+$/,'')||input.start+chunk.length>input.total||input.start%(512*1024)!==0)return res.status(400).json({error:'The upload chunk is invalid.'});
+ if(!chunk.length||chunk.length>512*1024||chunk.toString('base64').replace(/=+$/,'')!==input.dataBase64.replace(/=+$/,'')||input.start+chunk.length>input.total||input.start%(512*1024)!==0||(input.start===0&&!validateCatalogueFile(chunk,input.mimeType)))return res.status(400).json({error:'The file content does not match its selected type, or the upload chunk is invalid.'});
  const end=input.start+chunk.length-1,response=await fetch(input.sessionUrl,{method:'PUT',headers:{'Content-Type':input.mimeType,'Content-Range':'bytes '+input.start+'-'+end+'/'+input.total},body:chunk});
  if(response.status===308)return res.json({complete:false,uploadedBytes:end+1});
  const uploaded=await response.json().catch(()=>({}));
