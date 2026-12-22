@@ -47,7 +47,7 @@ app.post('/api/admin/product-images',auth,express.raw({type:['image/jpeg','image
   if(!storageClient)return res.status(503).json({error:'Image storage is not connected yet. Add the Neon storage environment variables to the backend host.'});
   const key='products/'+randomUUID()+'.'+extensions[mimeType];
   await storageClient.send(new PutObjectCommand({Bucket:'product-images',Key:key,Body:req.body,ContentType:mimeType,CacheControl:'public, max-age=31536000, immutable'}));
-  const endpoint=process.env.AWS_ENDPOINT_URL_S3.replace(/\\/$/,'');
+  const endpoint=process.env.AWS_ENDPOINT_URL_S3.replace(/\/$/,'');
   res.status(201).json({imageUrl:endpoint+'/product-images/'+key,key});
 }));
 const messageSchema=z.object({body:z.string().max(3000).default(''),fileName:z.string().max(180).default(''),fileDataUrl:z.string().max(6500000).default(''),mimeType:z.string().max(120).default('')}).refine(v=>v.body.trim()||v.fileDataUrl,{message:'A message or file is required'}).refine(v=>!v.fileDataUrl||/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(v.fileDataUrl),{message:'Only PDF, JPG, PNG or WebP files are supported'});
