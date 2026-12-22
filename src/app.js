@@ -105,7 +105,9 @@ function App(){
  selectedProject&&h('div',{className:'project-detail-overlay',onClick:()=>setSelectedProject(null)},h('section',{className:'project-detail-dialog',role:'dialog','aria-modal':'true','aria-label':selectedProject.title+' project gallery',onClick:e=>e.stopPropagation()},h('button',{type:'button',className:'project-detail-close','aria-label':'Close project details',onClick:()=>setSelectedProject(null)},'×'),h('small',null,(selectedProject.service||'PROJECT')+' · '+(selectedProject.spaceType||'Other')),h('h2',null,selectedProject.title),selectedProject.description&&h('p',null,selectedProject.description),h('div',{className:'project-detail-gallery'},...projectImages(selectedProject).map((src,i)=>isProjectPdf(src)?h('div',{key:i,className:'project-pdf-card'},h('b',null,'PDF DOCUMENT'),h('a',{href:projectPdfUrl(src),target:'_blank',rel:'noreferrer'},'Open PDF ↗')):h('button',{key:i,type:'button',className:'project-gallery-zoom-trigger',onClick:()=>setZoomedProjectImage(i),title:'Open photo viewer'},h('img',{src:projectImageCandidates(src)[0],alt:selectedProject.title+' — photo '+(i+1),loading:'lazy',onError:e=>projectImageFallback(e,src)}),h('span',null,'⌕ Zoom'))))))
  );
  else if((path==='/catalogue.html'||path==='/catalogue.htm')){
-    const catalogueCategories=Array.from(new Set([...catalogueCategoryRows.flat(),...catalogues.map(c=>String(c.category||'').trim()).filter(Boolean)]));
+    const uploadedCatalogueCategories=Array.from(new Set(catalogues.map(c=>String(c.category||'').trim()).filter(Boolean))).sort((a,b)=>{const countA=catalogues.filter(c=>String(c.category||'').trim().toLowerCase()===a.toLowerCase()).length;const countB=catalogues.filter(c=>String(c.category||'').trim().toLowerCase()===b.toLowerCase()).length;return countB-countA||a.localeCompare(b)});
+    const catalogueCategories=Array.from(new Map([...uploadedCatalogueCategories,...catalogueCategoryRows.flat()].map(category=>[category.toLowerCase(),category])).values());
+    const catalogueCountFor=category=>catalogues.filter(c=>String(c.category||'').trim().toLowerCase()===category.toLowerCase()).length;
     const catalogueCard=c=>h('article',{className:'catalogue-card',key:c.id},
       c.coverImageUrl
         ?h('div',{className:'catalogue-card-visual'},h('img',{src:catalogueImageUrl(c.coverImageUrl),alt:c.title||c.category,loading:'lazy'}))
@@ -129,7 +131,8 @@ function App(){
         h('div',{className:'ig-catalogue-category-list'},
           ...catalogueCategories.filter(category=>category.toLowerCase().includes(catalogueSearch.trim().toLowerCase())).map(category=>h('article',{className:'ig-catalogue-category-item',key:category},
             h('button',{type:'button',className:'ig-catalogue-category-open',onClick:()=>{setSelectedCatalogueCategory(category);window.scrollTo({top:0,behavior:'smooth'});}},
-              h('h3',null,category)
+              h('h3',null,category),
+              catalogueCountFor(category)>0&&h('span',{className:'ig-catalogue-category-count'},catalogueCountFor(category)+' '+(catalogueCountFor(category)===1?'catalogue':'catalogues'))
             )
           ))
         )
@@ -142,9 +145,9 @@ function App(){
           h('p',null,'Open the collection link or ask our team for help choosing the right finish.')
         ),
         h('div',{className:'catalogue-grid'},
-          ...catalogues.filter(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase()&&c.driveUrl).map(catalogueCard)
+          ...catalogues.filter(c=>String(c.category||'').trim().toLowerCase()===selectedCatalogueCategory.toLowerCase()).map(catalogueCard)
         ),
-        !catalogues.some(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase())&&h('div',{className:'ig-catalogue-empty-state'},
+        !catalogues.some(c=>String(c.category||'').trim().toLowerCase()===selectedCatalogueCategory.toLowerCase())&&h('div',{className:'ig-catalogue-empty-state'},
           h('span',null,'CATALOGUE IN PREPARATION'),
           h('h3',null,'This catalogue will be uploaded soon.'),
           h('p',null,'We are preparing the '+selectedCatalogueCategory+' product catalogue. Please check back soon or contact our team for details.'),
