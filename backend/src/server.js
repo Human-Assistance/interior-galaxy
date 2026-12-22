@@ -8,7 +8,6 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 
 const prisma = new PrismaClient();
 const app = express();
@@ -38,8 +37,6 @@ const auth = (req, res, next) => {
   try { const payload=jwt.verify(token,jwtSecret); if(payload.role==='customer')throw new Error('Customer token cannot access admin'); req.admin=payload; next(); }
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
-const storageClient = process.env.AWS_ENDPOINT_URL_S3 ? new S3Client({endpoint:process.env.AWS_ENDPOINT_URL_S3,region:process.env.AWS_REGION||'ap-southeast-1',forcePathStyle:true}) : null;
-app.post('/api/admin/product-images',auth,express.raw({type:['image/jpeg','image/png','image/webp'],limit:'1mb'}),asyncRoute(async(req,res)=>{
   const mimeType=String(req.headers['content-type']||'').split(';')[0].toLowerCase();
   const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
   if(!extensions[mimeType])return res.status(415).json({error:'Upload a JPG, PNG or WebP image.'});
