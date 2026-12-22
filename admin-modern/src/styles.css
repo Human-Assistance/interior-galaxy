@@ -514,3 +514,15 @@ tr:hover td{background:rgba(185,145,90,.045)}
 
 /* Past Projects publish validation and server feedback */
 .project-publish-feedback{width:100%;margin:16px 0;padding:14px 16px;border:1px solid #c98b78;border-left:4px solid #b85e43;border-radius:10px;background:rgba(184,94,67,.08);color:inherit;line-height:1.5}.project-publish-feedback b{display:block}.project-publish-feedback ul{margin:8px 0 0;padding-left:22px}.project-publish-feedback li{margin:4px 0}.project-form .form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+
+/* Catalogue link save diagnostics */
+#root .catalogue-link-form{max-width:820px}
+#root .catalogue-save-status{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-left:4px solid #b68a45;border-radius:10px;background:var(--panel);color:var(--text,#222);line-height:1.55}
+#root .catalogue-save-status.status-success{border-left-color:#21865b}
+#root .catalogue-save-status.status-failed{border-left-color:#c44848}
+#root .catalogue-status-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#root .catalogue-status-heading b{font-size:13px;letter-spacing:1px}
+#root .catalogue-status-heading span{font-size:11px;opacity:.7}
+#root .catalogue-save-status p{margin:7px 0 0;overflow-wrap:anywhere}
+#root .catalogue-save-status p b{display:inline}
