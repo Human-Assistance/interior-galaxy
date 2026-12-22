@@ -66,7 +66,7 @@ const projectForApi=project=>({...project,imageUrls:projectImagesFromRecord(proj
 const projectForDatabase=data=>{const {imageUrls,...rest}=data;if(Array.isArray(imageUrls))rest.imageUrl=JSON.stringify(imageUrls);return rest};
 const catalogueSchema = z.object({
   title:z.string().trim().min(2).max(160), category:z.string().trim().min(2).max(80),
-  description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>/drive\.google\.com|docs\.google\.com/i.test(v),'Use a Google Drive share link'),
+  description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>/drive\.google\.com|docs\.google\.com/i.test(v),'Use a Google Drive share link').nullable().optional(),
   coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
