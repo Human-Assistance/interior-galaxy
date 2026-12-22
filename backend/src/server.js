@@ -29,6 +29,16 @@ app.use('/api/session/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, s
 app.use('/api/track-request', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+// In Vercel, initialise the admin account once per serverless instance before
+// handling requests. Keep Render/local startup bootstrap below unchanged.
+let vercelAdminBootstrapPromise;
+if (process.env.VERCEL) {
+  app.use((req, res, next) => {
+    vercelAdminBootstrapPromise ||= bootstrapAdmin();
+    vercelAdminBootstrapPromise.then(() => next()).catch(next);
+  });
+}
 const idSchema = z.string().min(1);
 const customerAuth = (req,res,next) => { const token=req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):null; if(!token)return res.status(401).json({error:'Please sign in to continue'}); try { const payload=jwt.verify(token,jwtSecret); if(payload.role!=='customer')throw new Error('Invalid role'); req.customer=payload; next(); } catch { return res.status(401).json({error:'Your session expired. Please sign in again.'}); } };
 const auth = (req, res, next) => {
