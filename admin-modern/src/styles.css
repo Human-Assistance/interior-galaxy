@@ -526,3 +526,11 @@ tr:hover td{background:rgba(185,145,90,.045)}
 #root .catalogue-status-heading span{font-size:11px;opacity:.7}
 #root .catalogue-save-status p{margin:7px 0 0;overflow-wrap:anywhere}
 #root .catalogue-save-status p b{display:inline}
+
+
+/* Clear, collapsible add sections in the admin workspace */
+.admin-add-section{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:14px 0 18px;padding:13px 18px;border:1px dashed rgba(200,164,106,.65);border-radius:12px;background:linear-gradient(110deg,rgba(200,164,106,.13),rgba(200,164,106,.035));color:var(--gold);font-weight:800;letter-spacing:.2px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.admin-add-section:hover{background:rgba(200,164,106,.18);border-style:solid;transform:translateY(-1px)}
+.admin-inline-add{margin-top:2px;align-self:flex-start;padding:7px 10px;font-size:11px}
+.catalogue-link-form,.project-form{animation:adminFormReveal .22s ease-out}
+@keyframes adminFormReveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
