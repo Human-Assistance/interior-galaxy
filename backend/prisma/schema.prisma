@@ -41,7 +41,7 @@ model Product {
   description String   @default("")
   category    String   @default("General")
   pricePaise  Int
-  imageUrl    String?
+  imageUrl    String?  @db.Text
   stock       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
