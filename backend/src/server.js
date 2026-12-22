@@ -44,7 +44,7 @@ const productSchema = z.object({
   isComingSoon:z.boolean().optional(),
   name:z.string().trim().min(2).max(120), description:z.string().max(4000).optional(),
   category:z.string().max(80).optional(), pricePaise:z.number().int().nonnegative(),
-  imageUrl:z.string().max(7_000_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('http://')||v.startsWith('https://'),'Image must be a data URL or HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
+  imageUrl:z.string().max(1_500_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('http://')||v.startsWith('https://'),'Image must be a data URL or HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
   active:z.boolean().optional()
 });
 const enquirySchema = z.object({
@@ -60,6 +60,7 @@ const projectSchema = z.object({
   imageUrl:z.string().max(450_000).optional().or(z.literal('')),
   imageUrls:z.array(projectImageSchema).min(1).max(10).optional()
 });
+const normalizeProductImageUrl=value=>{if(typeof value!=='string')return '';try{const u=new URL(value);if(u.hostname==='drive.google.com'||u.hostname.endsWith('.drive.google.com')){const id=u.pathname.match(/\/file\/d\/([^/]+)/)?.[1]||u.pathname.match(/\/d\/([^/]+)/)?.[1]||u.searchParams.get('id');if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}}catch{}return value};
 const normalizeProjectImageUrl=value=>{if(typeof value!=='string')return '';try{const u=new URL(value);if(u.hostname==='drive.google.com'||u.hostname.endsWith('.drive.google.com')){const id=u.pathname.match(/\/file\/d\/([^/]+)/)?.[1]||u.pathname.match(/\/d\/([^/]+)/)?.[1]||u.searchParams.get('id');if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000'}}catch{}return value};
 const projectImagesFromRecord=value=>{if(!value)return [];let list=[value];if(typeof value==='string'&&value.startsWith('[')){try{const parsed=JSON.parse(value);if(Array.isArray(parsed))list=parsed.filter(v=>typeof v==='string')}catch{}}return list.map(normalizeProjectImageUrl).filter(Boolean)};
 const projectForApi=project=>({...project,imageUrls:projectImagesFromRecord(project.imageUrl),imageUrl:projectImagesFromRecord(project.imageUrl)[0]||''});
@@ -272,11 +273,11 @@ app.post('/api/admin/products', asyncRoute(async (req,res) => {
   const p=productSchema.safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product',details:p.error.flatten()});
   let productCode=p.data.productCode?.trim(); if(!productCode){const [sequence]=await prisma.$queryRaw`SELECT nextval('product_code_seq')::bigint AS value`;productCode='IG-'+String(sequence.value).padStart(6,'0');}
   if(await prisma.product.findUnique({where:{productCode}}))return res.status(409).json({error:'That product code is already in use. Enter a unique code.'});
-  const data={...p.data};delete data.productCode;const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
+  const data={...p.data};delete data.productCode;if(data.imageUrl)data.imageUrl=normalizeProductImageUrl(data.imageUrl);const product=await prisma.product.create({data:{...data,productCode}}); res.status(201).json({product});
 }));
 app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
   const p=productSchema.partial().safeParse(req.body); if(!p.success) return res.status(400).json({error:'Invalid product'});
-  const product=await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:p.data}); res.json({product});
+  const data={...p.data};if(data.imageUrl)data.imageUrl=normalizeProductImageUrl(data.imageUrl);const product=await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data}); res.json({product});
 }));
 app.delete('/api/admin/products/:id', asyncRoute(async (req,res) => {
   await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
