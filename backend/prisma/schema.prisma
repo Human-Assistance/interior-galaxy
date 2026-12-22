@@ -33,6 +33,18 @@ model Admin {
   updatedAt    DateTime @updatedAt
 }
 
+
+model GoogleDriveConnection {
+  id                    String   @id @default(cuid())
+  adminId               String   @unique
+  encryptedRefreshToken String   @db.Text
+  tokenIv               String
+  tokenAuthTag          String
+  scope                 String   @default("https://www.googleapis.com/auth/drive.file")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
 model Product {
   id          String   @id @default(cuid())
   productCode String   @unique
