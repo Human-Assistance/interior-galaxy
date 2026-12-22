@@ -486,6 +486,46 @@ app.post('/api/admin/returns', asyncRoute(async (req,res) => {
  }
 }));
 
+const catalogueResumableSchema = z.object({title:z.string().trim().min(2).max(160),category:z.string().trim().min(2).max(80),fileName:z.string().trim().min(1).max(180),mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),fileSize:z.number().int().positive().max(10*1024*1024)});
+const catalogueChunkSchema = z.object({sessionUrl:z.string().url().max(3000),start:z.number().int().nonnegative(),total:z.number().int().positive().max(10*1024*1024),dataBase64:z.string().min(1).max(800000)});
+const catalogueFinalizeSchema = z.object({uploadNonce:z.string().uuid(),fileId:z.string().min(5).max(200),title:z.string().trim().min(2).max(160),category:z.string().trim().min(2).max(80),mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),fileSize:z.number().int().positive().max(10*1024*1024),catalogueId:z.string().min(1).optional()});
+const safeDriveUploadSession = value => {try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='www.googleapis.com'&&url.pathname==='/upload/drive/v3/files'&&!!url.searchParams.get('upload_id')}catch{return false}};
+
+app.post('/api/admin/catalogues/upload-session',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{
+ const parsed=catalogueResumableSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Choose a category and a supported file up to 10 MB.'});
+ const input=parsed.data,accessToken=await getGoogleDriveAccessToken(req.admin.sub),uploadNonce=randomUUID();
+ const safeName=input.fileName.replace(/[\\/\\0\\r\\n]/g,'_').slice(0,180);
+ const metadata={name:safeName,mimeType:input.mimeType,description:'Interior Galaxy catalogue · '+input.category,appProperties:{igAdminId:req.admin.sub,igUploadNonce:uploadNonce}};
+ const response=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink,appProperties',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':input.mimeType,'X-Upload-Content-Length':String(input.fileSize)},body:JSON.stringify(metadata)});
+ const sessionUrl=response.headers.get('location');
+ if(!response.ok||!sessionUrl||!safeDriveUploadSession(sessionUrl)){const detail=await response.text().catch(()=> '');console.error('Google Drive resumable session creation failed:',response.status,detail.slice(0,500));return res.status(502).json({error:'Google Drive could not start the catalogue upload. Check the Drive connection and try again.'})}
+ res.json({sessionUrl,uploadNonce,chunkSize:512*1024});
+}));
+app.post('/api/admin/catalogues/upload-chunk',rateLimit({windowMs:15*60*1000,limit:250,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{
+ const parsed=catalogueChunkSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Invalid catalogue upload chunk.'});
+ const input=parsed.data;if(!safeDriveUploadSession(input.sessionUrl))return res.status(400).json({error:'Invalid or expired Google Drive upload session.'});
+ const chunk=Buffer.from(input.dataBase64,'base64');
+ if(!chunk.length||chunk.length>512*1024||chunk.toString('base64').replace(/=+$/,'')!==input.dataBase64.replace(/=+$/,'')||input.start+chunk.length>input.total||input.start%(512*1024)!==0)return res.status(400).json({error:'The upload chunk is invalid.'});
+ const end=input.start+chunk.length-1,response=await fetch(input.sessionUrl,{method:'PUT',headers:{'Content-Type':'application/octet-stream','Content-Range':'bytes '+input.start+'-'+end+'/'+input.total},body:chunk});
+ if(response.status===308)return res.json({complete:false,uploadedBytes:end+1});
+ const uploaded=await response.json().catch(()=>({}));
+ if((response.status===200||response.status===201)&&uploaded.id)return res.json({complete:true,uploadedFile:{id:uploaded.id,name:uploaded.name,mimeType:uploaded.mimeType}});
+ console.error('Google Drive resumable chunk failed:',response.status,uploaded?.error?.message||'unknown error');return res.status(502).json({error:'Google Drive could not finish the catalogue upload. Please retry the upload.'});
+}));
+app.post('/api/admin/catalogues/upload-finalize',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{
+ const parsed=catalogueFinalizeSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Invalid catalogue upload completion details.'});
+ const input=parsed.data,accessToken=await getGoogleDriveAccessToken(req.admin.sub);
+ const fileResponse=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(input.fileId)+'?fields=id,name,mimeType,size,webViewLink,appProperties',{headers:{Authorization:'Bearer '+accessToken}});
+ const uploaded=await fileResponse.json().catch(()=>({}));
+ if(!fileResponse.ok||uploaded.appProperties?.igAdminId!==req.admin.sub||uploaded.appProperties?.igUploadNonce!==input.uploadNonce||uploaded.mimeType!==input.mimeType||Number(uploaded.size)!==input.fileSize||input.fileSize>10*1024*1024)return res.status(400).json({error:'The uploaded file could not be verified. Please upload it again.'});
+ const permissionResponse=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id)+'/permissions?supportsAllDrives=true',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({type:'anyone',role:'reader',allowFileDiscovery:false})});
+ if(!permissionResponse.ok){await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(uploaded.id),{method:'DELETE',headers:{Authorization:'Bearer '+accessToken}}).catch(()=>{});const error=new Error('Google Drive uploaded the file but could not enable public viewer access. Check your Drive sharing policy and try again.');error.status=502;throw error}
+ const driveUrl=uploaded.webViewLink||'https://drive.google.com/file/d/'+uploaded.id+'/view',coverImageUrl=input.mimeType.startsWith('image/')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(uploaded.id)+'&sz=w1000':'';
+ const record={title:input.title,category:input.category,description:'',driveUrl,coverImageUrl,active:true};
+ const catalogue=input.catalogueId?await prisma.catalogue.update({where:{id:input.catalogueId},data:record}):await prisma.catalogue.create({data:record});
+ res.status(input.catalogueId?200:201).json({catalogue,uploadedFile:{id:uploaded.id,name:uploaded.name,mimeType:uploaded.mimeType}});
+}));
+
 app.post('/api/admin/catalogues/upload', rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}), asyncRoute(async (req,res) => {
   const parsed = catalogueUploadSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({error:'Choose a category and a PDF, JPG, PNG or WebP file up to 10 MB.'});
