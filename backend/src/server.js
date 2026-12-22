@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createCipheriv, randomBytes } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -37,6 +37,60 @@ const auth = (req, res, next) => {
   try { const payload=jwt.verify(token,jwtSecret); if(payload.role==='customer')throw new Error('Customer token cannot access admin'); req.admin=payload; next(); }
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
+
+// Google Drive OAuth: refresh tokens are encrypted at rest with AES-256-GCM.
+const googleDriveRedirectUri = process.env.GOOGLE_REDIRECT_URI || 'https://interior-galaxy-api.onrender.com/api/auth/google-drive/callback';
+const googleDriveScopes = 'https://www.googleapis.com/auth/drive.file';
+const googleDriveEncryptionKey = () => {
+  const value = process.env.GOOGLE_TOKEN_ENCRYPTION_KEY || '';
+  if (!/^[a-f0-9]{64}$/i.test(value)) throw new Error('GOOGLE_TOKEN_ENCRYPTION_KEY must be 64 hexadecimal characters');
+  return Buffer.from(value, 'hex');
+};
+const encryptGoogleToken = value => {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', googleDriveEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
+  return { encryptedRefreshToken: encrypted.toString('base64'), tokenIv: iv.toString('base64'), tokenAuthTag: cipher.getAuthTag().toString('base64') };
+};
+app.get('/api/admin/google-drive/connect', auth, asyncRoute(async (req,res) => {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return res.status(503).json({error:'Google OAuth credentials are not configured on the server'});
+  try { googleDriveEncryptionKey(); } catch (error) { return res.status(503).json({error:error.message}); }
+  const admin = await prisma.admin.findUnique({where:{id:req.admin.sub},select:{id:true}});
+  if (!admin) return res.status(401).json({error:'Admin account not found'});
+  const state = jwt.sign({purpose:'google-drive-connect',sub:admin.id},jwtSecret,{expiresIn:'10m'});
+  const params = new URLSearchParams({client_id:process.env.GOOGLE_CLIENT_ID,redirect_uri:googleDriveRedirectUri,response_type:'code',scope:googleDriveScopes,access_type:'offline',prompt:'consent',include_granted_scopes:'true',state});
+  res.json({authorizationUrl:'https://accounts.google.com/o/oauth2/v2/auth?'+params.toString()});
+}));
+app.get('/api/admin/google-drive/status', auth, asyncRoute(async (req,res) => {
+  const connection = await prisma.googleDriveConnection.findUnique({where:{adminId:req.admin.sub},select:{id:true,scope:true,createdAt:true,updatedAt:true}});
+  res.json({connected:!!connection,connection:connection?{scope:connection.scope,connectedAt:connection.createdAt,updatedAt:connection.updatedAt}:null});
+}));
+app.get('/api/auth/google-drive/callback', asyncRoute(async (req,res) => {
+  const adminUrl = process.env.ADMIN_APP_URL || 'https://human-assistance.github.io/interior-galaxy/admin/';
+  const fail = reason => res.redirect(adminUrl+'?googleDrive=error&reason='+encodeURIComponent(reason));
+  if (req.query.error) return fail('Google authorization was cancelled or denied');
+  const code=String(req.query.code||''), state=String(req.query.state||'');
+  if (!code || !state) return fail('Missing authorization code or state');
+  let payload;
+  try { payload=jwt.verify(state,jwtSecret); } catch { return fail('Authorization expired. Please try connecting again.'); }
+  if (payload.purpose!=='google-drive-connect' || !payload.sub) return fail('Invalid authorization state');
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) return fail('Google OAuth is not configured on the server');
+  try {
+    const tokenResponse=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:process.env.GOOGLE_CLIENT_ID,client_secret:process.env.GOOGLE_CLIENT_SECRET,redirect_uri:googleDriveRedirectUri,grant_type:'authorization_code'})});
+    const tokens=await tokenResponse.json().catch(()=>({}));
+    if (!tokenResponse.ok) return fail('Google token exchange failed. Check OAuth client and redirect URI.');
+    const existing=await prisma.googleDriveConnection.findUnique({where:{adminId:payload.sub}});
+    if (!tokens.refresh_token && !existing) return fail('Google did not return a refresh token. Revoke the app access in your Google Account and connect again.');
+    const encrypted=tokens.refresh_token?encryptGoogleToken(tokens.refresh_token):null;
+    const data={scope:tokens.scope||googleDriveScopes,...(encrypted||{})};
+    await prisma.googleDriveConnection.upsert({where:{adminId:payload.sub},create:{adminId:payload.sub,...data},update:data});
+    return res.redirect(adminUrl+'?googleDrive=connected');
+  } catch (error) {
+    console.error('Google Drive OAuth callback failed:',error?.message||'unknown error');
+    return fail('Could not securely save the Google Drive connection');
+  }
+}));
+
 const messageSchema=z.object({body:z.string().max(3000).default(''),fileName:z.string().max(180).default(''),fileDataUrl:z.string().max(6500000).default(''),mimeType:z.string().max(120).default('')}).refine(v=>v.body.trim()||v.fileDataUrl,{message:'A message or file is required'}).refine(v=>!v.fileDataUrl||/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(v.fileDataUrl),{message:'Only PDF, JPG, PNG or WebP files are supported'});
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
 const productSchema = z.object({
