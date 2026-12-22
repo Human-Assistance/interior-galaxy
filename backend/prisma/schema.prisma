@@ -81,7 +81,7 @@ model Catalogue {
   title         String
   category      String
   description   String   @default("")
-  driveUrl      String
+  driveUrl      String?
   coverImageUrl String?
   active        Boolean  @default(true)
   createdAt     DateTime @default(now())
