@@ -1566,3 +1566,11 @@ button,input,select,textarea{max-width:100%}
 #root .service-whatsapp-link{font-size:11px;color:var(--gold);font-weight:700}
 @media(max-width:1000px){#root .ig-catalogue-category-list{grid-template-columns:repeat(3,minmax(0,1fr))}#root .site-footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#root .ig-catalogue-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#root .ig-catalogue-category-open{min-height:155px;padding:16px}#root .ig-catalogue-card-mark{width:34px;height:34px;right:12px;top:12px}#root .ig-catalogue-card-index{left:14px;top:13px}#root .ig-catalogue-category-open h3{font-size:15px}#root .catalogue-grid{grid-template-columns:1fr}#root .site-footer{grid-template-columns:1fr 1fr;gap:25px;padding:42px 22px 22px}#root .about-journey-section{grid-template-columns:1fr;gap:22px;padding:40px 22px}#root .about-journey-stat strong{font-size:82px}}
+
+/* Catalogue cards: compact headings and use the actual Interior Galaxy logo. */
+#root .ig-catalogue-category-open{padding:22px 24px;min-height:126px;grid-template-columns:46px minmax(0,1fr) auto;gap:16px}
+#root .ig-catalogue-category-open h3{font-size:clamp(14px,1.15vw,17px);letter-spacing:.025em;line-height:1.25;margin:0}
+#root .ig-catalogue-card-mark{width:42px;height:42px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff;border:1px solid rgba(190,155,98,.35)}
+#root .ig-catalogue-card-mark img{width:100%;height:100%;object-fit:contain;padding:3px}
+#root .ig-catalogue-card-index{display:none!important}
+@media(max-width:700px){#root .ig-catalogue-category-open{padding:17px;min-height:100px;grid-template-columns:38px minmax(0,1fr) auto;gap:12px}#root .ig-catalogue-card-mark{width:36px;height:36px}#root .ig-catalogue-category-open h3{font-size:14px}}
