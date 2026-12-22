@@ -603,6 +603,12 @@ async function shutdown(signal){ if(shuttingDown)return; shuttingDown=true; cons
 process.on('SIGTERM',()=>shutdown('SIGTERM'));
 process.on('SIGINT',()=>shutdown('SIGINT'));
 process.on('unhandledRejection',reason=>{ console.error('Unhandled promise rejection:',reason); prisma.systemLog.create({data:{id:randomUUID(),level:'ERROR',source:'BACKEND_PROCESS',message:'Unhandled promise rejection',details:String(reason?.stack||reason||'').slice(0,5000)}}).catch(()=>{}); });
-bootstrapAdmin()
-  .then(() => { server=app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`)); })
-  .catch(error => { console.error('Backend startup failed:', error); process.exit(1); });
+// Vercel imports the Express app as a serverless function. Keep the existing
+// bootstrap + listener for Render and local Node deployments.
+export default app;
+
+if (!process.env.VERCEL) {
+  bootstrapAdmin()
+    .then(() => { server=app.listen(port, () => console.log(`INTERIOR GALAXY API listening on port ${port}`)); })
+    .catch(error => { console.error('Backend startup failed:', error); process.exit(1); });
+}
