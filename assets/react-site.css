@@ -1619,3 +1619,27 @@ button,input,select,textarea{max-width:100%}
  #root .product-detail-gallery .product-detail-main-image{height:clamp(250px,52vh,440px);max-height:55vh;object-fit:contain!important}
  #root .product-detail-gallery .product-detail-thumb{height:76px}
 }
+
+
+/* Final polish: remove decorative gold strokes and give catalogue a restrained editorial palette. */
+#root .ig-catalogue-intro:before,
+#root .ig-catalogue-category-open:after{display:none!important;content:none!important}
+#root .ig-catalogue-intro{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);box-shadow:0 14px 38px rgba(20,25,30,.08)}
+#root .ig-catalogue-category-item{border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 24px rgba(20,25,30,.055)}
+#root .ig-catalogue-category-open{background:linear-gradient(145deg,rgba(105,130,132,.12),transparent 70%),var(--panel)!important;border:0}
+#root .ig-catalogue-category-open h3{font-family:var(--serif);font-weight:600;letter-spacing:.01em}
+#root .ig-catalogue-category-item:hover{border-color:rgba(105,130,132,.65);box-shadow:0 15px 32px rgba(20,25,30,.11)}
+:root[data-theme="light"] #root .ig-catalogue-category-open{background:linear-gradient(145deg,#edf2f0,#fff 72%)!important}
+:root[data-theme="light"] #root .ig-catalogue-category-open h3{color:#263536}
+:root[data-theme="dark"] #root .ig-catalogue-category-open{background:linear-gradient(145deg,rgba(115,145,146,.16),transparent 72%),#202728!important}
+:root[data-theme="dark"] #root .ig-catalogue-category-open h3{color:#f0eee8}
+/* Product image viewer: preserve the complete source image and allow one-tap full-size zoom. */
+#root .product-detail-gallery{min-width:0;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#root .product-detail-gallery .product-detail-main-image{display:block;width:100%;height:min(70vh,720px)!important;max-height:70vh!important;object-fit:contain!important;object-position:center!important;background:#f2f2ef;border:1px solid rgba(30,40,40,.12);border-radius:10px;padding:10px;cursor:zoom-in}
+#root .product-detail-gallery .product-detail-main-image:hover{box-shadow:0 8px 28px rgba(0,0,0,.12)}
+#root .product-detail-gallery .product-detail-thumb{max-width:100%;object-fit:contain!important;object-position:center!important;cursor:zoom-in}
+#root .product-detail-dialog{overflow-y:auto}
+@media(max-width:700px){
+ #root .product-detail-gallery .product-detail-main-image{height:min(58vh,520px)!important;max-height:58vh!important;padding:5px}
+ #root .product-detail-dialog{overflow-y:auto}
+}
