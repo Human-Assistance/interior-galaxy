@@ -171,7 +171,7 @@ const projectForApi=project=>({...project,imageUrls:projectImagesFromRecord(proj
 const projectForDatabase=data=>{const {imageUrls,...rest}=data;if(Array.isArray(imageUrls))rest.imageUrl=JSON.stringify(imageUrls);return rest};
 const catalogueSchema = z.object({
   title:z.string().trim().min(2).max(160), category:z.string().trim().min(2).max(80),
-  description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>/drive\.google\.com|docs\.google\.com/i.test(v),'Use a Google Drive share link').nullable().optional(),
+  description:z.string().max(2000).optional(), driveUrl:z.string().url().max(2000).refine(v=>{try{return ['drive.google.com','docs.google.com'].includes(new URL(v).hostname)}catch{return false}},'Use a Google Drive share link').nullable().optional(),
   coverImageUrl:z.string().url().max(2000).optional().or(z.literal('')), active:z.boolean().optional()
 });
 
@@ -179,7 +179,7 @@ app.get('/api/announcements',asyncRoute(async(_req,res)=>{const item=await prism
 
 app.get('/api/health', (_req,res) => res.json({ ok:true, service:'interior-galaxy-api', uptimeSeconds:Math.floor(process.uptime()), timestamp:new Date().toISOString() }));
 app.get('/api/ready', asyncRoute(async (_req,res) => { await prisma.$queryRaw`SELECT 1`; res.json({ ok:true, ready:true, database:'connected', timestamp:new Date().toISOString() }); }));
-app.get('/api/public/drive-folder-images',asyncRoute(async(req,res)=>{
+app.get('/api/public/drive-folder-images',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{
   const folderId=String(req.query.folderId||'').trim();
   if(!/^[A-Za-z0-9_-]{10,200}$/.test(folderId))return res.status(400).json({error:'Enter a valid Google Drive folder link.'});
   const apiKey=process.env.GOOGLE_DRIVE_API_KEY;
@@ -233,7 +233,7 @@ const customerRegisterSchema=z.object({name:z.string().trim().min(2).max(120),em
 const customerLoginSchema=z.object({email:z.string().email(),password:z.string().min(1).max(200)});
 const customerToken=customer=>jwt.sign({sub:customer.id,email:customer.email,role:'customer'},jwtSecret,{expiresIn:'30d'});
 const customerSafe=customer=>({id:customer.id,name:customer.name,email:customer.email,phone:customer.phone,address:customer.address,city:customer.city,pincode:customer.pincode});
-app.post('/api/customer/register',asyncRoute(async(req,res)=>{const p=customerRegisterSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please complete the required details'});const email=p.data.email.toLowerCase();if(await prisma.customer.findUnique({where:{email}}))return res.status(409).json({error:'An account with this email already exists. Please sign in.'});const {password,...profile}=p.data;const passwordHash=await bcrypt.hash(password,12);const customer=await prisma.customer.create({data:{...profile,email,passwordHash}});res.status(201).json({token:customerToken(customer),customer:customerSafe(customer)});}));
+app.post('/api/customer/register',rateLimit({windowMs:15*60*1000,limit:5,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{const p=customerRegisterSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Please complete the required details'});const email=p.data.email.toLowerCase();if(await prisma.customer.findUnique({where:{email}}))return res.status(409).json({error:'An account with this email already exists. Please sign in.'});const {password,...profile}=p.data;const passwordHash=await bcrypt.hash(password,12);const customer=await prisma.customer.create({data:{...profile,email,passwordHash}});res.status(201).json({token:customerToken(customer),customer:customerSafe(customer)});}));
 app.post('/api/customer/login',rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{const p=customerLoginSchema.safeParse(req.body);if(!p.success)return res.status(400).json({error:'Enter a valid email and password'});const customer=await prisma.customer.findUnique({where:{email:p.data.email.toLowerCase()}});if(!customer||!(await bcrypt.compare(p.data.password,customer.passwordHash)))return res.status(401).json({error:'Email or password is incorrect'});res.json({token:customerToken(customer),customer:customerSafe(customer)});}));
 app.get('/api/customer/me',customerAuth,asyncRoute(async(req,res)=>{const customer=await prisma.customer.findUnique({where:{id:req.customer.sub}});if(!customer)return res.status(401).json({error:'Account not found'});res.json({customer:customerSafe(customer)});}));
 app.post('/api/customer/change-password',customerAuth,asyncRoute(async(req,res)=>{const p=z.object({currentPassword:z.string().min(1).max(200),newPassword:z.string().min(8).max(200)}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'New password must contain at least 8 characters'});const customer=await prisma.customer.findUnique({where:{id:req.customer.sub}});if(!customer||!(await bcrypt.compare(p.data.currentPassword,customer.passwordHash)))return res.status(400).json({error:'Current password is incorrect'});const passwordHash=await bcrypt.hash(p.data.newPassword,12);await prisma.customer.update({where:{id:customer.id},data:{passwordHash}});res.json({ok:true});}));
@@ -280,7 +280,7 @@ app.get('/api/products', asyncRoute(async (_req,res) => {
 }));
 app.get('/api/products/coming-soon',asyncRoute(async(_req,res)=>{const products=await prisma.product.findMany({where:{active:true,isComingSoon:true},orderBy:{updatedAt:'desc'},take:6});res.json({products});}));
 app.post('/api/client-errors',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}),asyncRoute(async(req,res)=>{const p=z.object({level:z.enum(['ERROR','WARN']).default('ERROR'),source:z.string().max(80).default('CUSTOMER_SITE'),message:z.string().trim().min(1).max(600),details:z.string().max(5000).optional()}).safeParse(req.body);if(!p.success)return res.status(400).json({error:'Invalid error report'});await prisma.systemLog.create({data:{id:randomUUID(),...p.data,details:p.data.details||''}});res.status(201).json({received:true});}));
-app.post('/api/enquiries', asyncRoute(async (req,res) => {
+app.post('/api/enquiries', rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false}), asyncRoute(async (req,res) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error:'Please check the enquiry details', details:parsed.error.flatten() });
   const enquiry = await prisma.enquiry.create({ data:parsed.data });
