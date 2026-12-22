@@ -1574,3 +1574,48 @@ button,input,select,textarea{max-width:100%}
 #root .ig-catalogue-card-mark img{width:100%;height:100%;object-fit:contain;padding:3px}
 #root .ig-catalogue-card-index{display:none!important}
 @media(max-width:700px){#root .ig-catalogue-category-open{padding:17px;min-height:100px;grid-template-columns:38px minmax(0,1fr) auto;gap:12px}#root .ig-catalogue-card-mark{width:36px;height:36px}#root .ig-catalogue-category-open h3{font-size:14px}}
+
+
+/* Catalogue refresh: editorial hero, clear mobile labels, and quieter category tiles */
+#root .ig-catalogue-hero{position:relative;isolation:isolate;min-height:clamp(300px,37vw,470px);display:flex;align-items:center;overflow:hidden;padding:clamp(48px,7vw,96px) clamp(24px,8vw,110px);background:linear-gradient(105deg,rgba(10,11,12,.96) 0%,rgba(13,14,15,.84) 52%,rgba(13,14,15,.38) 100%),url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=88') center 52%/cover;border-bottom:1px solid var(--line)}
+#root .ig-catalogue-hero:after{content:"";position:absolute;inset:18px;border:1px solid rgba(224,193,139,.28);pointer-events:none;z-index:-1}
+#root .ig-catalogue-hero .ig-section-hero-copy{max-width:780px}
+#root .ig-catalogue-hero .ig-section-hero-copy>small{display:inline-flex;padding:8px 13px;border:1px solid rgba(224,193,139,.48);border-radius:30px;background:rgba(12,13,14,.38);color:#e0c18b;font-size:10px;letter-spacing:2.6px}
+#root .ig-catalogue-hero h1{max-width:760px;margin:20px 0 14px;font:500 clamp(38px,5.8vw,72px)/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance;color:#f7f2e9}
+#root .ig-catalogue-hero p{max-width:560px;color:#e0d9cd;font-size:clamp(14px,1.35vw,17px);line-height:1.8}
+#root .ig-catalogue-intro{position:relative;max-width:900px;padding:clamp(24px,4vw,42px);border-radius:18px;background:linear-gradient(125deg,var(--panel),var(--panel2) 58%,rgba(201,166,107,.09));box-shadow:0 20px 55px rgba(0,0,0,.12);text-align:left}
+#root .ig-catalogue-intro:before{content:"";display:block;width:54px;height:2px;margin-bottom:18px;background:linear-gradient(90deg,var(--gold),transparent)}
+#root .ig-catalogue-intro h2{max-width:680px;margin:10px 0 12px;font-size:clamp(26px,3.4vw,40px)}
+#root .ig-catalogue-intro p{max-width:620px;margin:0;color:var(--muted)}
+#root .ig-catalogue-benefits{justify-content:flex-start;margin-top:22px}
+#root .ig-catalogue-category-item{padding:0;border-radius:13px;background:linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:0 10px 28px rgba(0,0,0,.07)}
+#root .ig-catalogue-category-open{min-height:138px;display:flex;align-items:flex-start;justify-content:center;padding:22px 20px;background:linear-gradient(135deg,rgba(201,166,107,.10),transparent 55%),var(--panel);text-align:left}
+#root .ig-catalogue-category-open:after{content:"";display:block;width:34px;height:2px;margin-top:14px;background:var(--gold);opacity:.8}
+#root .ig-catalogue-category-open h3{width:100%;max-width:100%;margin:0;color:var(--cream);font:600 clamp(15px,1.35vw,19px)/1.35 var(--serif);letter-spacing:.015em;overflow-wrap:anywhere;word-break:normal;white-space:normal;text-overflow:clip}
+#root .ig-catalogue-card-mark,#root .ig-catalogue-card-cta{display:none!important}
+#root .ig-catalogue-category-item:hover .ig-catalogue-category-open{background:linear-gradient(135deg,rgba(201,166,107,.18),transparent 70%),var(--panel2)}
+#root .dark-section .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#root .product-card-image-only .product-image-only{aspect-ratio:5/4;max-height:245px}
+#root .product-card-image-only .product-image-only>img{object-fit:cover}
+#root .product-detail-dialog{width:min(100%,1120px);max-height:94vh}
+#root .product-detail-layout{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}
+#root .product-detail-gallery .product-detail-main-image{width:100%;height:clamp(340px,58vh,650px);max-height:68vh;object-fit:contain!important;background:rgba(0,0,0,.16);padding:8px}
+#root .product-detail-gallery .product-detail-thumb{height:105px;object-fit:contain!important;padding:4px;background:rgba(0,0,0,.12)}
+@media(max-width:1000px){#root .dark-section .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#root .product-card-image-only .product-image-only{max-height:220px}}
+@media(max-width:700px){
+ #root .ig-catalogue-hero{min-height:310px;padding:58px 24px;background-position:58% center}
+ #root .ig-catalogue-hero:after{inset:10px}
+ #root .ig-catalogue-hero h1{font-size:clamp(36px,10vw,50px);line-height:1.12}
+ #root .ig-catalogue-hero p{font-size:14px}
+ #root .ig-catalogue-intro{text-align:left;margin-bottom:22px}
+ #root .ig-catalogue-benefits{justify-content:flex-start;gap:9px 14px}
+ #root .ig-catalogue-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #root .ig-catalogue-category-open{min-height:116px;padding:16px 13px;justify-content:center}
+ #root .ig-catalogue-category-open h3{font-size:clamp(13px,3.7vw,16px);line-height:1.32;overflow-wrap:anywhere}
+ #root .dark-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #root .product-card-image-only .product-image-only{aspect-ratio:1/1;max-height:190px}
+ #root .product-detail-dialog{max-height:96vh;padding:16px 13px}
+ #root .product-detail-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ #root .product-detail-gallery .product-detail-main-image{height:clamp(250px,52vh,440px);max-height:55vh;object-fit:contain!important}
+ #root .product-detail-gallery .product-detail-thumb{height:76px}
+}
