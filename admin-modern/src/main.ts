@@ -176,7 +176,7 @@ async saveCatalogueItem(){
     const end=Math.min(offset+chunkSize,file.size),bytes=new Uint8Array(await file.slice(offset,end).arrayBuffer());let binary='';
     for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
     this.catalogueStatus={state:'pending',stage:'Uploading file to Google Drive',endpoint,reason:'Uploading '+Math.round(end/file.size*100)+'% of '+file.name+'…',time:new Date().toLocaleString()};
-    completed=await firstValueFrom(this.http.post<any>(API+'/api/admin/catalogues/upload-chunk',{sessionUrl:session.sessionUrl,start:offset,total:file.size,dataBase64:btoa(binary)},{headers:this.headers()}));
+    completed=await firstValueFrom(this.http.post<any>(API+'/api/admin/catalogues/upload-chunk',{sessionUrl:session.sessionUrl,start:offset,total:file.size,mimeType:this.catalogueFileMime,dataBase64:btoa(binary)},{headers:this.headers()}));
    }
    if(!completed?.complete||!completed?.uploadedFile?.id)throw new Error('Google Drive did not confirm that the complete file was uploaded.');
    await firstValueFrom(this.http.post<any>(API+'/api/admin/catalogues/upload-finalize',{uploadNonce:session.uploadNonce,fileId:completed.uploadedFile.id,title,category:d.category.trim(),mimeType:this.catalogueFileMime,fileSize:file.size,catalogueId:d.id||undefined},{headers:this.headers()}));
