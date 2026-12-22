@@ -386,6 +386,14 @@ app.patch('/api/admin/products/:id', asyncRoute(async (req,res) => {
 app.delete('/api/admin/products/:id', asyncRoute(async (req,res) => {
   await prisma.product.update({where:{id:idSchema.parse(req.params.id)},data:{active:false}}); res.status(204).end();
 }));
+app.delete('/api/admin/products/:id/permanent', asyncRoute(async (req,res) => {
+  const productId=idSchema.parse(req.params.id);
+  const product=await prisma.product.findUnique({where:{id:productId}});
+  if(!product) return res.status(404).json({error:'Product not found'});
+  if(product.active) return res.status(409).json({error:'Move the product to Deleted products before permanently deleting it.'});
+  await prisma.product.delete({where:{id:productId}});
+  res.status(204).end();
+}));
 
 
 const billSchema=z.object({
