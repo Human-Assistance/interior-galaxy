@@ -104,13 +104,68 @@ function App(){
  zoomedProjectEntry&&h('div',{className:'project-image-lightbox',role:'dialog','aria-modal':true,'aria-label':'Project photo viewer',onClick:()=>setZoomedProjectImage(-1)},h('button',{type:'button',className:'project-image-lightbox-close','aria-label':'Close photo viewer',onClick:e=>{e.stopPropagation();setZoomedProjectImage(-1)}},'×'),h('div',{className:'project-image-viewer-toolbar',onClick:e=>e.stopPropagation()},h('span',null,'PHOTO '+(zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage)+1)+' OF '+zoomableProjectImages.length),h('span',null,selectedProject?.title||'Project photos')),h('button',{type:'button',className:'project-image-viewer-arrow project-image-viewer-prev',disabled:zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage)<=0,'aria-label':'Previous photo',onClick:e=>{e.stopPropagation();const pos=zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage);if(pos>0)setZoomedProjectImage(zoomableProjectImages[pos-1].index)}},'‹'),h('img',{src:projectImageCandidates(zoomedProjectEntry.src)[0],alt:(selectedProject?.title||'Project')+' — photo '+(zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage)+1),onError:e=>projectImageFallback(e,zoomedProjectEntry.src),onClick:e=>e.stopPropagation(),draggable:false}),h('button',{type:'button',className:'project-image-viewer-arrow project-image-viewer-next',disabled:zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage)>=zoomableProjectImages.length-1,'aria-label':'Next photo',onClick:e=>{e.stopPropagation();const pos=zoomableProjectImages.findIndex(item=>item.index===zoomedProjectImage);if(pos<zoomableProjectImages.length-1)setZoomedProjectImage(zoomableProjectImages[pos+1].index)}},'›'),driveProjectFileId(zoomedProjectEntry.src)&&h('a',{className:'project-drive-open-link',href:'https://drive.google.com/file/d/'+encodeURIComponent(driveProjectFileId(zoomedProjectEntry.src))+'/view',target:'_blank',rel:'noopener noreferrer',onClick:e=>e.stopPropagation()},'Open original in Google Drive ↗'),h('span',{className:'project-image-viewer-hint'},'Use the arrows to view each photo. Tap outside or × to close')),
  selectedProject&&h('div',{className:'project-detail-overlay',onClick:()=>setSelectedProject(null)},h('section',{className:'project-detail-dialog',role:'dialog','aria-modal':'true','aria-label':selectedProject.title+' project gallery',onClick:e=>e.stopPropagation()},h('button',{type:'button',className:'project-detail-close','aria-label':'Close project details',onClick:()=>setSelectedProject(null)},'×'),h('small',null,(selectedProject.service||'PROJECT')+' · '+(selectedProject.spaceType||'Other')),h('h2',null,selectedProject.title),selectedProject.description&&h('p',null,selectedProject.description),h('div',{className:'project-detail-gallery'},...projectImages(selectedProject).map((src,i)=>isProjectPdf(src)?h('div',{key:i,className:'project-pdf-card'},h('b',null,'PDF DOCUMENT'),h('a',{href:projectPdfUrl(src),target:'_blank',rel:'noreferrer'},'Open PDF ↗')):h('button',{key:i,type:'button',className:'project-gallery-zoom-trigger',onClick:()=>setZoomedProjectImage(i),title:'Open photo viewer'},h('img',{src:projectImageCandidates(src)[0],alt:selectedProject.title+' — photo '+(i+1),loading:'lazy',onError:e=>projectImageFallback(e,src)}),h('span',null,'⌕ Zoom'))))))
  );
- else if((path==='/catalogue.html'||path==='/catalogue.htm'))page=h(React.Fragment,null,
- h('section',{className:'ig-section-hero ig-catalogue-hero'},h('div',{className:'ig-section-hero-copy'},h('small',null,'INTERIOR GALAXY COLLECTIONS'),h('h1',null,'Find the details that make a space yours.'),h('p',null,'Explore finishes, surfaces and design inspiration. Your next idea starts here.'),)),
- h('section',{className:'content-section ig-catalogue-content',id:'catalogue-categories'},
-   h('div',{className:'ig-catalogue-heading'},),
-   selectedCatalogueCategory==='All'?h(React.Fragment,null,h('div',{className:'ig-catalogue-intro'},h('span',null,'FIND YOUR FINISH'),h('h2',null,'A world of ideas, one collection at a time.'),h('p',null,'Explore materials, textures and details curated to help you shape a space that feels like yours.'),h('div',{className:'ig-catalogue-benefits'},h('span',null,'✦ Curated collections'),h('span',null,'✦ Ideas for every space'),h('span',null,'✦ Personal guidance'))),h('div',{className:'ig-catalogue-search'},h('input',{type:'search',value:catalogueSearch,onChange:e=>setCatalogueSearch(e.target.value),placeholder:'Find a collection…','aria-label':'Search catalogue categories'})),h('div',{className:'ig-catalogue-category-list'},...Array.from(new Set([...catalogueCategoryRows.flat(),...catalogues.map(c=>String(c.category||'').trim()).filter(Boolean)])).filter(category=>category.toLowerCase().includes(catalogueSearch.trim().toLowerCase())).map((category,index)=>h('article',{className:'ig-catalogue-category-item',key:category},h('button',{type:'button',className:'ig-catalogue-category-open',onClick:()=>{setSelectedCatalogueCategory(category);window.scrollTo({top:0,behavior:'smooth'})}},h('h3',null,category)))))):h('div',{className:'ig-catalogue-detail'},h('button',{type:'button',className:'ig-catalogue-back',onClick:()=>setSelectedCatalogueCategory('All')},'← All product categories'),h('div',{className:'ig-catalogue-detail-heading'},h('small',null,'EXPLORE COLLECTION'),h('h2',null,selectedCatalogueCategory),h('p',null,'Open the collection link or ask our team for help choosing the right finish.')),h('div',{className:'catalogue-grid'},...catalogues.filter(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase()&&c.driveUrl).map(c=>h('article',{className:'catalogue-card',key:c.id},c.coverImageUrl?h('div',{className:'catalogue-card-visual'},h('img',{src:catalogueImageUrl(c.coverImageUrl),alt:c.title||c.category,loading:'lazy'})):h('div',{className:'catalogue-card-visual catalogue-card-visual-fallback','aria-hidden':'true'},h('span',null,'IG'),h('small',null,'COLLECTION')),h('div',{className:'catalogue-card-copy'},h('small',null,c.category),h('h2',null,c.title),h('p',null,c.description||'Explore finishes, materials and design possibilities from this collection.'),h('a',{className:'catalogue-card-link',href:(c.driveUrl&&/^https?:\/\//i.test(c.driveUrl)?c.driveUrl:wa('Hello Interior Galaxy, please share the catalogue '+(c.title||'')+'.')),target:'_blank',rel:'noreferrer'},'Explore catalogue ',h('span',null,'↗'))))),!catalogues.some(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase())&&h('div',{className:'ig-catalogue-empty-state'},h('span',null,'CATALOGUE IN PREPARATION'),h('h3',null,'This catalogue will be uploaded soon.'),h('p',null,'We are preparing the '+selectedCatalogueCategory+' product catalogue. Please check back soon or contact our team for details.'),h('a',{href:wa('Hello Interior Galaxy, please share details about '+selectedCatalogueCategory+'.'),target:'_blank',rel:'noreferrer',className:'text-action'},'Ask us about this category ↗')))
-  ));
- else if(path==='/contact.html')page=h(React.Fragment,null,h('section',{className:'page-hero'},h('small',null,'LET’S CONNECT'),h('h1',null,'Tell us what you’re imagining.'),h('p',null,'Whether you are planning a new space or looking for product details, we are ready to help.')),h(ContactForm,{api,wa,MAP,notice,setNotice}));
+ else if((path==='/catalogue.html'||path==='/catalogue.htm')){
+    const catalogueCategories=Array.from(new Set([...catalogueCategoryRows.flat(),...catalogues.map(c=>String(c.category||'').trim()).filter(Boolean)]));
+    const catalogueCard=c=>h('article',{className:'catalogue-card',key:c.id},
+      c.coverImageUrl
+        ?h('div',{className:'catalogue-card-visual'},h('img',{src:catalogueImageUrl(c.coverImageUrl),alt:c.title||c.category,loading:'lazy'}))
+        :h('div',{className:'catalogue-card-visual catalogue-card-visual-fallback','aria-hidden':'true'},h('span',null,'IG'),h('small',null,'COLLECTION')),
+      h('div',{className:'catalogue-card-copy'},
+        h('small',null,c.category),
+        h('h2',null,c.title),
+        h('p',null,c.description||'Explore finishes, materials and design possibilities from this collection.'),
+        h('a',{className:'catalogue-card-link',href:(c.driveUrl&&/^https?:\\/\\//i.test(c.driveUrl)?c.driveUrl:wa('Hello Interior Galaxy, please share the catalogue '+(c.title||'')+'.')),target:'_blank',rel:'noreferrer'},'Explore catalogue ',h('span',null,'↗'))
+      )
+    );
+    const catalogueContent=selectedCatalogueCategory==='All'
+      ?h(React.Fragment,null,
+        h('div',{className:'ig-catalogue-intro'},
+          h('span',null,'FIND YOUR FINISH'),
+          h('h2',null,'A world of ideas, one collection at a time.'),
+          h('p',null,'Explore materials, textures and details curated to help you shape a space that feels like yours.'),
+          h('div',{className:'ig-catalogue-benefits'},h('span',null,'✦ Curated collections'),h('span',null,'✦ Ideas for every space'),h('span',null,'✦ Personal guidance'))
+        ),
+        h('div',{className:'ig-catalogue-search'},h('input',{type:'search',value:catalogueSearch,onChange:e=>setCatalogueSearch(e.target.value),placeholder:'Find a collection…','aria-label':'Search catalogue categories'})),
+        h('div',{className:'ig-catalogue-category-list'},
+          ...catalogueCategories.filter(category=>category.toLowerCase().includes(catalogueSearch.trim().toLowerCase())).map(category=>h('article',{className:'ig-catalogue-category-item',key:category},
+            h('button',{type:'button',className:'ig-catalogue-category-open',onClick:()=>{setSelectedCatalogueCategory(category);window.scrollTo({top:0,behavior:'smooth'});}},
+              h('h3',null,category)
+            )
+          ))
+        )
+      )
+      :h('div',{className:'ig-catalogue-detail'},
+        h('button',{type:'button',className:'ig-catalogue-back',onClick:()=>setSelectedCatalogueCategory('All')},'← All product categories'),
+        h('div',{className:'ig-catalogue-detail-heading'},
+          h('small',null,'EXPLORE COLLECTION'),
+          h('h2',null,selectedCatalogueCategory),
+          h('p',null,'Open the collection link or ask our team for help choosing the right finish.')
+        ),
+        h('div',{className:'catalogue-grid'},
+          ...catalogues.filter(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase()&&c.driveUrl).map(catalogueCard)
+        ),
+        !catalogues.some(c=>String(c.category||'').toLowerCase()===selectedCatalogueCategory.toLowerCase())&&h('div',{className:'ig-catalogue-empty-state'},
+          h('span',null,'CATALOGUE IN PREPARATION'),
+          h('h3',null,'This catalogue will be uploaded soon.'),
+          h('p',null,'We are preparing the '+selectedCatalogueCategory+' product catalogue. Please check back soon or contact our team for details.'),
+          h('a',{href:wa('Hello Interior Galaxy, please share details about '+selectedCatalogueCategory+'.'),target:'_blank',rel:'noreferrer',className:'text-action'},'Ask us about this category ↗')
+        )
+      );
+    page=h(React.Fragment,null,
+      h('section',{className:'ig-section-hero ig-catalogue-hero'},
+        h('div',{className:'ig-section-hero-copy'},
+          h('small',null,'INTERIOR GALAXY COLLECTIONS'),
+          h('h1',null,'Find the details that make a space yours.'),
+          h('p',null,'Explore finishes, surfaces and design inspiration. Your next idea starts here.')
+        )
+      ),
+      h('section',{className:'content-section ig-catalogue-content',id:'catalogue-categories'},
+        h('div',{className:'ig-catalogue-heading'}),
+        catalogueContent
+      )
+    );
+  }
+else if(path==='/contact.html')page=h(React.Fragment,null,h('section',{className:'page-hero'},h('small',null,'LET’S CONNECT'),h('h1',null,'Tell us what you’re imagining.'),h('p',null,'Whether you are planning a new space or looking for product details, we are ready to help.')),h(ContactForm,{api,wa,MAP,notice,setNotice}));
  else if(path==='/account.html')page=customer?h(AccountPortal,{customer,quotes,token,api,url,wa,storage,logout,setCustomer,setQuotes,deleteQuote,CustomerInbox,CustomerQuoteCard}):h('div',{className:'account-login-wrap'},h(AuthScreen,{api,url,wa,storage,setToken,setCustomer,setNotice}));
  else if(path==='/quote.html')page=h('section',{className:'content-section page-content'},h('small',null,'PERSONALISED ESTIMATE'),h('h1',null,'Request a quotation.'),h('p',{className:'lead'},'Share a few details so our team can understand your requirements and prepare the right estimate.'),customer?h(QuoteForm,{api,token,customer,quoteItem,setQuoteItem,setNotice,notice,wa,goQuote}):h('div',{className:'auth-required'},h('h2',null,'Sign in to save your request'),h('p',null,'Your contact details will be saved securely and filled in next time. You can still skip this and continue directly on WhatsApp.'),h('a',{className:'button gold',href:url('/account.html')},'Sign in / Create account'),h('a',{className:'button outline',href:wa('Hello Interior Galaxy, I would like a quotation. '+(quoteItem?'Product: '+quoteItem.name:'')),target:'_blank'},'Skip and chat on WhatsApp')));
  else page=h('section',{className:'content-section'},h('h1',null,'Page not found'),h('a',{href:url('/')},'Return home'));
