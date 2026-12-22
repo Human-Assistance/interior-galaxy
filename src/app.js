@@ -114,7 +114,7 @@ function App(){
         h('small',null,c.category),
         h('h2',null,c.title),
         h('p',null,c.description||'Explore finishes, materials and design possibilities from this collection.'),
-        h('a',{className:'catalogue-card-link',href:(c.driveUrl&&/^https?:\\/\\//i.test(c.driveUrl)?c.driveUrl:wa('Hello Interior Galaxy, please share the catalogue '+(c.title||'')+'.')),target:'_blank',rel:'noreferrer'},'Explore catalogue ',h('span',null,'↗'))
+        h('a',{className:'catalogue-card-link',href:(c.driveUrl&&/(String(c.driveUrl).startsWith('http://')||String(c.driveUrl).startsWith('https://'))?c.driveUrl:wa('Hello Interior Galaxy, please share the catalogue '+(c.title||'')+'.')),target:'_blank',rel:'noreferrer'},'Explore catalogue ',h('span',null,'↗'))
       )
     );
     const catalogueContent=selectedCatalogueCategory==='All'
