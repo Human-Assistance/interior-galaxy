@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 
 const prisma = new PrismaClient();
 const app = express();
@@ -37,6 +38,18 @@ const auth = (req, res, next) => {
   try { const payload=jwt.verify(token,jwtSecret); if(payload.role==='customer')throw new Error('Customer token cannot access admin'); req.admin=payload; next(); }
   catch { return res.status(401).json({ error: 'Invalid or expired session' }); }
 };
+const storageClient = process.env.AWS_ENDPOINT_URL_S3 ? new S3Client({endpoint:process.env.AWS_ENDPOINT_URL_S3,region:process.env.AWS_REGION||'ap-southeast-1',forcePathStyle:true}) : null;
+app.post('/api/admin/product-images',auth,express.raw({type:['image/jpeg','image/png','image/webp'],limit:'1mb'}),asyncRoute(async(req,res)=>{
+  const mimeType=String(req.headers['content-type']||'').split(';')[0].toLowerCase();
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  if(!extensions[mimeType])return res.status(415).json({error:'Upload a JPG, PNG or WebP image.'});
+  if(!Buffer.isBuffer(req.body)||!req.body.length)return res.status(400).json({error:'Choose an image to upload.'});
+  if(!storageClient)return res.status(503).json({error:'Image storage is not connected yet. Add the Neon storage environment variables to the backend host.'});
+  const key='products/'+randomUUID()+'.'+extensions[mimeType];
+  await storageClient.send(new PutObjectCommand({Bucket:'product-images',Key:key,Body:req.body,ContentType:mimeType,CacheControl:'public, max-age=31536000, immutable'}));
+  const endpoint=process.env.AWS_ENDPOINT_URL_S3.replace(/\\/$/,'');
+  res.status(201).json({imageUrl:endpoint+'/product-images/'+key,key});
+}));
 const messageSchema=z.object({body:z.string().max(3000).default(''),fileName:z.string().max(180).default(''),fileDataUrl:z.string().max(6500000).default(''),mimeType:z.string().max(120).default('')}).refine(v=>v.body.trim()||v.fileDataUrl,{message:'A message or file is required'}).refine(v=>!v.fileDataUrl||/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(v.fileDataUrl),{message:'Only PDF, JPG, PNG or WebP files are supported'});
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1).max(200) });
 const productSchema = z.object({
@@ -44,7 +57,7 @@ const productSchema = z.object({
   isComingSoon:z.boolean().optional(),
   name:z.string().trim().min(2).max(120), description:z.string().max(4000).optional(),
   category:z.string().max(80).optional(), pricePaise:z.number().int().nonnegative(),
-  imageUrl:z.string().max(1_500_000).refine(v=>!v||v.startsWith('data:image/')||v.startsWith('http://')||v.startsWith('https://'),'Image must be a data URL or HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
+  imageUrl:z.string().max(2000).refine(v=>!v||v.startsWith('http://')||v.startsWith('https://'),'Image must be an HTTP URL').optional().or(z.literal('')), stock:z.number().int().nonnegative().optional(),
   active:z.boolean().optional()
 });
 const enquirySchema = z.object({
