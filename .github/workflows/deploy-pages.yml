@@ -25,6 +25,7 @@ jobs:
       - name: Validate backend and customer site JavaScript
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/interior_galaxy
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/interior_galaxy
         run: |
           cd backend
           npm install
