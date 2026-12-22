@@ -1490,3 +1490,8 @@ button,input,select,textarea{max-width:100%}
 @media(max-width:980px){#root .ig-catalogue-category-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#root .ig-catalogue-heading{align-items:flex-start;flex-direction:column}#root .ig-catalogue-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#root .ig-catalogue-category-item{gap:9px;padding:9px}#root .ig-catalogue-category-copy h3{font-size:17px}#root .ig-catalogue-category-copy p{font-size:11px}#root .ig-catalogue-open{justify-self:stretch;padding:9px 7px;white-space:normal}#root .ig-catalogue-empty-state{padding:24px 18px}}
 @media(min-width:520px) and (max-width:760px){#root .ig-catalogue-category-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Catalogue cards use direct photos; no external image-source link is shown. */
+#root .ig-catalogue-image-source{display:none!important}
+#root .ig-catalogue-thumb-link{cursor:pointer}
+#root .ig-catalogue-thumb-link img{background:linear-gradient(135deg,#242522,#5b513e)}
