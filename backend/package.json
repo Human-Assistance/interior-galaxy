@@ -21,8 +21,7 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "zod": "^4.6.7",
-    "@aws-sdk/client-s3": "^3.1000.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "prisma": "^6.19.0"
