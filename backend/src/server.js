@@ -487,7 +487,7 @@ app.post('/api/admin/returns', asyncRoute(async (req,res) => {
 }));
 
 const catalogueResumableSchema = z.object({title:z.string().trim().min(2).max(160),category:z.string().trim().min(2).max(80),fileName:z.string().trim().min(1).max(180),mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),fileSize:z.number().int().positive().max(10*1024*1024)});
-const catalogueChunkSchema = z.object({sessionUrl:z.string().url().max(3000),start:z.number().int().nonnegative(),total:z.number().int().positive().max(10*1024*1024),dataBase64:z.string().min(1).max(800000)});
+const catalogueChunkSchema = z.object({sessionUrl:z.string().url().max(3000),start:z.number().int().nonnegative(),total:z.number().int().positive().max(10*1024*1024),mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),dataBase64:z.string().min(1).max(800000)});
 const catalogueFinalizeSchema = z.object({uploadNonce:z.string().uuid(),fileId:z.string().min(5).max(200),title:z.string().trim().min(2).max(160),category:z.string().trim().min(2).max(80),mimeType:z.enum(['application/pdf','image/jpeg','image/png','image/webp']),fileSize:z.number().int().positive().max(10*1024*1024),catalogueId:z.string().min(1).optional()});
 const safeDriveUploadSession = value => {try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='www.googleapis.com'&&url.pathname==='/upload/drive/v3/files'&&!!url.searchParams.get('upload_id')}catch{return false}};
 
@@ -506,7 +506,7 @@ app.post('/api/admin/catalogues/upload-chunk',rateLimit({windowMs:15*60*1000,lim
  const input=parsed.data;if(!safeDriveUploadSession(input.sessionUrl))return res.status(400).json({error:'Invalid or expired Google Drive upload session.'});
  const chunk=Buffer.from(input.dataBase64,'base64');
  if(!chunk.length||chunk.length>512*1024||chunk.toString('base64').replace(/=+$/,'')!==input.dataBase64.replace(/=+$/,'')||input.start+chunk.length>input.total||input.start%(512*1024)!==0)return res.status(400).json({error:'The upload chunk is invalid.'});
- const end=input.start+chunk.length-1,response=await fetch(input.sessionUrl,{method:'PUT',headers:{'Content-Type':'application/octet-stream','Content-Range':'bytes '+input.start+'-'+end+'/'+input.total},body:chunk});
+ const end=input.start+chunk.length-1,response=await fetch(input.sessionUrl,{method:'PUT',headers:{'Content-Type':input.mimeType,'Content-Range':'bytes '+input.start+'-'+end+'/'+input.total},body:chunk});
  if(response.status===308)return res.json({complete:false,uploadedBytes:end+1});
  const uploaded=await response.json().catch(()=>({}));
  if((response.status===200||response.status===201)&&uploaded.id)return res.json({complete:true,uploadedFile:{id:uploaded.id,name:uploaded.name,mimeType:uploaded.mimeType}});
